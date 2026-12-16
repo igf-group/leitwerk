@@ -149,6 +149,17 @@ button.klein{font-size:14px;padding:8px 13px}
 /* Livetest 16.12.: Auge, Textbausteine */
 .pwb{position:relative;display:block}.pwb input{padding-right:46px}.pwb .auge{position:absolute;right:4px;top:5px;width:auto;padding:7px 9px;background:transparent;color:var(--g2);border:0;line-height:0}.pwb .auge:hover{background:var(--hell)}.pwb .auge svg{width:22px;height:22px}
 .tb{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 10px;font-size:12.5px;color:var(--g2);align-items:center}.tb button{width:auto;font-size:12.5px;padding:3px 9px;border-radius:12px;background:#f1f2f2;color:var(--anth);border:1px solid var(--g3);letter-spacing:0}.tb button:hover{background:var(--hell)}
+/* Fotos in der Liste + Bildbetrachter (FS 16.12.) */
+.lth{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.lth figure{margin:0;position:relative;line-height:0}.lth img{width:72px;height:54px;object-fit:cover;border-radius:3px;background:var(--hell);cursor:zoom-in;border:1px solid var(--g3)}
+.lth figcaption{position:absolute;left:2px;bottom:2px;font-size:10.5px;line-height:1.3;background:rgba(0,0,0,.62);color:#fff;padding:0 4px;border-radius:2px;pointer-events:none}.lth figure.na img{border-color:#4F7A5A}.lth figure.fm img{border-color:#2F5D8A}
+#bv{position:fixed;inset:0;background:rgba(15,15,18,.98);z-index:25;display:none;flex-direction:column;color:#fff}#bv.an{display:flex}
+#bv .bk{display:flex;align-items:center;gap:12px;padding:10px 16px;font-size:15px}#bv .bk .sp{flex:1}#bv button{width:auto;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 13px;font-size:14px;letter-spacing:.2px}#bv button:hover{background:rgba(255,255,255,.22)}#bv button:disabled{opacity:.3;cursor:default}
+#bv .bm{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}#bv .bm img{max-width:calc(100vw - 150px);max-height:calc(100vh - 140px);object-fit:contain;background:#222}
+#bv .pf{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;padding:14px 16px;line-height:1}#bv .pf.l{left:14px}#bv .pf.r{right:14px}
+#bv .lb{display:inline-block;padding:2px 9px;border-radius:9px;font-size:13px;background:#9B2C2C}#bv .lb.na{background:#4F7A5A}#bv .lb.fm{background:#2F5D8A}
+#bv .sel{background:#1f5b3a;border-color:#8fc4a0}#bv .tip{font-size:12px;color:#bbb}
+@media(max-width:700px){#bv .bm img{max-width:100vw}#bv .pf{background:rgba(0,0,0,.4)}#bv .tip{display:none}}
+.verl.ub{border-left-color:#8a8b90;background:#f7f7f6}
 /* Erstbewertung (Migration 21) */
 .eing-l{display:inline-block;margin:0 0 16px;padding:10px 16px;border:1px solid var(--anth);border-radius:6px;cursor:pointer;font-size:15px;background:#fff}.eing-l b{color:#7a2323}
 .ekarte{border:1px solid var(--g3);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:#fff}.ekarte h4{margin:0 0 4px;font-weight:600;font-size:15.5px}
@@ -214,6 +225,9 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
  <div class="inh" id="inh"></div>
 </div>
 <div id="gross"><img alt=""></div>
+<div id="bv"><div class="bk"><span id="bvK"></span><span class="sp"></span><span class="tip">← → Fotos · Bild ↑/↓ Position · Leertaste auswählen · Esc schließen</span><button id="bvSel" hidden></button><button id="bvX" title="Schließen (Esc)">✕</button></div>
+ <div class="bm"><button class="pf l" id="bvL" title="vorheriges Foto (←)">‹</button><img id="bvI" alt=""><button class="pf r" id="bvR" title="nächstes Foto (→)">›</button></div>
+ <div class="bk"><button id="bvPv">‹ vorige Position</button><span class="sp" id="bvT" style="text-align:center"></span><button id="bvPn">nächste Position ›</button></div></div>
 <div id="kdlg"><div><h3 id="kdT"></h3><div id="kdI"></div><div class="meldung" id="kdF"></div><div class="knoepfe"><button id="kdJa">OK</button><button class="zweit" id="kdNein">Abbrechen</button></div></div></div>
 <div id="frage"><div><div id="frageTxt"></div><div class="knoepfe"><button id="frageJa">Ja</button><button class="zweit" id="frageNein">Abbrechen</button></div></div></div>
 <script>
@@ -226,7 +240,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const STAMP=iso=>{ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const OK=["erledigt","ok","akzeptiert"];
-const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung";
+const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung,fotos,nach:daten->photosNach";
 const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
 const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
@@ -326,6 +340,33 @@ const LEG=`<div class="legende"><i class="of"></i>gemeldet – offen <i class="f
 function schritte(m){ const g=gruppe(m), kg=kGr(m), st=g==="er"?(kg==="ok"?4:3):g==="fr"?2:1;
  const S=[["gemeldet","offen"],["freigemeldet","vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"bestätigt":"Bestätigung"]];
  return `<div class="schr">${S.map((s,i)=>`<div class="${i<st?"d":""} ${i===st||(st===4&&i===3)?"a":""}"><b>${i+1} ${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`; }
+// Fotos je Position für Liste und Betrachter: vorher (Mangel), Freimeldung (Handy/Büro), nachher (Abnahme-App)
+const fpfad=x=>String(x||"").replace(/^sb:/,"");
+function fotosVon(m){ const o=[], hat=new Set(), add=(a,lbl,k)=>(a||[]).map(fpfad).forEach(p=>{ if(p&&!p.startsWith("data:")&&!p.startsWith("demo:")&&!AUS[p]&&!hat.has(p)){ hat.add(p); o.push({p,lbl,k}); } });
+ add(m.fotos,"vorher",""); const fr=FREI[m.projekt+"|"+m.ref]; if(fr) add(fr.fotos,"Freimeldung","fm"); add(m.nach||(m.daten&&m.daten.photosNach),"nachher","na"); return o; }
+function vorschau(m){ const f=fotosVon(m); if(!f.length) return ""; const v=f.filter(x=>!x.k), n=f.filter(x=>x.k), z=[v[0],n[n.length-1]].filter(Boolean);
+ return `<div class="lth">${z.map(x=>`<figure class="${x.k}" data-i="${f.indexOf(x)}"><img data-lz="${esc(x.p)}" alt=""><figcaption>${x.lbl}${(x.k?n:v).length>1?" +"+((x.k?n:v).length-1):""}</figcaption></figure>`).join("")}</div>`; }
+let LZ=null; function lazyBilder(root){ if(LZ) LZ.disconnect(); LZ=new IntersectionObserver(es=>es.forEach(async e=>{ if(!e.isIntersecting) return; LZ.unobserve(e.target); const u=await bild(e.target.dataset.lz); if(u) e.target.src=u; else e.target.alt="–"; }),{root,rootMargin:"300px"});
+ root.querySelectorAll("img[data-lz]").forEach(i=>LZ.observe(i)); }
+// Bildbetrachter: ← → zwischen den Fotos einer Position (am Ende weiter zur nächsten), Bild ↑/↓ Position, Esc
+const BV={L:[],i:0,j:0,o:{}};
+function betrachter(L,i,j,o){ BV.L=L.filter(m=>fotosVon(m).length); BV.i=Math.max(0,BV.L.indexOf(L[i])); BV.j=j||0; BV.o=o||{}; $("#bv").classList.add("an"); bvZeige(); }
+async function bvZeige(){ const m=BV.L[BV.i]; if(!m) return bvZu(); const f=fotosVon(m); BV.j=Math.max(0,Math.min(BV.j,f.length-1)); const x=f[BV.j];
+ $("#bvK").innerHTML=`<b>${esc(BV.o.kopf?BV.o.kopf(m):m.nr)}</b> · <span class="lb ${x.k}">${x.lbl}</span> <span class="tip">${BV.j+1}/${f.length}</span>`;
+ $("#bvT").textContent=`${String(m.text||"").slice(0,120)} – Position ${BV.i+1} von ${BV.L.length} mit Fotos`;
+ $("#bvL").disabled=BV.i===0&&BV.j===0; $("#bvR").disabled=BV.i===BV.L.length-1&&BV.j===f.length-1; $("#bvPv").disabled=BV.i===0; $("#bvPn").disabled=BV.i===BV.L.length-1;
+ const sb=$("#bvSel"), w=BV.o.waehlbar&&BV.o.waehlbar(m); sb.hidden=!BV.o.toggle; if(BV.o.toggle){ const an=BV.o.gewaehlt(m); sb.disabled=!w; sb.className=an?"sel":""; sb.textContent=!w?"nicht auswählbar":an?"✓ ausgewählt":"☐ auswählen"; }
+ const im=$("#bvI"); im.removeAttribute("src"); const k=BV.i+"|"+BV.j, u=await bild(x.p); if(k===BV.i+"|"+BV.j&&u) im.src=u;
+ const nx=f[BV.j+1]||(BV.L[BV.i+1]&&fotosVon(BV.L[BV.i+1])[0]); if(nx) bild(nx.p); }
+function bvSchritt(d){ const f=fotosVon(BV.L[BV.i]); let j=BV.j+d;
+ if(j>=f.length){ if(BV.i<BV.L.length-1){ BV.i++; BV.j=0; } } else if(j<0){ if(BV.i>0){ BV.i--; BV.j=fotosVon(BV.L[BV.i]).length-1; } } else BV.j=j; bvZeige(); }
+function bvPos(d){ const i=BV.i+d; if(i<0||i>=BV.L.length) return; BV.i=i; BV.j=0; bvZeige(); }
+function bvZu(){ $("#bv").classList.remove("an"); if(BV.o.zu) BV.o.zu(); }
+$("#bvL").onclick=()=>bvSchritt(-1); $("#bvR").onclick=()=>bvSchritt(1); $("#bvPv").onclick=()=>bvPos(-1); $("#bvPn").onclick=()=>bvPos(1); $("#bvX").onclick=bvZu;
+$("#bvSel").onclick=()=>{ const m=BV.L[BV.i]; if(BV.o.toggle&&m){ BV.o.toggle(m); bvZeige(); } };
+$("#bvI").onclick=e=>{ const r=e.target.getBoundingClientRect(); bvSchritt(e.clientX<r.left+r.width/2?-1:1); };
+document.addEventListener("keydown",e=>{ if(!$("#bv").classList.contains("an")) return;
+ const k={ArrowLeft:()=>bvSchritt(-1),ArrowRight:()=>bvSchritt(1),PageUp:()=>bvPos(-1),PageDown:()=>bvPos(1),ArrowUp:()=>bvPos(-1),ArrowDown:()=>bvPos(1),Escape:bvZu," ":()=>$("#bvSel").hidden||$("#bvSel").click()}[e.key]; if(k){ e.preventDefault(); k(); } });
 const ohneFoto=m=>m.status==="freigemeldet"&&FREI[m.projekt+"|"+m.ref]&&!(FREI[m.projekt+"|"+m.ref].fotos||[]).length;
 
 /* ---------- Ansichten ---------- */
@@ -414,9 +455,13 @@ async function objekt(){
   selLeiste();
   let h="", last=""; a.forEach(m=>{ const g=bn(m.bereich)+(m.art==="cl"?" · Checkliste":""); if(g!==last){ h+=`<div class="grp">${esc(g)}</div>`; last=g; }
    const wb=kGr(m)==="zu";
-   h+=`<div class="eintrag ${VIEW.r===m.ref?"akt":""} ${AUSW&&SEL.has(m.ref)?"sel":""} ${AUSW&&!wb?"nw":""}" data-r="${esc(m.ref)}"><div class="k">${AUSW?`<input type="checkbox" class="cb" tabindex="-1" ${SEL.has(m.ref)?"checked":""} ${wb?"":"disabled"}>`:""}${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)} · ${esc([m.raum,m.gewerk].filter(Boolean).join(" · "))}${m.x==null?' · <i>ohne Ort</i>':""}</div>${esc(m.text)}<div>${tag(m)}${ohneFoto(m)?'<span class="tag gr">ohne Foto</span>':""}</div></div>`; });
+   h+=`<div class="eintrag ${VIEW.r===m.ref?"akt":""} ${AUSW&&SEL.has(m.ref)?"sel":""} ${AUSW&&!wb?"nw":""}" data-r="${esc(m.ref)}"><div class="k">${AUSW?`<input type="checkbox" class="cb" tabindex="-1" ${SEL.has(m.ref)?"checked":""} ${wb?"":"disabled"}>`:""}${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)} · ${esc([m.raum,m.gewerk].filter(Boolean).join(" · "))}${m.x==null?' · <i>ohne Ort</i>':""}</div>${esc(m.text)}<div>${tag(m)}${ohneFoto(m)?'<span class="tag gr">ohne Foto</span>':""}</div>${vorschau(m)}</div>`; });
   $("#liste").innerHTML=h||'<p class="mut" style="padding:12px">Keine Einträge für diese Auswahl.</p>';
-  $("#liste").querySelectorAll("[data-r]").forEach(e=>e.onclick=ev=>{ if(AUSW){ ev.preventDefault(); umschalten(e.dataset.r); } else waehle(e.dataset.r); });
+  $("#liste").querySelectorAll("[data-r]").forEach(e=>e.onclick=ev=>{ const fg=ev.target.closest(".lth figure");
+   if(fg){ ev.stopPropagation(); ev.preventDefault(); const L=sichtbar(); return betrachter(L,L.findIndex(x=>x.ref===e.dataset.r),+fg.dataset.i,{kopf:m=>`${bn(m.bereich)} · ${m.art==="cl"?"CL":"Pos."} ${m.nr}`,
+     ...(AUSW?{toggle:m=>umschalten(m.ref),gewaehlt:m=>SEL.has(m.ref),waehlbar:m=>kGr(m)==="zu"}:{}),zu:()=>{ const z=$(`#liste .eintrag[data-r="${CSS.escape(BV.L[BV.i]?BV.L[BV.i].ref:"")}"]`); if(z) z.scrollIntoView({block:"nearest"}); }}); }
+   if(AUSW){ ev.preventDefault(); umschalten(e.dataset.r); } else waehle(e.dataset.r); });
+  lazyBilder($("#liste"));
   const ak=$("#liste .akt"); if(ak) ak.scrollIntoView({block:"nearest"}); }
  function plan(){ const pf=$("#planfeld"), b=(VIEW.f||{}).b, f=VIEW.f||{};
   const sicht=sichtbar();
@@ -502,6 +547,10 @@ async function detail(p,bs,neu){
   if(VIEW.r!==ref) return;
   const sto={}; V.filter(x=>x.typ==="storno"&&x.bezug).forEach(x=>sto[x.bezug]=x);
   const d=m.daten||{}, kg=kGr(m);
+  // Paket C (FS 16.12.): Stand, der aus der Abnahme-App (Surface/Online-App) übernommen wurde, steht nicht als Meldung im Verlauf
+  const sb=m.status_basis||"offen", ub=sb!=="offen"||d.erlDat||d.erlBem?`<div class="verl ub"><div class="kopf2"><b>Stand aus der Abnahme-App übernommen</b> · <span class="mut">IGF</span></div>
+   <div>${sb!=="offen"?`Status dort: <b>${esc(sb)}</b>`:"Status dort: offen"}${d.erlDat?` · erledigt am ${esc(d.erlDat)}`:""}</div>${d.erlBem?`<div>Bemerkung zur Beseitigung: ${esc(d.erlBem)}</div>`:""}
+   <div class="mut">${sb!=="offen"?"Abgenommen bzw. erledigt vor Einführung der Meldungen; wer es dort eingetragen hat, ist in der Abnahme-App nicht festgehalten.":"Erledigt-Vermerk aus der Abnahme-App."}${(d.photosNach||[]).length?" Nachher-Fotos siehe oben.":""}</div></div>`:"";
   const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"bestätigt":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut zu bestätigen":"Bestätigung offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
     ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}</div>`:"";
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
@@ -510,13 +559,16 @@ async function detail(p,bs,neu){
    ${m.stand?`<div class="box"><b>Stand IGF:</b> ${esc(m.stand)}</div>`:""}
    ${m.freimeldung?`<div class="mut">Freimeldung: ${esc(m.freimeldung)}</div>`:""}${m.termin?`<div class="mut">Termin: ${esc(m.termin)}</div>`:""}${m.zutritt?`<div class="mut" style="color:#9B2C2C">${esc(m.zutritt)}</div>`:""}
    ${fotoBlock(m.art==="cl"?"Fotos (Gutachten / IGF)":"Vorher-Fotos",m.fotos)}${fotoBlock("Nachher-Fotos"+(d.erlDat?" · erledigt am "+d.erlDat:""),d.photosNach)}
-   <h3 style="font-size:16px;font-weight:normal;margin:18px 0 4px">Verlauf (${V.length})</h3>
+   <h3 style="font-size:16px;font-weight:normal;margin:18px 0 4px">Verlauf (${V.length+(ub?1:0)})</h3>${ub}
    ${V.length?V.map(x=>{ const st=x.wirkung==="storniert"; const s=sto[x.id];
     return `<div class="verl ${st?"st":x.wirkung==="gueltig"&&x.typ==="frei"?"gu":""} ${x.typ.startsWith("kaeufer")?"kv":""}"><div class="kopf2"><b>${TYP[x.typ]||esc(x.typ)}</b> · ${esc(STAMP(x.aufgenommen||x.erstellt))} · ${esc((x.melder_name||x.melder||"").split(" (")[0])} · <span class="mut">${HER[x.herkunft]||esc(x.herkunft||"")}${x.meldeweg==="telefon"?", telefonisch":x.meldeweg==="vor_ort"&&x.typ.startsWith("kaeufer")?", vor Ort geprüft":x.meldeweg==="foto"&&x.typ.startsWith("kaeufer")?", anhand Fotos":""}</span>${x.status_neu?` → ${esc(x.status_neu)}`:""}${x.termin_am?` → ${new Date(x.termin_am).toLocaleDateString("de-DE")} ${esc(x.termin_zeit||"")}`:""}</div>
      ${x.wirkung==="doppelt"?'<span class="tag gr">doppelt, nur Hinweis</span>':""}${st?`<span class="tag">zurückgenommen${s?` am ${esc(STAMP(s.erstellt))} von ${esc((s.melder_name||s.melder||"").split(" (")[0])}: ${esc(s.bemerkung||"")}`:""}</span>`:""}
      ${x.foto_von?`<div class="mut">${x.meldeweg==="telefon"?"gemeldet von":"Foto von"} ${esc(x.foto_von)}</div>`:""}${x.bemerkung?`<div>${esc(x.bemerkung)}</div>`:""}
-     ${fotoBlock(st?"Fotos (aus zurückgenommener Meldung, weiter gespeichert)":"Fotos",x.fotos)}</div>`; }).join(""):'<p class="mut">Noch keine Meldungen.</p>'}`;
+     ${fotoBlock(st?"Fotos (aus zurückgenommener Meldung, weiter gespeichert)":"Fotos",x.fotos)}</div>`; }).join(""):ub?"":'<p class="mut">Noch keine Meldungen.</p>'}`;
   fuelleBilder(el);
+  const L1=[{...m,nach:d.photosNach}]; // Fotos der Position im Betrachter (vor dem Klick-Handler der Großansicht abfangen)
+  if(el._bvH) el.removeEventListener("click",el._bvH,true); el._bvH=e=>{ const i=e.target.closest(".thumbs img[data-p]"); if(!i) return; const k=fotosVon(L1[0]).findIndex(x=>x.p===i.dataset.p); if(k<0) return;
+   e.stopPropagation(); e.preventDefault(); betrachter(L1,0,k,{kopf:x=>`${x.bereich_name||x.bereich} · ${x.art==="cl"?"CL":"Pos."} ${x.nr}`}); }; el.addEventListener("click",el._bvH,true);
   const kp=$("#kProt"); if(kp) kp.onclick=()=>protokollKennz(p,m,neu);
   const ko=$("#kOk"), kn=$("#kNein"); if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
  }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler: ${esc(e.message)}</p>`; } }
