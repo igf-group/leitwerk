@@ -146,6 +146,13 @@ button.klein{font-size:14px;padding:8px 13px}
 .gesch .gplan img{max-height:calc(100vh - 260px)}
 .planfeld{text-align:left}
 [hidden]{display:none!important}
+/* Erstbewertung (Migration 21) */
+.eing-l{display:inline-block;margin:0 0 16px;padding:10px 16px;border:1px solid var(--anth);border-radius:6px;cursor:pointer;font-size:15px;background:#fff}.eing-l b{color:#7a2323}
+.ekarte{border:1px solid var(--g3);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:#fff}.ekarte h4{margin:0 0 4px;font-weight:600;font-size:15.5px}
+.ekarte .kn{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.ekarte .kn button{width:auto}
+.est{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:9px;background:#fff3cd;color:#6b5000}.est.na{background:#f0dede;color:#7a2323}.est.an{background:#dcebdd;color:#2f5a37}.est.fm{background:#e3ecf6;color:#28507a}
+.everl{margin-top:8px;border-left:3px solid var(--hell);padding-left:10px;font-size:13.5px}.everl div{margin:3px 0}
+.erg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.erg label{border:1px solid var(--g3);border-radius:5px;padding:8px 10px;display:flex;gap:7px;align-items:center;color:inherit;font-size:14.5px;margin:0;cursor:pointer}.erg input{width:auto;margin:0}
 /* Nutzer und Objekte (Migration 20) */
 .nk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.nk h2{margin:0 12px 0 0;font-weight:normal;font-size:22px}.nk button{width:auto}
 .nk select,.nk input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--g3);border-radius:4px}
@@ -220,6 +227,7 @@ const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutr
 const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
 const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
+let EOFF=0, EF={st:"offen",p:""};
 let SES=null, ICH=null, P=[], M={}, BER={}, GES={}, ABD={}, AUSW=false, SEL=new Set(), SELP=null, FREI={}, AUS={}, URLS={}, VIEW={s:"start"};
 
 /* ---------- Sitzung ---------- */
@@ -247,7 +255,7 @@ async function sitzungUebernehmen(){
   const ok=await frage(`Du bist bereits auf einem anderen Gerät angemeldet (${a[0].geraet||"unbekannt"}, seit ${STAMP(a[0].seit)}). Dort abmelden und hier weiterarbeiten?\n\nHinweis: Leitwerk ist zurzeit nur für Administratoren freigeschaltet.`,"Ja, hier weiterarbeiten");
   if(!ok){ try{ await fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+SES.at}}); }catch(e){} SES=null; speichern(); throw new Error("Anmeldung abgebrochen – das andere Gerät bleibt angemeldet."); } }
  await api("/rest/v1/sitzungen?on_conflict=email",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:SES.email.toLowerCase(),session_id:sid,geraet:"Leitwerk",seit:new Date().toISOString()})}); }
-async function ladeIch(){ const a=await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv&email=eq.${enc(SES.email)}`); return a.find(x=>x.aktiv!==false)||null; }
+async function ladeIch(){ const a=await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv,erstbewertung&email=eq.${enc(SES.email)}`); return a.find(x=>x.aktiv!==false)||null; }
 async function abmelden(msg,freigeben){
  const s=SES; SES=null; ICH=null; speichern(); URLS={};
  if(s&&freigeben){ const sid=jwtSid(s.at);
@@ -260,7 +268,7 @@ function zeigeAnmeldung(msg){ $("#app").hidden=true; $("#anmeldung").hidden=fals
 async function pruefen(){ // nach Anmeldung und bei jedem Laden: Zugang und Sitzung noch gültig?
  ICH=await ladeIch();
  if(!ICH){ await abmelden(MSG_WEG,false); return false; }
- if(ICH.rolle!=="admin"){ $("#anm").hidden=true; $("#drin").hidden=false; $("#app").hidden=true; $("#anmeldung").hidden=false;
+ if(ICH.rolle!=="admin"&&!ICH.erstbewertung){ $("#anm").hidden=true; $("#drin").hidden=false; $("#app").hidden=true; $("#anmeldung").hidden=false;
   $("#pwf").hidden=true; $("#drinTxt").innerHTML=EXTERN.includes(ICH.rolle)?`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>Ihr Zugang ist eingerichtet. IGF Leitwerk wird derzeit noch vorbereitet; Sie werden benachrichtigt, sobald Ihre Objekte freigeschaltet sind.`:`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>IGF Leitwerk wird derzeit eingerichtet und ist noch nicht für dich freigeschaltet. Bitte arbeite weiter mit der Handy-App bzw. der Büro-Ansicht.`; return false; }
  return true; }
 
@@ -291,7 +299,8 @@ async function ladeAlles(){
  M={}; for(const p of P) M[p.nr]=await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&select=${MSEL}&order=sortierung.asc&limit=5000`);
  const fr=await J("/rest/v1/meldungen?typ=eq.frei&wirkung=eq.gueltig&select=projekt,ref,fotos,meldeweg");
  FREI={}; fr.forEach(x=>FREI[x.projekt+"|"+x.ref]=x);
- try{ AUS={}; (await J("/rest/v1/foto_aus?select=pfad,grund,erstellt")).forEach(x=>AUS[x.pfad]=x); }catch(e){} }
+ try{ AUS={}; (await J("/rest/v1/foto_aus?select=pfad,grund,erstellt")).forEach(x=>AUS[x.pfad]=x); }catch(e){}
+ EOFF=0; if(BEW()) try{ EOFF=(await J("/rest/v1/meldungen?typ=eq.neu&status=eq.pruefung&select=id")).length; }catch(e){} }
 async function bild(p){ if(!p) return null; if(URLS[p]) return URLS[p]; try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }catch(e){ return null; } }
 function fuelleBilder(el,ohneZoom){ el.querySelectorAll("img[data-p]").forEach(async i=>{ if(!i.dataset.p) return; const u=await bild(i.dataset.p); if(u){ i.src=u; if(!ohneZoom) i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
 const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
@@ -315,11 +324,11 @@ async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; $("
  $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); $("#inh").innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(e.message)}</p>`; return; }
  if(!P.length&&!(await pruefen())) return;
  history.replaceState(VIEW,""); zeichne(); }
-function zeichne(){ if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); startseite(); }
+function zeichne(){ if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); if(VIEW.s==="eingang"&&BEW()) return eingang(); startseite(); }
 function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.kaeufer_st==="bestaetigt"&&OK.includes(m.status)) z.kb++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
- $("#inh").innerHTML=`<div class="kacheln">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+ $("#inh").innerHTML=`${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
   return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
    <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>erledigt</span></div></div>
    <div class="balken"><i style="width:${w(z.er)}%;background:#4F7A5A"></i><i style="width:${w(z.fr)}%;background:#6f97bf"></i></div>
@@ -328,6 +337,7 @@ function startseite(){
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
  $("#neu").onclick=async()=>{ if(await pruefen()) start(); };
  const nl=$("#nuL"); if(nl) nl.onclick=()=>geh({s:"nutzer"});
+ const el2=$("#eingL"); if(el2) el2.onclick=()=>geh({s:"eingang"});
  const t=$("#tst"); if(t) t.onclick=()=>{ localStorage.setItem("lw_test",localStorage.getItem("lw_test")==="1"?"0":"1"); start(); }; }
 async function bereiche(pnr){ if(!BER[pnr]) BER[pnr]=await J(`/rest/v1/bereiche?projekt=eq.${enc(pnr)}&select=bereich,name,plan,raeume,sortierung&order=sortierung.asc`); return BER[pnr]; }
 // Planreste in Leitwerk weiß abdecken (cfg.leitwerk.abdecken = {Geschossname:[[x,y,w,h],…]}); Originalplan bleibt unverändert
@@ -483,6 +493,7 @@ const fehlerTxt=e=>{ const m=String(e.message||e).replace(/^\d{3} /,""); try{ co
 function protTxt(x){ const d=x.details||{};
  if(x.aktion==="objekt_frei"||x.aktion==="objekt_entzogen") return `${AKT[x.aktion]}: ${esc(d.projekt)}`;
  if(x.aktion==="geaendert"&&d.vorher&&d.nachher){ const a=d.vorher,b=d.nachher, w=[];
+  if(b.erstbewertung!=null&&!!a.erstbewertung!==!!b.erstbewertung) w.push(b.erstbewertung?"darf Erstbewertung":"keine Erstbewertung mehr");
   ["name","kuerzel","rolle","firma","bemerkung"].forEach(k=>{ if(String(a[k]||"")!==String(b[k]||"")) w.push(`${k}: ${esc(k==="rolle"?ROLLEN[a[k]]||a[k]:a[k]||"–")} → ${esc(k==="rolle"?ROLLEN[b[k]]||b[k]:b[k]||"–")}`); });
   if(a.aktiv!==b.aktiv&&b.aktiv!=null) w.push(b.aktiv?"Zugang wieder freigegeben":"Zugang gesperrt");
   return "geändert"+(w.length?": "+w.join(" · "):" (ohne Änderung)"); }
@@ -502,7 +513,7 @@ async function nutzerSeite(){
   <table class="nt"><thead><tr><th>Name</th><th>Kürzel</th><th>Rolle</th><th>Firma</th><th>Objekte</th><th>Zugang</th><th></th></tr></thead><tbody>
   ${L.map(n=>{ const x=EXTERN.includes(n.rolle), o=obj(n.email);
    return `<tr class="${n.aktiv?"":"aus"}"><td><b>${esc(n.name)}</b><div class="mut">${esc(n.email)}</div>${n.bemerkung?`<div class="mut">${esc(n.bemerkung)}</div>`:""}</td><td>${esc(n.kuerzel||"")}</td>
-    <td><span class="rl ${x?"x":""}">${esc(ROLLEN[n.rolle]||n.rolle)}</span></td><td>${esc(n.firma||"")}</td>
+    <td><span class="rl ${x?"x":""}">${esc(ROLLEN[n.rolle]||n.rolle)}</span>${n.erstbewertung?'<div class="mut">Erstbewertung</div>':""}</td><td>${esc(n.firma||"")}</td>
     <td>${x?(o.length?o.map(esc).join(", "):'<span class="tag rot">keins</span>'):'<span class="mut">alle (intern)</span>'}</td>
     <td>${n.aktiv?"aktiv":'<span class="tag rot">gesperrt</span>'}${n.eingeladen?`<div class="mut">eingeladen ${STAMP(n.eingeladen)}</div>`:""}</td>
     <td class="k"><button class="klein zweit" data-b="${esc(n.email)}">Bearbeiten</button> ${n.aktiv?`<button class="klein zweit" data-e="${esc(n.email)}">${n.eingeladen?"Link erneut":"Einladen"}</button>`:""}</td></tr>`; }).join("")||'<tr><td colspan="7" class="mut">Keine Nutzer.</td></tr>'}
@@ -531,14 +542,16 @@ function nutzerDialog(n,o,PJ){
   <label>Bemerkung (intern)</label><input type="text" id="nB" value="${esc(n.bemerkung||"")}" autocomplete="off">
   <label>Objekte freischalten</label><div class="og" id="nO">${PJ.map(p=>`<label><input type="checkbox" data-o="${esc(p.nr)}" ${o.includes(p.nr)?"checked":""}> ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?" (Test)":""}</label>`).join("")}</div>
   <div class="mut" id="nOh"></div>
-  <label class="ck" style="margin-top:10px"><input type="checkbox" id="nA" ${n.aktiv?"checked":""}> Zugang aktiv</label>
+  <label class="ck" style="margin-top:10px"><input type="checkbox" id="nEB" ${n.erstbewertung?"checked":""}> darf Erstbewertung (nur bei IGF Angestellte)</label>
+  <label class="ck" style="margin-top:6px"><input type="checkbox" id="nA" ${n.aktiv?"checked":""}> Zugang aktiv</label>
   ${neu?'<label class="ck" style="margin-top:6px"><input type="checkbox" id="nI"> danach gleich Einladung per E-Mail senden</label>':""}`;
  $("#nR").value=n.rolle;
- const rolleWechsel=()=>{ const x=EXTERN.includes($("#nR").value); $("#nO").classList.toggle("aus",!x); $("#nOh").textContent=x?"Nur angehakte Objekte sind sichtbar.":"Interne Rollen sehen alle Objekte – die Freischaltung wirkt nur für externe Rollen."; };
+ const rolleWechsel=()=>{ const x=EXTERN.includes($("#nR").value); $("#nO").classList.toggle("aus",!x); $("#nOh").textContent=x?"Nur angehakte Objekte sind sichtbar.":"Interne Rollen sehen alle Objekte – die Freischaltung wirkt nur für externe Rollen.";
+  $("#nEB").disabled=x; if(x) $("#nEB").checked=false; };
  $("#nR").onchange=rolleWechsel; rolleWechsel(); d.style.display="flex";
  $("#kdNein").onclick=()=>{ d.style.display="none"; };
  $("#kdJa").onclick=async()=>{
-  const p={email:$("#nE").value.trim().toLowerCase(),name:$("#nN").value.trim(),kuerzel:$("#nK").value.trim(),rolle:$("#nR").value,firma:$("#nF").value.trim(),bemerkung:$("#nB").value.trim(),aktiv:$("#nA").checked};
+  const p={email:$("#nE").value.trim().toLowerCase(),name:$("#nN").value.trim(),kuerzel:$("#nK").value.trim(),rolle:$("#nR").value,firma:$("#nF").value.trim(),bemerkung:$("#nB").value.trim(),aktiv:$("#nA").checked,erstbewertung:$("#nEB").checked};
   const soll=EXTERN.includes(p.rolle)?[...d.querySelectorAll("#nO input:checked")].map(x=>x.dataset.o):o;
   if(!neu&&n.aktiv&&!p.aktiv){ d.style.display="none"; const ok=await frage(`Zugang von ${n.name} sperren?\n\nEine laufende Anmeldung wird sofort beendet. Meldungen und Protokoll bleiben erhalten.`,"Sperren"); d.style.display="flex"; if(!ok) return; }
   if(!neu&&p.rolle!==n.rolle&&EXTERN.includes(n.rolle)!==EXTERN.includes(p.rolle)){ d.style.display="none"; const ok=await frage(`Rolle von ${ROLLEN[n.rolle]} auf ${ROLLEN[p.rolle]} ändern?\n\n${EXTERN.includes(p.rolle)?"Danach sieht der Nutzer nur noch freigeschaltete Objekte.":"Achtung: Danach sieht der Nutzer ALLE Objekte und interne Daten."}`,"Ändern"); d.style.display="flex"; if(!ok) return; }
@@ -549,6 +562,71 @@ function nutzerDialog(n,o,PJ){
    d.style.display="none"; hinweis(neu?"Nutzer angelegt":"Gespeichert");
    if(neu&&$("#nI")&&$("#nI").checked){ const nn={...p,eingeladen:null}; return einladen(nn,soll); }
    nutzerSeite(); }
+  catch(e){ if(e.weg){ d.style.display="none"; return abmelden(e.message,false); } $("#kdF").textContent=fehlerTxt(e); }
+  finally{ $("#kdJa").disabled=false; } }; }
+
+/* ---------- Eingang / Erstbewertung (Migration 21) ---------- */
+const BEW=()=>!!ICH&&(ICH.rolle==="admin"||(ICH.erstbewertung&&!EXTERN.includes(ICH.rolle)));
+const ERG={anerkannt:"anerkannt",nicht_anerkannt:"nicht anerkannt (Verkäufer)",fachmann:"weitere Prüfung durch Fachmann",rueckfrage:"Rückfrage",einwand:"Einwand"};
+const GRUND={kein_mangel:"kein Mangel bzw. übliche Gebrauchsspur",nutzer:"Beschädigung durch Nutzer/Mieter",wartung:"Wartung bzw. Pflege",vertrag:"vertraglich so vereinbart",nicht_verkaeufer:"nicht Leistung des Verkäufers",unerheblich:"unerheblich"};
+const FACH={heizung:"Heizung",elektro:"Elektro",sanitaer:"Sanitär",lueftung:"Lüftung",fenster_tueren:"Fenster/Türen",dach:"Dach/Abdichtung",statik:"Statik/Risse",sonstiges:"Sonstiges"};
+function eStand(m,B){ const l=B[B.length-1];
+ if(m.status==="abgelehnt") return ["na","nicht anerkannt (Verkäufer)"];
+ if(m.status==="neu"||m.status==="uebernommen") return ["an",m.status==="uebernommen"?"anerkannt – in der Mängelliste":"anerkannt"];
+ if(l&&l.ergebnis==="fachmann") return ["fm",`in Prüfung durch Fachmann (${FACH[l.fachgebiet]||l.fachgebiet})`];
+ if(l&&l.ergebnis==="rueckfrage") return ["","Rückfrage offen"];
+ if(l&&l.ergebnis==="einwand") return ["","Einwand – erneut in Prüfung"];
+ return ["","Prüfung offen"]; }
+const eGruppe=m=>m.status==="pruefung"?"offen":m.status==="abgelehnt"?"na":"an";
+async function eingang(){
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Eingang / Erstbewertung`; $("#kH").onclick=()=>geh({s:"start"});
+ const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>';
+ let ML,EB; try{ [ML,EB]=await Promise.all([J("/rest/v1/meldungen?typ=eq.neu&herkunft=eq.leitwerk&select=id,projekt,bereich,raum,gewerk,text,bemerkung,fotos,melder_name,erstellt,status&order=erstellt.desc"),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc")]); }
+ catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
+ const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
+ const z={offen:0,na:0,an:0}; ML.forEach(m=>z[eGruppe(m)]++); EOFF=z.offen;
+ const L=ML.filter(m=>(EF.st==="alle"||eGruppe(m)===EF.st)&&(!EF.p||m.projekt===EF.p));
+ const pn=nr=>{ const p=P.find(x=>x.nr===nr); return p?`${p.nr} ${p.name}`:nr; };
+ el.innerHTML=`<div class="nk"><h2>Eingang / Erstbewertung</h2>
+  <select id="efS"><option value="offen">in Prüfung (${z.offen})</option><option value="na">nicht anerkannt (${z.na})</option><option value="an">anerkannt (${z.an})</option><option value="alle">alle (${ML.length})</option></select>
+  <select id="efP"><option value="">alle Objekte</option>${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select></div>
+  <div class="hinw2">Neue Mängel von Hausverwaltung, Käufer und Sachverständigem kommen hier an und gehen erst nach „anerkannt“ in die Mängelliste. Die Erstbewertung trifft nur, wer bei IGF angestellt und dafür freigegeben ist. Jede Bewertung bleibt mit Name und Zeit im Verlauf.</div>
+  ${L.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B);
+   return `<div class="ekarte"><h4>${esc(pn(m.projekt))} · ${esc(m.bereich||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
+    <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)} von ${esc(m.melder_name||"")}</span></div>
+    <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${m.bemerkung?`<div class="mut">${esc(m.bemerkung)}</div>`:""}
+    ${fotoBlock("Fotos der Meldung",m.fotos)}
+    ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||b.wer)}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
+    ${m.status==="pruefung"?`<div class="kn"><button class="klein" data-eb="${esc(m.id)}">Erstbewertung …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Keine Meldungen in dieser Auswahl.</p>'}`;
+ fuelleBilder(el);
+ $("#efS").value=EF.st; $("#efP").value=EF.p; $("#efS").onchange=e=>{ EF.st=e.target.value; eingang(); }; $("#efP").onchange=e=>{ EF.p=e.target.value; eingang(); };
+ el.querySelectorAll("[data-eb]").forEach(b=>b.onclick=()=>bewertDialog(ML.find(m=>m.id===b.dataset.eb))); }
+async function jpegAus(file){ const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("Bild nicht lesbar")); i.src=URL.createObjectURL(file); });
+ const f=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.round(img.width*f); c.height=Math.round(img.height*f); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ return await new Promise(res=>c.toBlob(res,"image/jpeg",0.82)); }
+async function fotosHoch(pnr,files){ const id=uuid().replace(/-/g,"").slice(0,12), out=[]; let i=0;
+ for(const f of files){ const b=await jpegAus(f), p=`${pnr}/eb_${id}_${++i}.jpg`;
+  await api("/storage/v1/object/fotos/"+p,{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b}); out.push(p); } return out; }
+function bewertDialog(m){
+ const d=$("#kdlg"); $("#kdT").textContent="Erstbewertung"; $("#kdF").textContent=""; $("#kdJa").textContent="Speichern";
+ $("#kdI").innerHTML=`<p><b>${esc(m.projekt)} · ${esc(m.bereich||"")}${m.raum?" · "+esc(m.raum):""}</b><br>${esc(m.text||"")}</p>
+  <div class="erg">${["anerkannt","nicht_anerkannt","fachmann","rueckfrage"].map(k=>`<label><input type="radio" name="erg" value="${k}"> ${ERG[k]}</label>`).join("")}</div>
+  <div id="ebG" hidden><label>Grund (Pflicht)</label><select id="ebGr"><option value="">– bitte wählen –</option>${Object.entries(GRUND).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
+  <div id="ebF" hidden><label>Fachgebiet (Pflicht)</label><select id="ebFa"><option value="">– bitte wählen –</option>${Object.entries(FACH).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
+  <label id="ebTL">Bemerkung</label><textarea id="ebT" rows="3"></textarea>
+  <label>Fotos${(m.fotos||[]).length?"":" (bei „nicht anerkannt“ Pflicht, die Meldung hat keins)"}</label><input type="file" id="ebFo" accept="image/*" multiple style="margin-bottom:10px">
+  <div class="mut" id="ebH"></div>`;
+ const wechsel=()=>{ const v=(d.querySelector("input[name=erg]:checked")||{}).value;
+  $("#ebG").hidden=v!=="nicht_anerkannt"; $("#ebF").hidden=v!=="fachmann";
+  $("#ebTL").textContent={anerkannt:"Bemerkung (optional)",nicht_anerkannt:"Begründung (Pflicht)",fachmann:"Was soll geprüft werden? Fachfirma/Termin, falls bekannt (Pflicht)",rueckfrage:"Rückfrage (Pflicht)"}[v]||"Bemerkung";
+  $("#ebH").textContent={anerkannt:"Die Meldung geht als Position in die Mängelliste (Übernahme beim nächsten Abgleich der Online-App).",nicht_anerkannt:"Die Meldung wird nicht übernommen. Käufer bzw. Sachverständiger können Einwand erheben.",fachmann:"Die Meldung bleibt in Prüfung, bis das Ergebnis eingetragen ist.",rueckfrage:"Die Meldung bleibt in Prüfung."}[v]||""; };
+ d.querySelectorAll("input[name=erg]").forEach(r=>r.onchange=wechsel); wechsel(); d.style.display="flex";
+ $("#kdNein").onclick=()=>{ d.style.display="none"; };
+ $("#kdJa").onclick=async()=>{ const v=(d.querySelector("input[name=erg]:checked")||{}).value; if(!v) return $("#kdF").textContent="Bitte ein Ergebnis wählen.";
+  $("#kdJa").disabled=true; $("#kdF").textContent="";
+  try{ const fo=$("#ebFo").files.length?await fotosHoch(m.projekt,[...$("#ebFo").files]):[];
+   await rpc("erstbewerten",{p_meldung:m.id,p_ergebnis:v,p_grund:v==="nicht_anerkannt"?($("#ebGr").value||null):null,p_fachgebiet:v==="fachmann"?($("#ebFa").value||null):null,p_text:$("#ebT").value.trim()||null,p_fotos:fo});
+   d.style.display="none"; hinweis("Erstbewertung gespeichert: "+ERG[v]); eingang(); }
   catch(e){ if(e.weg){ d.style.display="none"; return abmelden(e.message,false); } $("#kdF").textContent=fehlerTxt(e); }
   finally{ $("#kdJa").disabled=false; } }; }
 
