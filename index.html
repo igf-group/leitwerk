@@ -72,6 +72,31 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 #gross{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}#gross img{max-width:96vw;max-height:94vh}
 #frage{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:30}#frage>div{background:#fff;border-radius:6px;padding:20px;max-width:440px;margin:16px;font-size:15px;line-height:1.5;white-space:pre-line}#frage .knoepfe{display:flex;gap:8px;margin-top:16px}
 @media(max-width:900px){.zwei{grid-template-columns:1fr}.liste{max-height:none}.zwei.det-offen .liste,.zwei.det-offen .filter,.zwei.det-offen #anz{display:none}.zwei:not(.det-offen) .det{display:none}.zurueck{display:inline-block;margin-bottom:8px;width:auto;padding:6px 12px;font-size:13px}.top .ich{display:none}.top img{width:60px}}
+
+/* ---- Objektseite: Plan links, Liste/Position rechts ---- */
+.obj{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr);gap:18px;align-items:start}
+.planfeld{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+.plankopf{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px;flex-wrap:wrap}
+button.klein{width:auto;padding:6px 11px;font-size:13px;letter-spacing:.2px}
+.gesch{margin-bottom:14px}.gplan{position:relative;border:1px solid var(--hell);background:#fff}.gplan img{display:block;width:100%}
+.fl{position:absolute;border:2px solid #bbb;border-radius:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.2;background:rgba(255,255,255,.35);text-align:center;overflow:hidden}
+.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
+.fl.ag{border-style:dashed}.fl.of{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.fr{border-color:#2F5D8A;background:rgba(47,93,138,.12)}.fl.er{border-color:#4F7A5A;background:rgba(79,122,90,.14)}.fl.kb{border-color:#1f5b3a;background:rgba(31,91,58,.28)}
+.raum{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;color:#8a8b90;pointer-events:none;white-space:nowrap}
+.pin2{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;padding:0 5px;font-size:11.5px;line-height:22px;text-align:center;color:#fff;background:#B23B3B;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff}
+.pin2.fr{background:#2F5D8A}.pin2.er{background:#6c9a78}.pin2.kb{background:#1f5b3a}.pin2.akt{transform:translate(-50%,-50%) scale(1.45);z-index:3;outline:3px solid #f6c343}
+.legende{font-size:12px;color:var(--g2);margin:6px 0 4px}.legende i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px -2px 10px}.legende i.of{background:#B23B3B}.legende i.fr{background:#2F5D8A}.legende i.er{background:#6c9a78}.legende i.kb{background:#1f5b3a}
+.anzz{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.obj #detTeil{display:none}.obj.det-offen #detTeil{display:block}.obj.det-offen #listeTeil{display:none}#zur{margin-bottom:8px}
+.obj .liste{max-height:calc(100vh - 230px)}
+.tag.kb{background:#1f5b3a;color:#fff}.tag.pr{background:#efe6cf;color:#6b5414}
+.kbox{border:1px solid var(--hell);border-left:4px solid #999;border-radius:4px;padding:8px 10px;margin:10px 0;font-size:14px}.kbox.ok{border-left-color:#1f5b3a;background:#eef5f0}.kbox.zu{border-left-color:#c9a227}.kbox.ab{border-left-color:#9B2C2C;background:#fbf3f3}
+.kn{display:flex;gap:8px;margin-top:8px}.verl.kv{border-left-color:#1f5b3a}
+#kdlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:30}#kdlg>div{background:#fff;border-radius:6px;padding:18px 20px;width:min(620px,94vw);max-height:90vh;overflow:auto;font-size:14.5px}
+#kdlg h3{margin:0 0 8px;font-weight:normal;font-size:19px}#kdlg select,#kdlg textarea{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--g3);border-radius:4px;margin-bottom:10px}
+.gliste{max-height:38vh;overflow:auto;border:1px solid var(--hell);border-radius:4px;margin:8px 0 12px}.gz{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--hell);font-size:13.5px;color:var(--anth);margin:0}.gz input{width:auto;margin:3px 0 0}
+.hinw2{background:#fff6dc;border-left:3px solid #c9a227;padding:7px 10px;font-size:13px;margin:8px 0}.knoepfe{display:flex;gap:8px}.knoepfe button{width:auto;padding:10px 18px}
+@media(max-width:900px){.obj{grid-template-columns:1fr}.planfeld{position:static;max-height:none}.obj .liste{max-height:none}}
 [hidden]{display:none!important}
 @media(max-width:820px){
  .wrap{grid-template-columns:1fr}.rechts{display:none}
@@ -114,6 +139,7 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
  <div class="inh" id="inh"></div>
 </div>
 <div id="gross"><img alt=""></div>
+<div id="kdlg"><div><h3 id="kdT"></h3><div id="kdI"></div><div class="meldung" id="kdF"></div><div class="knoepfe"><button id="kdJa">OK</button><button class="zweit" id="kdNein">Abbrechen</button></div></div></div>
 <div id="frage"><div><div id="frageTxt"></div><div class="knoepfe"><button id="frageJa">Ja</button><button class="zweit" id="frageNein">Abbrechen</button></div></div></div>
 <script>
 // IGF Leitwerk – Stufe 0 (nur lesend, zunächst nur Admins). Datenbank wie Handy-App/Büro-Ansicht.
@@ -125,10 +151,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const STAMP=iso=>{ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const OK=["erledigt","ok","akzeptiert"];
-const TYP={frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
-const HER={handy:"Handy",buero:"Büro",surface:"Surface"};
+const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll";
+const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
+const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
-let SES=null, ICH=null, P=[], M={}, BER={}, FREI={}, AUS={}, URLS={}, VIEW={s:"start"};
+let SES=null, ICH=null, P=[], M={}, BER={}, GES={}, FREI={}, AUS={}, URLS={}, VIEW={s:"start"};
 
 /* ---------- Sitzung ---------- */
 function speichern(){ if(SES) localStorage.setItem(K,JSON.stringify(SES)); else localStorage.removeItem(K); }
@@ -193,16 +220,17 @@ function gross(u){ $("#gross img").src=u; $("#gross").style.display="flex"; }
 
 /* ---------- Daten ---------- */
 async function ladeAlles(){
- P=await J("/rest/v1/projekte?select=*&aktiv=eq.true&order=sortierung.asc");
+ const test=ICH&&ICH.rolle==="admin"&&localStorage.getItem("lw_test")==="1";
+ P=await J("/rest/v1/projekte?select=*"+(test?"":"&aktiv=eq.true")+"&order=sortierung.asc");
  // je Objekt laden: die Datenbank liefert höchstens 1000 Zeilen je Abfrage
- M={}; for(const p of P) M[p.nr]=await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&select=projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung&order=sortierung.asc&limit=5000`);
+ M={}; for(const p of P) M[p.nr]=await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&select=${MSEL}&order=sortierung.asc&limit=5000`);
  const fr=await J("/rest/v1/meldungen?typ=eq.frei&wirkung=eq.gueltig&select=projekt,ref,fotos,meldeweg");
  FREI={}; fr.forEach(x=>FREI[x.projekt+"|"+x.ref]=x);
  try{ AUS={}; (await J("/rest/v1/foto_aus?select=pfad,grund,erstellt")).forEach(x=>AUS[x.pfad]=x); }catch(e){} }
 async function bild(p){ if(!p) return null; if(URLS[p]) return URLS[p]; try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }catch(e){ return null; } }
-function fuelleBilder(el){ el.querySelectorAll("img[data-p]").forEach(async i=>{ const u=await bild(i.dataset.p); if(u){ i.src=u; i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
+function fuelleBilder(el,ohneZoom){ el.querySelectorAll("img[data-p]").forEach(async i=>{ if(!i.dataset.p) return; const u=await bild(i.dataset.p); if(u){ i.src=u; if(!ohneZoom) i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
 const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
-function tag(m){ const s=m.status||"offen", g=gruppe(m); return `<span class="tag ${g==="er"?"er":g==="fr"?"fr":""}">${esc(s)}</span>`+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:""); }
+function tag(m){ const s=m.status||"offen", g=gruppe(m); return `<span class="tag ${g==="er"?"er":g==="fr"?"fr":""}">${esc(s)}</span>`+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(g==="er"?(m.kaeufer_st==="bestaetigt"?'<span class="tag kb">Käufer ✓</span>':'<span class="tag gr">Käufer offen</span>'):m.kaeufer_st==="abgelehnt"?'<span class="tag rot">Käufer abgelehnt</span>':"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':""); }
 const ohneFoto=m=>m.status==="freigemeldet"&&FREI[m.projekt+"|"+m.ref]&&!(FREI[m.projekt+"|"+m.ref].fotos||[]).length;
 
 /* ---------- Ansichten ---------- */
@@ -213,48 +241,114 @@ async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; $("
  if(!P.length&&!(await pruefen())) return;
  history.replaceState(VIEW,""); zeichne(); }
 function zeichne(){ if(VIEW.s==="obj") return objekt(); startseite(); }
-function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
+function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.kaeufer_st==="bestaetigt"&&OK.includes(m.status)) z.kb++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
  $("#inh").innerHTML=`<div class="kacheln">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
-  return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}</h3><div class="ort">${esc(p.ort||"")}</div>
+  return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
    <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>erledigt</span></div></div>
    <div class="balken"><i style="width:${w(z.er)}%;background:#4F7A5A"></i><i style="width:${w(z.fr)}%;background:#6f97bf"></i></div>
-   <div class="zusatz">${[z.zt?`${z.zt} × kein Zutritt`:"",z.of2?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
-  <div class="links2">Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>Leitwerk Stufe 0 · nur lesend · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a></div>`;
+   <div class="zusatz">${[z.er?`Käufer bestätigt: ${z.kb} von ${z.er}`:"",z.zt?`${z.zt} × kein Zutritt`:"",z.of2?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
+  <div class="links2">Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
- $("#neu").onclick=async()=>{ if(await pruefen()) start(); }; }
-async function bereiche(pnr){ if(!BER[pnr]) BER[pnr]=await J(`/rest/v1/bereiche?projekt=eq.${enc(pnr)}&select=bereich,name,plan,sortierung&order=sortierung.asc`); return BER[pnr]; }
+ $("#neu").onclick=async()=>{ if(await pruefen()) start(); };
+ const t=$("#tst"); if(t) t.onclick=()=>{ localStorage.setItem("lw_test",localStorage.getItem("lw_test")==="1"?"0":"1"); start(); }; }
+async function bereiche(pnr){ if(!BER[pnr]) BER[pnr]=await J(`/rest/v1/bereiche?projekt=eq.${enc(pnr)}&select=bereich,name,plan,raeume,sortierung&order=sortierung.asc`); return BER[pnr]; }
+async function geschosse(pnr){ if(!GES[pnr]) GES[pnr]=await J(`/rest/v1/geschosse?projekt=eq.${enc(pnr)}&select=nr,name,plan,flaechen&order=nr.asc`).catch(()=>[]); return GES[pnr]; }
+// Käuferbestätigung (Migration 18): nur bei von IGF abgenommenen Positionen
+const kGr=m=>!OK.includes(m.status)?(m.kaeufer_st==="abgelehnt"?"ab":""):m.kaeufer_st==="bestaetigt"?"ok":"zu";
+const darfK=()=>ICH&&["admin","kaeufer"].includes(ICH.rolle);
+function farbe(a){ if(!a.length) return "leer"; if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
- $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)} <a class="btn-app" href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`; $("#kH").onclick=()=>geh({s:"start"});
- const bs=await bereiche(p.nr).catch(()=>[]); const f=VIEW.f||{};
- const alle=M[p.nr]||[]; const ber=[...new Set(alle.map(m=>m.bereich))]; const bn=b=>{ const x=bs.find(y=>y.bereich===b); const m=alle.find(y=>y.bereich===b); return (x&&x.name)||(m&&m.bereich_name)||b; };
- const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; }; ber.sort((a,b)=>ordB(a)-ordB(b));
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
+ const [bs,gs]=await Promise.all([bereiche(p.nr).catch(()=>[]),geschosse(p.nr)]);
+ const alle=M[p.nr]||[]; const bn=b=>{ const x=bs.find(y=>y.bereich===b); const m=alle.find(y=>y.bereich===b); return (x&&x.name)||(m&&m.bereich_name)||b; };
+ const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; };
+ const ber=[...new Set(alle.map(m=>m.bereich))].sort((a,b)=>ordB(a)-ordB(b));
  const gew=[...new Set(alle.map(m=>m.gewerk).filter(Boolean))].sort();
- $("#inh").innerHTML=`<div class="zwei ${VIEW.r?"det-offen":""}"><div><div class="filter">
+ $("#inh").innerHTML=`<div class="obj ${VIEW.r?"det-offen":""}"><div class="planfeld" id="planfeld"></div><div class="rechts2">
+   <div id="listeTeil"><div class="filter">
    <select id="fB"><option value="">alle Bereiche</option>${ber.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("")}</select>
-   <select id="fS"><option value="">alle Status</option><option value="of">offen</option><option value="fr">freigemeldet</option><option value="er">erledigt</option><option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option></select>
+   <select id="fS"><option value="">alle Status</option><option value="of">offen</option><option value="fr">freigemeldet</option><option value="er">erledigt (IGF)</option><option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option></select>
+   <select id="fK"><option value="">Käufer: alle</option><option value="zu">Käufer: zu bestätigen</option><option value="ok">Käufer: bestätigt</option><option value="ab">Käufer: abgelehnt</option><option value="pr">lt. Protokoll erledigt</option></select>
    <select id="fA"><option value="">Positionen + Checkliste</option><option value="pos">nur Positionen</option><option value="cl">nur Checkliste</option></select>
    <select id="fG"><option value="">alle Gewerke</option>${gew.map(g=>`<option>${esc(g)}</option>`).join("")}</select>
-   <input id="fT" placeholder="Suche (Text, Raum, Nr.)"></div><div class="mut" id="anz" style="margin-bottom:6px"></div><div class="liste" id="liste"></div></div>
-   <div><button class="zweit zurueck" id="zur">‹ zur Liste</button><div class="det" id="det"><p class="mut">Position links auswählen.</p></div></div></div>`;
- [["fB","b"],["fS","s"],["fA","a"],["fG","g"],["fT","t"]].forEach(([id,k])=>{ const e=$("#"+id); e.value=f[k]||""; e.oninput=()=>{ VIEW={...VIEW,f:{...(VIEW.f||{}),[k]:e.value}}; history.replaceState(VIEW,""); liste(); }; });
- $("#zur").onclick=()=>{ VIEW={...VIEW,r:null}; history.replaceState(VIEW,""); $(".zwei").classList.remove("det-offen"); };
- function liste(){ const f=VIEW.f||{}, t=(f.t||"").toLowerCase();
-  const a=alle.filter(m=>(!f.b||m.bereich===f.b)&&(!f.a||m.art===f.a)&&(!f.g||m.gewerk===f.g)
+   <input id="fT" placeholder="Suche (Text, Raum, Nr.)"></div>
+   <div class="anzz"><span class="mut" id="anz"></span><button class="klein" id="grpOk" hidden></button></div><div class="liste" id="liste"></div></div>
+   <div id="detTeil"><button class="zweit klein" id="zur">‹ zur Liste</button><div class="det" id="det"></div></div></div></div>`;
+ const f0=VIEW.f||{};
+ [["fB","b"],["fS","s"],["fK","k"],["fA","a"],["fG","g"],["fT","t"]].forEach(([id,k])=>{ const e=$("#"+id); e.value=f0[k]||""; e.oninput=()=>{ setF(k,e.value); }; });
+ function setF(k,v){ VIEW={...VIEW,f:{...(VIEW.f||{}),[k]:v}}; if(k==="b") VIEW.r=null; history.replaceState(VIEW,""); if(k==="b"){ $("#fB").value=v; $(".obj").classList.remove("det-offen"); } liste(); plan(); }
+ $("#zur").onclick=()=>{ VIEW={...VIEW,r:null}; history.replaceState(VIEW,""); $(".obj").classList.remove("det-offen"); liste(); plan(); };
+ const sichtbar=()=>{ const f=VIEW.f||{}, t=(f.t||"").toLowerCase();
+  return alle.filter(m=>(!f.b||m.bereich===f.b)&&(!f.a||m.art===f.a)&&(!f.g||m.gewerk===f.g)
    &&(!f.s||(f.s==="zt"?(m.zutritt&&gruppe(m)!=="er"):f.s==="of2"?ohneFoto(m):gruppe(m)===f.s))
-   &&(!t||[m.text,m.raum,m.nr,m.gewerk,m.bereich_name].join(" ").toLowerCase().includes(t)));
-  a.sort((x,y)=>ordB(x.bereich)-ordB(y.bereich)||(x.art===y.art?0:x.art==="pos"?-1:1)||(x.sortierung||0)-(y.sortierung||0));
+   &&(!f.k||(f.k==="pr"?!!m.protokoll:kGr(m)===f.k))
+   &&(!t||[m.text,m.raum,m.nr,m.gewerk,m.bereich_name].join(" ").toLowerCase().includes(t)))
+   .sort((x,y)=>ordB(x.bereich)-ordB(y.bereich)||(x.art===y.art?0:x.art==="pos"?-1:1)||(x.sortierung||0)-(y.sortierung||0)); };
+ function waehle(ref){ VIEW={...VIEW,r:ref}; history.pushState(VIEW,""); const m=alle.find(x=>x.ref===ref);
+  if(m&&(VIEW.f||{}).b!==m.bereich&&m.x!=null){ VIEW.f={...(VIEW.f||{}),b:m.bereich}; $("#fB").value=m.bereich; history.replaceState(VIEW,""); }
+  $(".obj").classList.add("det-offen"); liste(); plan(); detail(p,bs,()=>{ objektNeu(p); }); }
+ function liste(){ const a=sichtbar();
   $("#anz").textContent=`${a.length} von ${alle.length} Einträgen`;
+  const zu=a.filter(m=>kGr(m)==="zu"); const gb=$("#grpOk"); gb.hidden=!(darfK()&&zu.length>1); gb.textContent=`Auswahl bestätigen (${zu.length}) …`; gb.onclick=()=>gruppenFreigabe(p,zu,bn);
   let h="", last=""; a.forEach(m=>{ const g=bn(m.bereich)+(m.art==="cl"?" · Checkliste":""); if(g!==last){ h+=`<div class="grp">${esc(g)}</div>`; last=g; }
-   h+=`<div class="eintrag ${VIEW.r===m.ref?"akt":""}" data-r="${esc(m.ref)}"><div class="k">${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)} · ${esc([m.raum,m.gewerk].filter(Boolean).join(" · "))}</div>${esc(m.text)}<div>${tag(m)}${ohneFoto(m)?'<span class="tag gr">ohne Foto</span>':""}</div></div>`; });
+   h+=`<div class="eintrag ${VIEW.r===m.ref?"akt":""}" data-r="${esc(m.ref)}"><div class="k">${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)} · ${esc([m.raum,m.gewerk].filter(Boolean).join(" · "))}${m.x==null?' · <i>ohne Ort</i>':""}</div>${esc(m.text)}<div>${tag(m)}${ohneFoto(m)?'<span class="tag gr">ohne Foto</span>':""}</div></div>`; });
   $("#liste").innerHTML=h||'<p class="mut" style="padding:12px">Keine Einträge für diese Auswahl.</p>';
-  $("#liste").querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>{ VIEW={...VIEW,r:e.dataset.r}; history.pushState(VIEW,""); $("#liste").querySelectorAll(".akt").forEach(x=>x.classList.remove("akt")); e.classList.add("akt"); $(".zwei").classList.add("det-offen"); detail(p,bs); window.scrollTo(0,0); }); }
- liste(); if(VIEW.r) detail(p,bs); }
+  $("#liste").querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>waehle(e.dataset.r));
+  const ak=$("#liste .akt"); if(ak) ak.scrollIntoView({block:"nearest"}); }
+ function plan(){ const pf=$("#planfeld"), b=(VIEW.f||{}).b, f=VIEW.f||{};
+  const sicht=sichtbar();
+  if(!b){ // Geschossübersicht: Bereich antippen
+   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+(gs.length?gs.map(g=>`<div class="gesch"><div class="mut">${esc(g.name||"")}</div><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>gruppe(m)!=="er").length;
+     return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span>${o?o+" offen":"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
+    +`<div class="legende"><i class="of"></i>offen <i class="fr"></i>freigemeldet <i class="er"></i>erledigt (IGF) <i class="kb"></i>vom Käufer bestätigt</div>`;
+   pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>setF("b",e.dataset.b));
+  }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
+   const ohne=ms.filter(m=>m.x==null||m.y==null).length;
+   pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`
+    +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${gruppe(m)} ${kGr(m)==="ok"?"kb":""} ${VIEW.r===m.ref?"akt":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
+    +`<div class="legende"><i class="of"></i>offen <i class="fr"></i>freigemeldet <i class="er"></i>erledigt (IGF) <i class="kb"></i>vom Käufer bestätigt</div>`;
+   $("#zuG").onclick=()=>setF("b","");
+   pf.querySelectorAll(".pin2").forEach(e=>e.onclick=()=>waehle(e.dataset.r)); }
+  fuelleBilder(pf,true); }
+ liste(); plan(); if(VIEW.r) detail(p,bs,()=>objektNeu(p)); }
+async function objektNeu(p){ M[p.nr]=await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&select=${MSEL}&order=sortierung.asc&limit=5000`); objekt(); }
 function fotoBlock(titel,a){ a=(a||[]).map(x=>String(x).replace(/^sb:/,"")).filter(x=>x&&!x.startsWith("data:")); if(!a.length) return "";
  return `<div class="mut" style="margin-top:8px">${esc(titel)}</div><div class="thumbs">${a.map(x=>`<figure><img data-p="${esc(x)}" alt="">${AUS[x]?`<figcaption>ausgeblendet: ${esc(AUS[x].grund||"")}</figcaption>`:""}</figure>`).join("")}</div>`; }
-async function detail(p,bs){
+function uuid(){ return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{ const r=Math.random()*16|0; return (c==="x"?r:(r&3|8)).toString(16); }); }
+async function melden(rows){ await api("/rest/v1/meldungen",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(rows)}); }
+// Dialog für Bestätigen / Ablehnen / Gruppe
+function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"); $("#kdT").innerHTML=titel; $("#kdI").innerHTML=html; if(vor&&$("#kdTxt")) $("#kdTxt").value=vor; $("#kdJa").textContent=ja; $("#kdF").textContent=""; d.style.display="flex";
+ $("#kdNein").onclick=()=>{ d.style.display="none"; res(null); };
+ $("#kdJa").onclick=()=>{ const v={weg:($("#kdWeg")||{}).value||null,txt:(($("#kdTxt")||{}).value||"").trim(),aus:[...d.querySelectorAll("input[data-r]:checked")].map(x=>x.dataset.r)};
+  const e=d.dataset.pflicht; if(e&&v.txt.length<3){ $("#kdF").textContent=e; return; } d.style.display="none"; res(v); }; }); }
+function wegFeld(){ return `<label>Wie geprüft?</label><select id="kdWeg"><option value="foto">anhand Fotos / Nachweisen</option><option value="vor_ort">vor Ort besichtigt</option></select>`; }
+function grundFeld(lbl,ph){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>`; }
+const ADMIN_HINW=()=>ICH.rolle==="admin"?`<div class="hinw2">Du erfasst als Admin <b>für den Käufer</b>. Bitte die Grundlage angeben (z. B. „Vorführung“, „lt. Mail des Käufers vom …“). Im Verlauf steht dein Name, nicht der des Käufers.</div>`:"";
+async function kaeuferEinzeln(p,m,typ,neu){
+ const nein=typ==="kaeufer_nein"; $("#kdlg").dataset.pflicht=nein?"Bitte den Grund der Ablehnung angeben.":ICH.rolle==="admin"?"Bitte die Grundlage angeben.":"";
+ const v=await kDialog(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen",`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.</p>`}${ADMIN_HINW()}${nein?"":wegFeld()}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":ICH.rolle==="admin"?"Grundlage (Pflicht)":"Bemerkung (optional)",nein?"z. B. Fuge weiterhin offen":"")}`,nein?"Ablehnen":"Bestätigen");
+ if(!v) return;
+ try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ,herkunft:"leitwerk",meldeweg:nein?null:v.weg,bemerkung:v.txt||null}]); neu(); }
+ catch(e){ alert("Nicht gespeichert: "+e.message.replace(/^\d+ /,"")); } }
+const PROT_TXT="lt. unterschriebenem Abnahmeprotokoll vom 12.11.2026 (Fassung 16.11.2026; unterschrieben Käufer, Verkäufer, SV des Käufers, Fachbauleitung IGF) ";
+async function protokollKennz(p,m,neu){
+ $("#kdlg").dataset.pflicht="Bitte das Protokoll und das Ergebnis dort angeben.";
+ const v=await kDialog("Kennzeichnung „lt. Protokoll erledigt“",`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p><p class="mut">Nur für Positionen, die im unterschriebenen Protokoll selbst als erledigt bzw. akzeptiert stehen. Das ist <b>keine</b> Käuferbestätigung; die Bestätigung bleibt offen.</p>${grundFeld("Protokoll und Ergebnis (Pflicht)","")}`,"Kennzeichnen",PROT_TXT+(m.status==="akzeptiert"?"als Bestand akzeptiert":"erledigt"));
+ if(!v) return;
+ try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ:"protokoll",herkunft:"leitwerk",meldeweg:"protokoll",bemerkung:v.txt}]); neu(); }
+ catch(e){ alert("Nicht gespeichert: "+e.message.replace(/^\d+ /,"")); } }
+async function gruppenFreigabe(p,zu,bn){
+ $("#kdlg").dataset.pflicht=ICH.rolle==="admin"?"Bitte die Grundlage angeben.":"";
+ const v=await kDialog(`Gruppenfreigabe: ${zu.length} Positionen bestätigen`,`<p class="mut">Für jede angehakte Position wird eine eigene Bestätigung gespeichert (Vermerk „Sammelbestätigung“). Einzelne Positionen kannst du abwählen und später einzeln prüfen.</p>
+  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}</span></label>`).join("")}</div>${ADMIN_HINW()}${wegFeld()}${grundFeld(ICH.rolle==="admin"?"Grundlage (Pflicht)":"Bemerkung (optional)","")}`,"Angehakte bestätigen");
+ if(!v||!v.aus.length) return; const sid=uuid();
+ const rows=v.aus.map(r=>{ const m=zu.find(x=>x.ref===r); return {client_id:uuid(),projekt:p.nr,ref:r,bereich:m.bereich,typ:"kaeufer_ok",herkunft:"leitwerk",meldeweg:v.weg,sammel:sid,bemerkung:"Sammelbestätigung ("+v.aus.length+" Pos.)"+(v.txt?" · "+v.txt:"")}; });
+ try{ for(let i=0;i<rows.length;i+=50) await melden(rows.slice(i,i+50)); await objektNeu(p); }
+ catch(e){ alert("Nicht vollständig gespeichert: "+e.message.replace(/^\d+ /,"")+"\nBitte Seite neu laden und prüfen."); await objektNeu(p); } }
+async function detail(p,bs,neu){
  const el=$("#det"); el.innerHTML='<p class="mut">Lade …</p>'; const ref=VIEW.r;
  try{
   const m=(await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&ref=eq.${enc(ref)}&select=*`))[0];
@@ -262,21 +356,24 @@ async function detail(p,bs){
   const V=await J(`/rest/v1/meldungen?projekt=eq.${enc(p.nr)}&ref=eq.${enc(ref)}&select=*&order=erstellt.asc`);
   if(VIEW.r!==ref) return;
   const sto={}; V.filter(x=>x.typ==="storno"&&x.bezug).forEach(x=>sto[x.bezug]=x);
-  const b=bs.find(x=>x.bereich===m.bereich); const d=m.daten||{};
-  const ort=b&&b.plan&&m.x!=null&&m.y!=null;
+  const d=m.daten||{}, kg=kGr(m);
+  const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"bestätigt":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut zu bestätigen":"Bestätigung offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
+    ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}</div>`:"";
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
    <div>${tag(m)}</div><div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
+   ${kbox}${!m.protokoll&&ICH.rolle==="admin"&&OK.includes(m.status)?`<div class="kn"><button class="klein zweit" id="kProt">lt. Protokoll kennzeichnen …</button></div>`:""}${m.protokoll?`<div class="box"><b>lt. unterschriebenem Abnahmeprotokoll erledigt:</b> ${esc(m.protokoll)}<div class="mut">Hinweis: keine Käuferbestätigung, nur Kennzeichnung.</div></div>`:""}
    ${m.stand?`<div class="box"><b>Stand IGF:</b> ${esc(m.stand)}</div>`:""}
    ${m.freimeldung?`<div class="mut">Freimeldung: ${esc(m.freimeldung)}</div>`:""}${m.termin?`<div class="mut">Termin: ${esc(m.termin)}</div>`:""}${m.zutritt?`<div class="mut" style="color:#9B2C2C">${esc(m.zutritt)}</div>`:""}
-   ${ort?`<div class="plan"><img data-p="${esc(b.plan)}" alt="Grundriss"><div class="pin" style="left:${m.x*100}%;top:${m.y*100}%">${esc(m.nr)}</div></div>`:""}
    ${fotoBlock(m.art==="cl"?"Fotos (Gutachten / IGF)":"Vorher-Fotos",m.fotos)}${fotoBlock("Nachher-Fotos"+(d.erlDat?" · erledigt am "+d.erlDat:""),d.photosNach)}
    <h3 style="font-size:16px;font-weight:normal;margin:18px 0 4px">Verlauf (${V.length})</h3>
    ${V.length?V.map(x=>{ const st=x.wirkung==="storniert"; const s=sto[x.id];
-    return `<div class="verl ${st?"st":x.wirkung==="gueltig"&&x.typ==="frei"?"gu":""}"><div class="kopf2"><b>${TYP[x.typ]||esc(x.typ)}</b> · ${esc(STAMP(x.aufgenommen||x.erstellt))} · ${esc((x.melder_name||x.melder||"").split(" (")[0])} · <span class="mut">${HER[x.herkunft]||esc(x.herkunft||"")}${x.meldeweg==="telefon"?", telefonisch":""}</span>${x.status_neu?` → ${esc(x.status_neu)}`:""}${x.termin_am?` → ${new Date(x.termin_am).toLocaleDateString("de-DE")} ${esc(x.termin_zeit||"")}`:""}</div>
+    return `<div class="verl ${st?"st":x.wirkung==="gueltig"&&x.typ==="frei"?"gu":""} ${x.typ.startsWith("kaeufer")?"kv":""}"><div class="kopf2"><b>${TYP[x.typ]||esc(x.typ)}</b> · ${esc(STAMP(x.aufgenommen||x.erstellt))} · ${esc((x.melder_name||x.melder||"").split(" (")[0])} · <span class="mut">${HER[x.herkunft]||esc(x.herkunft||"")}${x.meldeweg==="telefon"?", telefonisch":x.meldeweg==="vor_ort"&&x.typ.startsWith("kaeufer")?", vor Ort geprüft":x.meldeweg==="foto"&&x.typ.startsWith("kaeufer")?", anhand Fotos":""}</span>${x.status_neu?` → ${esc(x.status_neu)}`:""}${x.termin_am?` → ${new Date(x.termin_am).toLocaleDateString("de-DE")} ${esc(x.termin_zeit||"")}`:""}</div>
      ${x.wirkung==="doppelt"?'<span class="tag gr">doppelt, nur Hinweis</span>':""}${st?`<span class="tag">zurückgenommen${s?` am ${esc(STAMP(s.erstellt))} von ${esc((s.melder_name||s.melder||"").split(" (")[0])}: ${esc(s.bemerkung||"")}`:""}</span>`:""}
      ${x.foto_von?`<div class="mut">${x.meldeweg==="telefon"?"gemeldet von":"Foto von"} ${esc(x.foto_von)}</div>`:""}${x.bemerkung?`<div>${esc(x.bemerkung)}</div>`:""}
      ${fotoBlock(st?"Fotos (aus zurückgenommener Meldung, weiter gespeichert)":"Fotos",x.fotos)}</div>`; }).join(""):'<p class="mut">Noch keine Meldungen.</p>'}`;
   fuelleBilder(el);
+  const kp=$("#kProt"); if(kp) kp.onclick=()=>protokollKennz(p,m,neu);
+  const ko=$("#kOk"), kn=$("#kNein"); if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
  }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler: ${esc(e.message)}</p>`; } }
 
 /* ---------- Start ---------- */
