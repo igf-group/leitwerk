@@ -146,6 +146,16 @@ button.klein{font-size:14px;padding:8px 13px}
 .gesch .gplan img{max-height:calc(100vh - 260px)}
 .planfeld{text-align:left}
 [hidden]{display:none!important}
+/* Nutzer und Objekte (Migration 20) */
+.nk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.nk h2{margin:0 12px 0 0;font-weight:normal;font-size:22px}.nk button{width:auto}
+.nk select,.nk input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--g3);border-radius:4px}
+table.nt{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}table.nt th{text-align:left;font-weight:600;color:var(--g2);font-size:12.5px;letter-spacing:.3px;border-bottom:2px solid var(--hell);padding:8px}
+table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}table.nt tr.aus td{color:#999}table.nt td.k{white-space:nowrap;text-align:right}
+.rl{display:inline-block;font-size:12px;padding:1px 8px;border-radius:9px;background:#eceef2}.rl.x{background:#fde9cf;color:#7a4a00}
+.nprot{margin-top:26px}.nprot h3{font-weight:normal;font-size:18px;margin:0 0 6px}.nprot div{font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--hell)}
+#kdlg input[type=text],#kdlg input[type=email]{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--g3);border-radius:4px;margin-bottom:10px;box-sizing:border-box}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:4px 0 10px}.og label,.ck{display:flex;gap:7px;align-items:center;font-size:14.5px;color:inherit;margin:0}.og input,.ck input{width:auto;margin:0}
+.og.aus{opacity:.45;pointer-events:none}
 @media(max-width:820px){
  .wrap{grid-template-columns:1fr}.rechts{display:none}
  .links{padding:28px 24px}
@@ -171,6 +181,14 @@ button.klein{font-size:14px;padding:8px 13px}
    <div class="meldung" id="fehler" role="alert"></div>
    <button id="los" type="submit">Anmelden</button>
    <div class="vergessen">Passwort vergessen? Bitte wenden Sie sich an Ihren Ansprechpartner bei IGF.</div>
+  </form>
+
+  <form id="pwf" class="einr" hidden autocomplete="off">
+   <p id="pwTxt" style="font-size:15px">Bitte legen Sie Ihr persönliches Passwort fest.</p>
+   <label for="pw1">Neues Passwort (mind. 10 Zeichen)</label><input id="pw1" type="password" autocomplete="new-password" required>
+   <label for="pw2">Passwort wiederholen</label><input id="pw2" type="password" autocomplete="new-password" required>
+   <div class="meldung" id="pwF" role="alert"></div>
+   <button id="pwLos" type="submit">Passwort speichern und anmelden</button>
   </form>
 
   <div class="angemeldet einr" id="drin" hidden><p id="drinTxt"></p><button class="zweit" id="ab" type="button">Abmelden</button></div>
@@ -238,12 +256,12 @@ async function abmelden(msg,freigeben){
   fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.at}}).catch(()=>{}); }
  zeigeAnmeldung(msg||""); }
 { const h=sessionStorage.getItem("lw_hinweis"); if(h){ sessionStorage.removeItem("lw_hinweis"); const d=document.createElement("div"); d.style.cssText="background:#f6c343;color:#222;padding:10px 16px;font-size:14px;cursor:pointer"; d.textContent=h+"  (antippen zum Schließen)"; d.onclick=()=>d.remove(); document.body.prepend(d); } }
-function zeigeAnmeldung(msg){ $("#app").hidden=true; $("#anmeldung").hidden=false; $("#anm").hidden=false; $("#drin").hidden=true; $("#fehler").textContent=msg||""; }
+function zeigeAnmeldung(msg){ $("#app").hidden=true; $("#anmeldung").hidden=false; $("#anm").hidden=false; $("#pwf").hidden=true; $("#drin").hidden=true; $("#fehler").textContent=msg||""; }
 async function pruefen(){ // nach Anmeldung und bei jedem Laden: Zugang und Sitzung noch gültig?
  ICH=await ladeIch();
  if(!ICH){ await abmelden(MSG_WEG,false); return false; }
  if(ICH.rolle!=="admin"){ $("#anm").hidden=true; $("#drin").hidden=false; $("#app").hidden=true; $("#anmeldung").hidden=false;
-  $("#drinTxt").innerHTML=`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>IGF Leitwerk wird derzeit eingerichtet und ist noch nicht für dich freigeschaltet. Bitte arbeite weiter mit der Handy-App bzw. der Büro-Ansicht.`; return false; }
+  $("#pwf").hidden=true; $("#drinTxt").innerHTML=EXTERN.includes(ICH.rolle)?`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>Ihr Zugang ist eingerichtet. IGF Leitwerk wird derzeit noch vorbereitet; Sie werden benachrichtigt, sobald Ihre Objekte freigeschaltet sind.`:`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>IGF Leitwerk wird derzeit eingerichtet und ist noch nicht für dich freigeschaltet. Bitte arbeite weiter mit der Handy-App bzw. der Büro-Ansicht.`; return false; }
  return true; }
 
 /* ---------- Anmeldung ---------- */
@@ -297,7 +315,7 @@ async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; $("
  $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); $("#inh").innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(e.message)}</p>`; return; }
  if(!P.length&&!(await pruefen())) return;
  history.replaceState(VIEW,""); zeichne(); }
-function zeichne(){ if(VIEW.s==="obj") return objekt(); startseite(); }
+function zeichne(){ if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); startseite(); }
 function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.kaeufer_st==="bestaetigt"&&OK.includes(m.status)) z.kb++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
@@ -306,9 +324,10 @@ function startseite(){
    <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>erledigt</span></div></div>
    <div class="balken"><i style="width:${w(z.er)}%;background:#4F7A5A"></i><i style="width:${w(z.fr)}%;background:#6f97bf"></i></div>
    <div class="zusatz">${[z.er?`Käufer bestätigt: ${z.kb} von ${z.er}`:"",z.zt?`${z.zt} × kein Zutritt`:"",z.of2?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
-  <div class="links2">Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
+  <div class="links2">Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
  $("#neu").onclick=async()=>{ if(await pruefen()) start(); };
+ const nl=$("#nuL"); if(nl) nl.onclick=()=>geh({s:"nutzer"});
  const t=$("#tst"); if(t) t.onclick=()=>{ localStorage.setItem("lw_test",localStorage.getItem("lw_test")==="1"?"0":"1"); start(); }; }
 async function bereiche(pnr){ if(!BER[pnr]) BER[pnr]=await J(`/rest/v1/bereiche?projekt=eq.${enc(pnr)}&select=bereich,name,plan,raeume,sortierung&order=sortierung.asc`); return BER[pnr]; }
 // Planreste in Leitwerk weiß abdecken (cfg.leitwerk.abdecken = {Geschossname:[[x,y,w,h],…]}); Originalplan bleibt unverändert
@@ -454,8 +473,109 @@ async function detail(p,bs,neu){
   const ko=$("#kOk"), kn=$("#kNein"); if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
  }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler: ${esc(e.message)}</p>`; } }
 
+/* ---------- Nutzer und Objekte (nur Admin, Migration 20) ---------- */
+const EXTERN=["kaeufer","sv","hv"];
+const ROLLEN={kaeufer:"Käufer",sv:"Sachverständiger",hv:"Hausverwaltung (extern)",admin:"Admin",bauleitung:"Bauleitung",verwaltung:"Verwaltung",monteur:"Monteur"};
+const AKT={angelegt:"angelegt",geaendert:"geändert",objekt_frei:"Objekt freigeschaltet",objekt_entzogen:"Objekt entzogen",eingeladen:"Einladung gesendet",link_erneut:"Link erneut gesendet",einladung_fehler:"Einladung fehlgeschlagen"};
+let NF={r:"",aus:false};
+async function rpc(fn,body){ return api("/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); }
+const fehlerTxt=e=>{ const m=String(e.message||e).replace(/^\d{3} /,""); try{ const j=JSON.parse(m); return j.message||j.fehler||m; }catch(x){ return m; } };
+function protTxt(x){ const d=x.details||{};
+ if(x.aktion==="objekt_frei"||x.aktion==="objekt_entzogen") return `${AKT[x.aktion]}: ${esc(d.projekt)}`;
+ if(x.aktion==="geaendert"&&d.vorher&&d.nachher){ const a=d.vorher,b=d.nachher, w=[];
+  ["name","kuerzel","rolle","firma","bemerkung"].forEach(k=>{ if(String(a[k]||"")!==String(b[k]||"")) w.push(`${k}: ${esc(k==="rolle"?ROLLEN[a[k]]||a[k]:a[k]||"–")} → ${esc(k==="rolle"?ROLLEN[b[k]]||b[k]:b[k]||"–")}`); });
+  if(a.aktiv!==b.aktiv&&b.aktiv!=null) w.push(b.aktiv?"Zugang wieder freigegeben":"Zugang gesperrt");
+  return "geändert"+(w.length?": "+w.join(" · "):" (ohne Änderung)"); }
+ if(x.aktion==="einladung_fehler") return `${AKT[x.aktion]}: ${esc(d.fehler||"")}`;
+ return esc(AKT[x.aktion]||x.aktion); }
+async function nutzerSeite(){
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Nutzer und Objekte`; $("#kH").onclick=()=>geh({s:"start"});
+ const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>';
+ let NU,NO,PR,PJ; try{ [NU,NO,PR,PJ]=await Promise.all([J("/rest/v1/nutzer?select=*&order=name.asc"),J("/rest/v1/nutzer_objekt?entzogen=is.null&select=email,projekt,seit,von"),J("/rest/v1/nutzer_protokoll?select=*&order=wann.desc&limit=200"),J("/rest/v1/projekte?select=nr,name,aktiv&order=sortierung.asc")]); }
+ catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
+ const obj=e=>NO.filter(o=>o.email.toLowerCase()===e.toLowerCase()).map(o=>o.projekt);
+ const L=NU.filter(n=>(NF.aus||n.aktiv)&&(!NF.r||(NF.r==="x"?EXTERN.includes(n.rolle):NF.r==="i"?!EXTERN.includes(n.rolle):n.rolle===NF.r)));
+ el.innerHTML=`<div class="nk"><h2>Nutzer und Objekte</h2><button id="nNeu" type="button">+ Nutzer anlegen</button>
+  <select id="nfR"><option value="">alle Rollen</option><option value="x">nur extern</option><option value="i">nur intern</option>${Object.entries(ROLLEN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
+  <label class="ck"><input type="checkbox" id="nfA" ${NF.aus?"checked":""}> gesperrte zeigen</label><span class="mut">${L.length} von ${NU.length}</span></div>
+  <div class="hinw2">Externe (Käufer, Sachverständiger, Hausverwaltung) sehen nur die hier freigeschalteten Objekte – ohne Mieterdaten, Zwischenstände, Vermerke, Kummerkasten und interne Auswertungen. Das setzt die Datenbank durch. Interne Rollen sehen alle Objekte. Leitwerk selbst ist für Externe noch nicht geöffnet: Wer eingeladen wird, kann sein Passwort festlegen, sieht aber vorerst nur einen Hinweis.</div>
+  <table class="nt"><thead><tr><th>Name</th><th>Kürzel</th><th>Rolle</th><th>Firma</th><th>Objekte</th><th>Zugang</th><th></th></tr></thead><tbody>
+  ${L.map(n=>{ const x=EXTERN.includes(n.rolle), o=obj(n.email);
+   return `<tr class="${n.aktiv?"":"aus"}"><td><b>${esc(n.name)}</b><div class="mut">${esc(n.email)}</div>${n.bemerkung?`<div class="mut">${esc(n.bemerkung)}</div>`:""}</td><td>${esc(n.kuerzel||"")}</td>
+    <td><span class="rl ${x?"x":""}">${esc(ROLLEN[n.rolle]||n.rolle)}</span></td><td>${esc(n.firma||"")}</td>
+    <td>${x?(o.length?o.map(esc).join(", "):'<span class="tag rot">keins</span>'):'<span class="mut">alle (intern)</span>'}</td>
+    <td>${n.aktiv?"aktiv":'<span class="tag rot">gesperrt</span>'}${n.eingeladen?`<div class="mut">eingeladen ${STAMP(n.eingeladen)}</div>`:""}</td>
+    <td class="k"><button class="klein zweit" data-b="${esc(n.email)}">Bearbeiten</button> ${n.aktiv?`<button class="klein zweit" data-e="${esc(n.email)}">${n.eingeladen?"Link erneut":"Einladen"}</button>`:""}</td></tr>`; }).join("")||'<tr><td colspan="7" class="mut">Keine Nutzer.</td></tr>'}
+  </tbody></table>
+  <div class="nprot"><h3>Protokoll</h3>${PR.map(x=>{ const n=NU.find(y=>y.email.toLowerCase()===String(x.email).toLowerCase()); return `<div><span class="mut">${STAMP(x.wann)} · ${esc(x.wer)}</span> – <b>${esc(n?n.name:x.email)}</b>: ${protTxt(x)}</div>`; }).join("")||'<p class="mut">Noch keine Einträge.</p>'}</div>`;
+ $("#nfR").value=NF.r; $("#nfR").onchange=e=>{ NF.r=e.target.value; nutzerSeite(); }; $("#nfA").onchange=e=>{ NF.aus=e.target.checked; nutzerSeite(); };
+ $("#nNeu").onclick=()=>nutzerDialog(null,[],PJ);
+ el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const n=NU.find(y=>y.email===b.dataset.b); nutzerDialog(n,obj(n.email),PJ); });
+ el.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>einladen(NU.find(y=>y.email===b.dataset.e),obj(b.dataset.e))); }
+async function einladen(n,o){
+ if(EXTERN.includes(n.rolle)&&!o.length) return alert("Bitte zuerst mindestens ein Objekt freischalten.");
+ if(!await frage(`${n.eingeladen?"Neuen Link":"Einladung"} per E-Mail an ${n.name} <${n.email}> senden?\n\nAbsender: leitwerk@igf-ing.de. ${n.name} legt das Passwort über den Link selbst fest.${EXTERN.includes(n.rolle)?"\nFreigeschaltet: "+o.join(", "):""}`,"Senden")) return;
+ try{ const t=await token(); const r=await fetch(SB+"/functions/v1/nutzer-einladen",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({email:n.email})});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.fehler||j.message||("Fehler "+r.status));
+  hinweis(`E-Mail an ${n.email} gesendet`); }
+ catch(e){ alert("Nicht gesendet: "+fehlerTxt(e)); }
+ nutzerSeite(); }
+function nutzerDialog(n,o,PJ){
+ const neu=!n; n=n||{email:"",name:"",kuerzel:"",rolle:"kaeufer",firma:"",bemerkung:"",aktiv:true};
+ const d=$("#kdlg"); $("#kdT").textContent=neu?"Nutzer anlegen":"Nutzer bearbeiten"; $("#kdF").textContent=""; $("#kdJa").textContent="Speichern";
+ $("#kdI").innerHTML=`<label>E-Mail</label><input type="email" id="nE" value="${esc(n.email)}" ${neu?"":"readonly"} autocomplete="off">
+  <label>Name</label><input type="text" id="nN" value="${esc(n.name)}" autocomplete="off">
+  <div style="display:grid;grid-template-columns:110px 1fr;gap:12px"><div><label>Kürzel</label><input type="text" id="nK" value="${esc(n.kuerzel||"")}" maxlength="6" autocomplete="off"></div>
+  <div><label>Rolle</label><select id="nR"><optgroup label="extern">${EXTERN.map(k=>`<option value="${k}">${ROLLEN[k]}</option>`).join("")}</optgroup><optgroup label="intern">${["verwaltung","monteur","bauleitung","admin"].map(k=>`<option value="${k}">${ROLLEN[k]}</option>`).join("")}</optgroup></select></div></div>
+  <label>Firma</label><input type="text" id="nF" value="${esc(n.firma||"")}" placeholder="z. B. Hausverwaltung …, Sachverständigenbüro …" autocomplete="off">
+  <label>Bemerkung (intern)</label><input type="text" id="nB" value="${esc(n.bemerkung||"")}" autocomplete="off">
+  <label>Objekte freischalten</label><div class="og" id="nO">${PJ.map(p=>`<label><input type="checkbox" data-o="${esc(p.nr)}" ${o.includes(p.nr)?"checked":""}> ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?" (Test)":""}</label>`).join("")}</div>
+  <div class="mut" id="nOh"></div>
+  <label class="ck" style="margin-top:10px"><input type="checkbox" id="nA" ${n.aktiv?"checked":""}> Zugang aktiv</label>
+  ${neu?'<label class="ck" style="margin-top:6px"><input type="checkbox" id="nI"> danach gleich Einladung per E-Mail senden</label>':""}`;
+ $("#nR").value=n.rolle;
+ const rolleWechsel=()=>{ const x=EXTERN.includes($("#nR").value); $("#nO").classList.toggle("aus",!x); $("#nOh").textContent=x?"Nur angehakte Objekte sind sichtbar.":"Interne Rollen sehen alle Objekte – die Freischaltung wirkt nur für externe Rollen."; };
+ $("#nR").onchange=rolleWechsel; rolleWechsel(); d.style.display="flex";
+ $("#kdNein").onclick=()=>{ d.style.display="none"; };
+ $("#kdJa").onclick=async()=>{
+  const p={email:$("#nE").value.trim().toLowerCase(),name:$("#nN").value.trim(),kuerzel:$("#nK").value.trim(),rolle:$("#nR").value,firma:$("#nF").value.trim(),bemerkung:$("#nB").value.trim(),aktiv:$("#nA").checked};
+  const soll=EXTERN.includes(p.rolle)?[...d.querySelectorAll("#nO input:checked")].map(x=>x.dataset.o):o;
+  if(!neu&&n.aktiv&&!p.aktiv){ d.style.display="none"; const ok=await frage(`Zugang von ${n.name} sperren?\n\nEine laufende Anmeldung wird sofort beendet. Meldungen und Protokoll bleiben erhalten.`,"Sperren"); d.style.display="flex"; if(!ok) return; }
+  if(!neu&&p.rolle!==n.rolle&&EXTERN.includes(n.rolle)!==EXTERN.includes(p.rolle)){ d.style.display="none"; const ok=await frage(`Rolle von ${ROLLEN[n.rolle]} auf ${ROLLEN[p.rolle]} ändern?\n\n${EXTERN.includes(p.rolle)?"Danach sieht der Nutzer nur noch freigeschaltete Objekte.":"Achtung: Danach sieht der Nutzer ALLE Objekte und interne Daten."}`,"Ändern"); d.style.display="flex"; if(!ok) return; }
+  $("#kdJa").disabled=true; $("#kdF").textContent="";
+  try{ await rpc("nutzer_speichern",{p});
+   for(const pr of soll.filter(x=>!o.includes(x))) await rpc("objekt_freigabe",{p_email:p.email,p_projekt:pr,p_an:true});
+   if(EXTERN.includes(p.rolle)) for(const pr of o.filter(x=>!soll.includes(x))) await rpc("objekt_freigabe",{p_email:p.email,p_projekt:pr,p_an:false});
+   d.style.display="none"; hinweis(neu?"Nutzer angelegt":"Gespeichert");
+   if(neu&&$("#nI")&&$("#nI").checked){ const nn={...p,eingeladen:null}; return einladen(nn,soll); }
+   nutzerSeite(); }
+  catch(e){ if(e.weg){ d.style.display="none"; return abmelden(e.message,false); } $("#kdF").textContent=fehlerTxt(e); }
+  finally{ $("#kdJa").disabled=false; } }; }
+
+/* ---------- Einladungs-/Passwort-Link ---------- */
+const LINK=new URLSearchParams(location.hash.slice(1)+"&"+location.search.slice(1));
+function zeigePasswort(art){ $("#app").hidden=true; $("#anmeldung").hidden=false; $("#anm").hidden=true; $("#drin").hidden=true; $("#pwf").hidden=false;
+ $("#pwTxt").textContent=art==="recovery"?"Bitte legen Sie ein neues Passwort fest.":"Willkommen bei IGF Leitwerk. Bitte legen Sie Ihr persönliches Passwort fest."; }
+$("#pwf").addEventListener("submit",async e=>{
+ e.preventDefault(); const a=$("#pw1").value, b=$("#pw2").value; $("#pwF").textContent="";
+ if(a.length<10) return $("#pwF").textContent="Das Passwort muss mindestens 10 Zeichen haben.";
+ if(a!==b) return $("#pwF").textContent="Die beiden Eingaben stimmen nicht überein.";
+ const bt=$("#pwLos"); bt.disabled=true;
+ try{ const at=LINK.get("access_token");
+  const r=await fetch(SB+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+at,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ $("#pwF").textContent=r.status===401||r.status===403?"Der Link ist abgelaufen. Bitte fordern Sie bei IGF einen neuen an.":/weak|short|least|pwned|known/i.test(JSON.stringify(j))?"Dieses Passwort ist zu schwach oder bekannt unsicher. Bitte ein anderes wählen.":"Passwort konnte nicht gespeichert werden."; return; }
+  $("#pw1").value=""; $("#pw2").value=""; history.replaceState(null,"",location.pathname);
+  SES={email:j.email||(j.user&&j.user.email)||"",at,rt:LINK.get("refresh_token"),exp:Date.now()+((+LINK.get("expires_in")||3600)-60)*1000}; speichern();
+  await sitzungUebernehmen(); if(await pruefen()) start(); }
+ catch(err){ $("#pwF").textContent=err.message||"Keine Verbindung."; }
+ finally{ bt.disabled=false; } });
+
 /* ---------- Start ---------- */
-(async()=>{ SES=laden(); if(!SES) return zeigeAnmeldung("");
+(async()=>{
+ if(LINK.get("error")||LINK.get("error_description")){ history.replaceState(null,"",location.pathname); return zeigeAnmeldung("Der Link ist abgelaufen oder wurde bereits verwendet. Bitte fordern Sie bei IGF einen neuen an."); }
+ if(LINK.get("access_token")&&["invite","recovery","magiclink","signup"].includes(LINK.get("type"))) return zeigePasswort(LINK.get("type"));
+ SES=laden(); if(!SES) return zeigeAnmeldung("");
  try{ if(await pruefen()) start(); }catch(e){ if(e.weg) return abmelden(e.message,false); zeigeAnmeldung("Keine Verbindung zur Datenbank. Bitte später erneut versuchen."); } })();
 document.addEventListener("visibilitychange",async()=>{ if(document.visibilityState==="visible"&&SES&&!$("#app").hidden){ try{ await pruefen(); }catch(e){ if(e.weg) abmelden(e.message,false); } } });
 
