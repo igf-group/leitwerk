@@ -132,6 +132,11 @@ button.klein{font-size:14px;padding:8px 13px}
 #selBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#43444C;color:#fff;border-radius:8px;padding:10px 12px 10px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.3);z-index:20;font-size:16px}
 #selBar[hidden]{display:none}#selBar button.zweit{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}#selBar button:not(.zweit){background:#fff;color:#43444C;font-weight:600}#selBar button:disabled{opacity:.45}
 #kurzH{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#9B2C2C;color:#fff;padding:9px 16px;border-radius:6px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}#kurzH.an{opacity:1}
+
+/* ---- Schilder und Fortschritt (FS 16.12.) ---- */
+.tag.ko{background:#FAEEDA;color:#633806}.tag.fr{background:#E6F1FB;color:#0C447C}.tag.er{background:#EAF3DE;color:#27500A}
+.schr{display:flex;gap:4px;margin:12px 0 4px}.schr div{flex:1;text-align:center;padding:7px 4px;border-radius:5px;background:#f1f2f2;color:#8a8b90;font-size:13px;line-height:1.25}.schr b{display:block;font-weight:600}.schr span{font-size:12px}
+.schr .d{background:#EAF3DE;color:#27500A}.schr .a{background:#FAEEDA;color:#633806;box-shadow:inset 0 0 0 1.5px #BA7517}.schr .d.a{background:#3B6D11;color:#fff;box-shadow:none}
 [hidden]{display:none!important}
 @media(max-width:820px){
  .wrap{grid-template-columns:1fr}.rechts{display:none}
@@ -185,7 +190,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const STAMP=iso=>{ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
 const OK=["erledigt","ok","akzeptiert"];
-const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll";
+const MSEL="projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung";
 const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
 const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
@@ -264,7 +269,16 @@ async function ladeAlles(){
 async function bild(p){ if(!p) return null; if(URLS[p]) return URLS[p]; try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }catch(e){ return null; } }
 function fuelleBilder(el,ohneZoom){ el.querySelectorAll("img[data-p]").forEach(async i=>{ if(!i.dataset.p) return; const u=await bild(i.dataset.p); if(u){ i.src=u; if(!ohneZoom) i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
 const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
-function tag(m){ const s=m.status||"offen", g=gruppe(m); return `<span class="tag ${g==="er"?"er":g==="fr"?"fr":""}">${esc(s)}</span>`+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(g==="er"?(m.kaeufer_st==="bestaetigt"?'<span class="tag kb">Käufer ✓</span>':'<span class="tag gr">Käufer offen</span>'):m.kaeufer_st==="abgelehnt"?'<span class="tag rot">Käufer abgelehnt</span>':"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':""); }
+// Schilder (FS 16.12.): 1 = Stand IGF (gemeldet → freigemeldet vor Ort → abgenommen IGF), 2 = Stand Käufer
+const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
+function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
+ const t1=g==="er"?'<span class="tag er">erledigt – abgenommen IGF</span>':g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag">${ab?"erneut offen":"gemeldet – offen"}</span>`;
+ const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?'<span class="tag kb">vom Käufer bestätigt</span>':'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?'<span class="tag rot">vom Käufer abgelehnt</span>':"";
+ return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':""); }
+// Fortschritt je Position: 4 Schritte
+function schritte(m){ const g=gruppe(m), kg=kGr(m), st=g==="er"?(kg==="ok"?4:3):g==="fr"?2:1;
+ const S=[["gemeldet","offen"],["freigemeldet","vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"bestätigt":"Bestätigung"]];
+ return `<div class="schr">${S.map((s,i)=>`<div class="${i<st?"d":""} ${i===st||(st===4&&i===3)?"a":""}"><b>${i+1} ${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`; }
 const ohneFoto=m=>m.status==="freigemeldet"&&FREI[m.projekt+"|"+m.ref]&&!(FREI[m.projekt+"|"+m.ref].fotos||[]).length;
 
 /* ---------- Ansichten ---------- */
@@ -307,8 +321,8 @@ async function objekt(){
  $("#inh").innerHTML=`<div class="obj ${VIEW.r?"det-offen":""}"><div class="planfeld" id="planfeld"></div><div class="rechts2">
    <div id="listeTeil"><div class="filter">
    <select id="fB"><option value="">alle Bereiche</option>${ber.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("")}</select>
-   <select id="fS"><option value="">alle Status</option><option value="of">offen</option><option value="fr">freigemeldet</option><option value="er">erledigt (IGF)</option><option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option></select>
-   <select id="fK"><option value="">Käufer: alle</option><option value="zu">Käufer: zu bestätigen</option><option value="ok">Käufer: bestätigt</option><option value="ab">Käufer: abgelehnt</option><option value="pr">lt. Protokoll erledigt</option></select>
+   <select id="fS"><option value="">alle Status</option><option value="of">gemeldet – offen</option><option value="fr">freigemeldet vor Ort</option><option value="er">abgenommen IGF</option><option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option></select>
+   <select id="fK"><option value="">Käufer: alle</option><option value="zu">Käufer: Bestätigung offen</option><option value="ok">Käufer: bestätigt</option><option value="ab">Käufer: abgelehnt</option><option value="pr">lt. Protokoll erledigt</option></select>
    <select id="fA"><option value="">Positionen + Checkliste</option><option value="pos">nur Positionen</option><option value="cl">nur Checkliste</option></select>
    <select id="fG"><option value="">alle Gewerke</option>${gew.map(g=>`<option>${esc(g)}</option>`).join("")}</select>
    <input id="fT" placeholder="Suche (Text, Raum, Nr.)"></div>
@@ -358,13 +372,13 @@ async function objekt(){
   if(!b){ // Geschossübersicht: Bereich antippen
    pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((ABD[p.nr]||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>gruppe(m)!=="er").length;
      return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span>${o?o+" offen":"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
-    +`<div class="legende"><i class="of"></i>offen <i class="fr"></i>freigemeldet <i class="er"></i>erledigt (IGF) <i class="kb"></i>vom Käufer bestätigt</div>`;
+    +`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`;
    pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>setF("b",e.dataset.b));
   }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
    const ohne=ms.filter(m=>m.x==null||m.y==null).length;
    pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`
     +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${gruppe(m)} ${kGr(m)==="ok"?"kb":""} ${VIEW.r===m.ref?"akt":""} ${AUSW&&SEL.has(m.ref)?"sel":""} ${AUSW&&kGr(m)!=="zu"?"nw":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
-    +`<div class="legende"><i class="of"></i>offen <i class="fr"></i>freigemeldet <i class="er"></i>erledigt (IGF) <i class="kb"></i>vom Käufer bestätigt</div>`;
+    +`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`;
    $("#zuG").onclick=()=>setF("b","");
    pf.querySelectorAll(".pin2").forEach(e=>e.onclick=()=>AUSW?umschalten(e.dataset.r):waehle(e.dataset.r)); }
   fuelleBilder(pf,true); }
@@ -415,7 +429,7 @@ async function detail(p,bs,neu){
   const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"bestätigt":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut zu bestätigen":"Bestätigung offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
     ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}</div>`:"";
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
-   <div>${tag(m)}</div><div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
+   <div>${tag(m)}</div>${schritte(m)}<div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
    ${kbox}${!m.protokoll&&ICH.rolle==="admin"&&OK.includes(m.status)?`<div class="kn"><button class="klein zweit" id="kProt">lt. Protokoll kennzeichnen …</button></div>`:""}${m.protokoll?`<div class="box"><b>lt. unterschriebenem Abnahmeprotokoll erledigt:</b> ${esc(m.protokoll)}<div class="mut">Hinweis: keine Käuferbestätigung, nur Kennzeichnung.</div></div>`:""}
    ${m.stand?`<div class="box"><b>Stand IGF:</b> ${esc(m.stand)}</div>`:""}
    ${m.freimeldung?`<div class="mut">Freimeldung: ${esc(m.freimeldung)}</div>`:""}${m.termin?`<div class="mut">Termin: ${esc(m.termin)}</div>`:""}${m.zutritt?`<div class="mut" style="color:#9B2C2C">${esc(m.zutritt)}</div>`:""}
