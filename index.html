@@ -146,6 +146,9 @@ button.klein{font-size:14px;padding:8px 13px}
 .gesch .gplan img{max-height:calc(100vh - 260px)}
 .planfeld{text-align:left}
 [hidden]{display:none!important}
+/* Livetest 16.12.: Auge, Textbausteine */
+.pwb{position:relative;display:block}.pwb input{padding-right:46px}.pwb .auge{position:absolute;right:4px;top:5px;width:auto;padding:7px 9px;background:transparent;color:var(--g2);border:0;line-height:0}.pwb .auge:hover{background:var(--hell)}.pwb .auge svg{width:22px;height:22px}
+.tb{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 10px;font-size:12.5px;color:var(--g2);align-items:center}.tb button{width:auto;font-size:12.5px;padding:3px 9px;border-radius:12px;background:#f1f2f2;color:var(--anth);border:1px solid var(--g3);letter-spacing:0}.tb button:hover{background:var(--hell)}
 /* Erstbewertung (Migration 21) */
 .eing-l{display:inline-block;margin:0 0 16px;padding:10px 16px;border:1px solid var(--anth);border-radius:6px;cursor:pointer;font-size:15px;background:#fff}.eing-l b{color:#7a2323}
 .ekarte{border:1px solid var(--g3);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:#fff}.ekarte h4{margin:0 0 4px;font-weight:600;font-size:15.5px}
@@ -289,6 +292,14 @@ $("#ab").onclick=()=>abmelden("",true);
 $("#ab2").onclick=async()=>{ if(await frage("Von Leitwerk abmelden?","Abmelden")) abmelden("",true); };
 $("#heim").onclick=()=>geh({s:"start"});
 $("#gross").onclick=()=>$("#gross").style.display="none";
+// Auge: Passwort sichtbar schalten (FS 16.12.)
+const AUGE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const AUGE_ZU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+document.querySelectorAll("#anmeldung input[type=password]").forEach(i=>{ const w=document.createElement("span"); w.className="pwb"; i.parentNode.insertBefore(w,i); w.appendChild(i);
+ const b=document.createElement("button"); b.type="button"; b.className="auge"; b.innerHTML=AUGE; b.title=b.ariaLabel="Passwort anzeigen"; w.appendChild(b);
+ b.onclick=()=>{ const an=i.type==="password"; i.type=an?"text":"password"; b.innerHTML=an?AUGE_ZU:AUGE; b.title=b.ariaLabel=an?"Passwort verbergen":"Passwort anzeigen"; i.focus(); }; });
+// beim Absenden wieder verbergen, damit der Browser nichts im Klartext merkt
+["#anm","#pwf"].forEach(f=>$(f).addEventListener("submit",()=>$(f).querySelectorAll(".pwb input").forEach(i=>{ i.type="password"; i.nextSibling.innerHTML=AUGE; }),true));
 function gross(u){ $("#gross img").src=u; $("#gross").style.display="flex"; }
 
 /* ---------- Daten ---------- */
@@ -308,7 +319,7 @@ const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
 function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
  const t1=g==="er"?'<span class="tag er">erledigt – abgenommen IGF</span>':g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag">${ab?"erneut offen":"gemeldet – offen"}</span>`;
- const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?'<span class="tag kb">vom Käufer bestätigt</span>':'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?'<span class="tag rot">vom Käufer abgelehnt</span>':"";
+ const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: bestätigt – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer bestätigt</span>'):'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
  return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':""); }
 const LEG=`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`;
 // Fortschritt je Position: 4 Schritte
@@ -346,7 +357,8 @@ async function abdeckung(pnr){ if(ABD[pnr]) return; try{ const a=await J(`/rest/
 async function geschosse(pnr){ if(!GES[pnr]) GES[pnr]=await J(`/rest/v1/geschosse?projekt=eq.${enc(pnr)}&select=nr,name,plan,flaechen&order=nr.asc`).catch(()=>[]); return GES[pnr]; }
 // Käuferbestätigung (Migration 18): nur bei von IGF abgenommenen Positionen
 const kGr=m=>!OK.includes(m.status)?(m.kaeufer_st==="abgelehnt"?"ab":""):m.kaeufer_st==="bestaetigt"?"ok":"zu";
-const darfK=()=>ICH&&["admin","kaeufer"].includes(ICH.rolle);
+const darfK=()=>ICH&&["admin","kaeufer","sv"].includes(ICH.rolle);
+const fuerK=m=>/für den Käufer erfasst durch IGF/.test(m.kaeufer||"");
 function farbe(a){ if(!a.length) return "leer"; if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
@@ -386,14 +398,15 @@ async function objekt(){
   SEL.has(ref)?SEL.delete(ref):SEL.add(ref); liste(); markPins(); }
  function markPins(){ document.querySelectorAll("#planfeld .pin2").forEach(e=>e.classList.toggle("sel",SEL.has(e.dataset.r))); }
  function selLeiste(){ const sb=$("#selBar"); sb.hidden=!AUSW; $(".obj").classList.toggle("ausw",AUSW); if(!AUSW) return;
-  sb.innerHTML=`<span><b>${SEL.size}</b> ${SEL.size===1?"Position":"Positionen"} ausgewählt</span><button class="klein zweit" id="sbEnde">Abbrechen</button><button class="klein" id="sbOk" ${SEL.size?"":"disabled"}>Bestätigen …</button>`;
+  sb.innerHTML=`<span><b>${SEL.size}</b> ${SEL.size===1?"Position":"Positionen"} ausgewählt</span><button class="klein zweit" id="sbEnde">Abbrechen</button><button class="klein" id="sbNein" ${SEL.size?"":"disabled"}>Ablehnen …</button><button class="klein" id="sbOk" ${SEL.size?"":"disabled"}>Bestätigen …</button>`;
   $("#sbEnde").onclick=()=>{ AUSW=false; SEL.clear(); liste(); plan(); };
-  $("#sbOk").onclick=async()=>{ const w=[...SEL].map(r=>alle.find(x=>x.ref===r)).filter(Boolean).sort((x,y)=>ordB(x.bereich)-ordB(y.bereich)||(x.sortierung||0)-(y.sortierung||0));
-   if(await gruppenFreigabe(p,w,bn)){ SEL.clear(); AUSW=false; objekt(); } }; }
+  const los=nein=>async()=>{ const w=[...SEL].map(r=>alle.find(x=>x.ref===r)).filter(Boolean).sort((x,y)=>ordB(x.bereich)-ordB(y.bereich)||(x.sortierung||0)-(y.sortierung||0));
+   if(await gruppenFreigabe(p,w,bn,nein)){ SEL.clear(); AUSW=false; objekt(); } };
+  $("#sbOk").onclick=los(false); $("#sbNein").onclick=los(true); }
  function liste(){ const a=sichtbar();
   $("#anz").textContent=`${a.length} von ${alle.length} Einträgen`;
   const zuA=a.filter(m=>kGr(m)==="zu"), aw=$("#auswK");
-  aw.innerHTML=!darfK()?"":AUSW?`<button class="klein zweit" id="aAlle">Alle sichtbaren (${zuA.length})</button><button class="klein zweit" id="aKeine">Keine</button><button class="klein" id="aEnde">Auswahl beenden</button>`:`<button class="klein" id="aStart" title="Mehrere Positionen in Liste oder Plan antippen und gemeinsam bestätigen">Auswählen …</button>`;
+  aw.innerHTML=!darfK()?"":AUSW?`<button class="klein zweit" id="aAlle">Alle sichtbaren (${zuA.length})</button><button class="klein zweit" id="aKeine">Keine</button><button class="klein" id="aEnde">Auswahl beenden</button>`:`<button class="klein" id="aStart" title="Mehrere Positionen in Liste oder Plan antippen und gemeinsam bestätigen oder ablehnen">Auswählen …</button>`;
   if($("#aStart")) $("#aStart").onclick=()=>{ AUSW=true; VIEW={...VIEW,r:null}; history.replaceState(VIEW,""); $(".obj").classList.remove("det-offen"); liste(); plan(); };
   if($("#aEnde")) $("#aEnde").onclick=()=>{ AUSW=false; SEL.clear(); liste(); plan(); };
   if($("#aAlle")) $("#aAlle").onclick=()=>{ zuA.forEach(m=>SEL.add(m.ref)); liste(); markPins(); };
@@ -427,18 +440,37 @@ function fotoBlock(titel,a){ a=(a||[]).map(x=>String(x).replace(/^sb:/,"")).filt
 function uuid(){ return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{ const r=Math.random()*16|0; return (c==="x"?r:(r&3|8)).toString(16); }); }
 async function melden(rows){ await api("/rest/v1/meldungen",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(rows)}); }
 // Dialog für Bestätigen / Ablehnen / Gruppe
-function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"); $("#kdT").innerHTML=titel; $("#kdI").innerHTML=html; if(vor&&$("#kdTxt")) $("#kdTxt").value=vor; $("#kdJa").textContent=ja; $("#kdF").textContent=""; d.style.display="flex";
+// Pflichtfelder: mind. 3 Zeichen (FS 16.12.: bleibt, aber mit Begründung); Meldung verschwindet beim Tippen
+const KURZ=(e,t)=>t.length?`Zu kurz (${t.length} ${t.length===1?"Zeichen":"Zeichen"}) – bitte mindestens 3 Zeichen, z. B. „lt. Mail vom 16.12.“ oder einen Vorschlag antippen.`:e;
+function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"), p1=d.dataset.pflicht, p2=d.dataset.pflicht2; delete d.dataset.pflicht; delete d.dataset.pflicht2;
+ $("#kdT").innerHTML=titel; $("#kdI").innerHTML=html; if(vor&&$("#kdTxt")) $("#kdTxt").value=vor; $("#kdJa").textContent=ja; $("#kdF").textContent=""; bausteineAn(d); d.style.display="flex";
  $("#kdNein").onclick=()=>{ d.style.display="none"; res(null); };
- $("#kdJa").onclick=()=>{ const v={weg:($("#kdWeg")||{}).value||null,txt:(($("#kdTxt")||{}).value||"").trim(),aus:[...d.querySelectorAll("input[data-r]:checked")].map(x=>x.dataset.r)};
-  const e=d.dataset.pflicht; if(e&&v.txt.length<3){ $("#kdF").textContent=e; return; } d.style.display="none"; res(v); }; }); }
+ $("#kdJa").onclick=()=>{ const v={weg:($("#kdWeg")||{}).value||null,txt:(($("#kdTxt")||{}).value||"").trim(),gl:(($("#kdGl")||{}).value||"").trim(),aus:[...d.querySelectorAll("input[data-r]:checked")].map(x=>x.dataset.r)};
+  if(d.querySelector("input[data-r]")&&!v.aus.length){ $("#kdF").textContent="Bitte mindestens eine Position anhaken."; return; }
+  if(p1&&v.txt.length<3){ $("#kdF").textContent=KURZ(p1,v.txt); $("#kdTxt").focus(); return; }
+  if(p2&&v.gl.length<3){ $("#kdF").textContent=KURZ(p2,v.gl); $("#kdGl").focus(); return; }
+  d.style.display="none"; res(v); }; }); }
+$("#kdlg").addEventListener("input",()=>{ $("#kdF").textContent=""; });
+// Textbausteine (FS 16.12.): antippen fügt den Text ins Feld ein, nichts ist Pflicht
+const BT_OK_ADMIN=["Begehung vor Ort mit dem Käufer am ","lt. Mail des Käufers vom ","telefonisch durch den Käufer bestätigt am ","Fotos geprüft, Beseitigung ordnungsgemäß","Vorführung/Test am "];
+const BT_OK=["Fotos geprüft, Beseitigung ordnungsgemäß","vor Ort geprüft am ","Vorführung/Test am "];
+const BT_NEIN=["Mangel nicht bzw. nicht vollständig beseitigt","Ausführung nicht fachgerecht","neuer Schaden durch die Arbeiten","Nachweis/Foto fehlt oder nicht aussagekräftig","Begehung vor Ort erforderlich"];
+const BT_GL=["Begehung vor Ort mit dem Käufer am ","lt. Mail des Käufers vom ","telefonisch durch den Käufer mitgeteilt am ","lt. Schreiben des Käufers/SV vom "];
+const bausteine=(ziel,a)=>`<div class="tb" data-ziel="${ziel}">Vorschläge: ${a.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t.trim().replace(/ (am|vom)$/," $1 …"))}</button>`).join("")}</div>`;
+function bausteineAn(el){ el.querySelectorAll(".tb button").forEach(b=>b.onclick=()=>{ const ta=document.getElementById(b.parentNode.dataset.ziel); if(!ta) return;
+ const t=b.dataset.t, alt=ta.value.trim(); ta.value=(alt?alt+(/[.;,]$/.test(alt)?" ":"; "):"")+t; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); $("#kdF").textContent=""; }); }
 function wegFeld(){ return `<label>Wie geprüft?</label><select id="kdWeg"><option value="foto">anhand Fotos / Nachweisen</option><option value="vor_ort">vor Ort besichtigt</option></select>`; }
-function grundFeld(lbl,ph){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>`; }
-const ADMIN_HINW=()=>ICH.rolle==="admin"?`<div class="hinw2">Du erfasst als Admin <b>für den Käufer</b>. Bitte die Grundlage angeben (z. B. „Vorführung“, „lt. Mail des Käufers vom …“). Im Verlauf steht dein Name, nicht der des Käufers.</div>`:"";
+function grundFeld(lbl,ph,bt){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>${bt?bausteine("kdTxt",bt):""}`; }
+function glFeld(){ return `<label>Grundlage (Pflicht) – woher kommt die Ablehnung des Käufers?</label><textarea id="kdGl" rows="2"></textarea>${bausteine("kdGl",BT_GL)}`; }
+const ADMIN_HINW=()=>ICH.rolle==="admin"?`<div class="hinw2">Du erfasst als Admin <b>für den Käufer</b>. Bitte die Grundlage angeben (z. B. „Vorführung“, „lt. Mail des Käufers vom …“). Gespeichert wird automatisch „für den Käufer erfasst durch IGF“ mit deinem Kürzel – sichtbar in Kasten, Verlauf und Liste.</div>`:ICH.rolle==="sv"?`<div class="hinw2">Ihre Bestätigung wird als „SV im Auftrag des Käufers“ gespeichert.</div>`:"";
+const ADM=()=>ICH.rolle==="admin";
+// Bemerkung: Ablehnung „Grund · Grundlage: …“ (Admin), Bestätigung durch Admin „Grundlage: …“
+const bemK=(nein,v)=>nein?v.txt+(v.gl?" · Grundlage: "+v.gl:""):ADM()?"Grundlage: "+v.txt:v.txt;
 async function kaeuferEinzeln(p,m,typ,neu){
- const nein=typ==="kaeufer_nein"; $("#kdlg").dataset.pflicht=nein?"Bitte den Grund der Ablehnung angeben.":ICH.rolle==="admin"?"Bitte die Grundlage angeben.":"";
- const v=await kDialog(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen",`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.</p>`}${ADMIN_HINW()}${nein?"":wegFeld()}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":ICH.rolle==="admin"?"Grundlage (Pflicht)":"Bemerkung (optional)",nein?"z. B. Fuge weiterhin offen":"")}`,nein?"Ablehnen":"Bestätigen");
+ const nein=typ==="kaeufer_nein", d=$("#kdlg"); d.dataset.pflicht=nein?"Bitte den Grund der Ablehnung angeben.":ADM()?"Bitte die Grundlage angeben.":""; if(nein&&ADM()) d.dataset.pflicht2="Bitte die Grundlage der Ablehnung angeben.";
+ const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.</p>`}${ADMIN_HINW()}${nein?"":wegFeld()}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":ADM()?"Grundlage (Pflicht)":"Bemerkung (optional)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein&&ADM()?glFeld():""}`,nein?"Ablehnen":"Bestätigen");
  if(!v) return;
- try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ,herkunft:"leitwerk",meldeweg:nein?null:v.weg,bemerkung:v.txt||null}]); neu(); }
+ try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ,herkunft:"leitwerk",meldeweg:nein?null:v.weg,bemerkung:bemK(nein,v)||null}]); neu(); }
  catch(e){ alert("Nicht gespeichert: "+e.message.replace(/^\d+ /,"")); } }
 const PROT_TXT="lt. unterschriebenem Abnahmeprotokoll vom 12.11.2026 (Fassung 16.11.2026; unterschrieben Käufer, Verkäufer, SV des Käufers, Fachbauleitung IGF) ";
 async function protokollKennz(p,m,neu){
@@ -447,12 +479,18 @@ async function protokollKennz(p,m,neu){
  if(!v) return;
  try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ:"protokoll",herkunft:"leitwerk",meldeweg:"protokoll",bemerkung:v.txt}]); neu(); }
  catch(e){ alert("Nicht gespeichert: "+e.message.replace(/^\d+ /,"")); } }
-async function gruppenFreigabe(p,zu,bn){
- $("#kdlg").dataset.pflicht=ICH.rolle==="admin"?"Bitte die Grundlage angeben.":"";
- const v=await kDialog(`${zu.length} ${zu.length===1?"Position":"Positionen"} bestätigen`,`<p class="mut">Bitte die Auswahl kontrollieren. Für jede angehakte Position wird eine eigene Bestätigung gespeichert (Vermerk „Sammelbestätigung“).</p>
-  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}</span></label>`).join("")}</div>${ADMIN_HINW()}${wegFeld()}${grundFeld(ICH.rolle==="admin"?"Grundlage (Pflicht)":"Bemerkung (optional)","")}`,"Angehakte bestätigen");
+async function gruppenFreigabe(p,zu,bn,nein){
+ const d=$("#kdlg"); d.dataset.pflicht=nein?"Bitte den gemeinsamen Grund der Ablehnung angeben.":ADM()?"Bitte die Grundlage angeben.":""; if(nein&&ADM()) d.dataset.pflicht2="Bitte die Grundlage der Ablehnung angeben.";
+ if(nein){ const v=await kDialog(`${ADM()?"Für den Käufer: ":""}${zu.length} ${zu.length===1?"Position":"Positionen"} ablehnen`,`<p class="mut">Bitte die Auswahl kontrollieren. Für jede angehakte Position wird eine eigene Ablehnung mit dem gemeinsamen Grund gespeichert (Vermerk „Sammelablehnung“). Die Positionen gehen zurück in die Bearbeitung.</p>
+  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}</span></label>`).join("")}</div>${ADMIN_HINW()}${grundFeld("Gemeinsamer Grund der Ablehnung (Pflicht)","z. B. Silikonfugen weiterhin offen",BT_NEIN)}${ADM()?glFeld():""}`,"Angehakte ablehnen");
+  if(!v) return; const sid=uuid();
+  const rows=v.aus.map(r=>{ const m=zu.find(x=>x.ref===r); return {client_id:uuid(),projekt:p.nr,ref:r,bereich:m.bereich,typ:"kaeufer_nein",herkunft:"leitwerk",sammel:sid,bemerkung:"Sammelablehnung ("+v.aus.length+" Pos.) · "+bemK(true,v)}; });
+  try{ for(let i=0;i<rows.length;i+=50) await melden(rows.slice(i,i+50)); await objektNeu(p); return true; }
+  catch(e){ alert("Nicht vollständig gespeichert: "+e.message.replace(/^\d+ /,"")+"\nBitte Seite neu laden und prüfen."); await objektNeu(p); return; } }
+ const v=await kDialog(`${ADM()?"Für den Käufer: ":""}${zu.length} ${zu.length===1?"Position":"Positionen"} bestätigen`,`<p class="mut">Bitte die Auswahl kontrollieren. Für jede angehakte Position wird eine eigene Bestätigung gespeichert (Vermerk „Sammelbestätigung“).</p>
+  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}</span></label>`).join("")}</div>${ADMIN_HINW()}${wegFeld()}${grundFeld(ADM()?"Grundlage (Pflicht)":"Bemerkung (optional)","",ADM()?BT_OK_ADMIN:BT_OK)}`,"Angehakte bestätigen");
  if(!v||!v.aus.length) return; const sid=uuid();
- const rows=v.aus.map(r=>{ const m=zu.find(x=>x.ref===r); return {client_id:uuid(),projekt:p.nr,ref:r,bereich:m.bereich,typ:"kaeufer_ok",herkunft:"leitwerk",meldeweg:v.weg,sammel:sid,bemerkung:"Sammelbestätigung ("+v.aus.length+" Pos.)"+(v.txt?" · "+v.txt:"")}; });
+ const rows=v.aus.map(r=>{ const m=zu.find(x=>x.ref===r); return {client_id:uuid(),projekt:p.nr,ref:r,bereich:m.bereich,typ:"kaeufer_ok",herkunft:"leitwerk",meldeweg:v.weg,sammel:sid,bemerkung:"Sammelbestätigung ("+v.aus.length+" Pos.)"+(v.txt?" · "+bemK(false,v):"")}; });
  try{ for(let i=0;i<rows.length;i+=50) await melden(rows.slice(i,i+50)); await objektNeu(p); return true; }
  catch(e){ alert("Nicht vollständig gespeichert: "+e.message.replace(/^\d+ /,"")+"\nBitte Seite neu laden und prüfen."); await objektNeu(p); } }
 async function detail(p,bs,neu){
