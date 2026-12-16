@@ -45,6 +45,7 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 .inh{padding:14px 18px 40px;flex:1}
 .kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;max-width:1200px}
 .kachel{border:1px solid var(--g3);border-radius:6px;padding:16px;cursor:pointer;background:#fff}.kachel:hover{border-color:var(--anth);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.btn-app{margin-left:18px;display:inline-block;padding:5px 12px;background:var(--anth);color:#fff!important;border-radius:4px;text-decoration:none;font-size:13px}
 .kachel h3{margin:0 0 2px;font-size:18px;font-weight:normal}.kachel .ort{font-size:13px;color:var(--g2);margin-bottom:12px}
 .zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zahl{background:var(--hell);border-radius:4px;padding:6px 4px;text-align:center}.zahl b{display:block;font-size:19px;font-weight:normal}.zahl span{font-size:11px;color:var(--g2)}
 .zahl.of b{color:#9B2C2C}.zahl.fr b{color:#2F5D8A}.zahl.er b{color:#4F7A5A}
@@ -119,7 +120,7 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 // Öffentlicher Schlüssel (publishable), für den Browser vorgesehen; geschützt wird über Anmeldung, Sitzungsregel und Zugriffsregeln in der Datenbank.
 const SB="https://nsmpdpvlrgkmjjpxvwlw.supabase.co";
 const KEY="sb_publishable_7t4LreFuSLby4nNzJe_kEQ_tArlNadD";
-const K="lw_sitzung";
+const K="igfsb_ses";   // gemeinsam mit der Abnahme-App (app.html) auf derselben Adresse
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const STAMP=iso=>{ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); };
@@ -162,6 +163,7 @@ async function abmelden(msg,freigeben){
   // scope=local: meldet nur diese Sitzung ab, nicht die Handy-App oder andere Geräte
   fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.at}}).catch(()=>{}); }
  zeigeAnmeldung(msg||""); }
+{ const h=sessionStorage.getItem("lw_hinweis"); if(h){ sessionStorage.removeItem("lw_hinweis"); const d=document.createElement("div"); d.style.cssText="background:#f6c343;color:#222;padding:10px 16px;font-size:14px;cursor:pointer"; d.textContent=h+"  (antippen zum Schließen)"; d.onclick=()=>d.remove(); document.body.prepend(d); } }
 function zeigeAnmeldung(msg){ $("#app").hidden=true; $("#anmeldung").hidden=false; $("#anm").hidden=false; $("#drin").hidden=true; $("#fehler").textContent=msg||""; }
 async function pruefen(){ // nach Anmeldung und bei jedem Laden: Zugang und Sitzung noch gültig?
  ICH=await ladeIch();
@@ -225,7 +227,7 @@ function startseite(){
 async function bereiche(pnr){ if(!BER[pnr]) BER[pnr]=await J(`/rest/v1/bereiche?projekt=eq.${enc(pnr)}&select=bereich,name,plan,sortierung&order=sortierung.asc`); return BER[pnr]; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
- $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}`; $("#kH").onclick=()=>geh({s:"start"});
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)} <a class="btn-app" href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`; $("#kH").onclick=()=>geh({s:"start"});
  const bs=await bereiche(p.nr).catch(()=>[]); const f=VIEW.f||{};
  const alle=M[p.nr]||[]; const ber=[...new Set(alle.map(m=>m.bereich))]; const bn=b=>{ const x=bs.find(y=>y.bereich===b); const m=alle.find(y=>y.bereich===b); return (x&&x.name)||(m&&m.bereich_name)||b; };
  const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; }; ber.sort((a,b)=>ordB(a)-ordB(b));

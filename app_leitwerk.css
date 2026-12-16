@@ -1,0 +1,21 @@
+/* IGF Leitwerk – Farben über der Abnahme-App (Aufteilung bleibt wie gewohnt) */
+:root{--bg:#F3F4F4;--fg:#2E2F35;--mut:#6F7076;--line:#D8D8D8;--dark:#43444C}
+html,body{font-family:"Segoe UI",system-ui,Arial,sans-serif}
+header,body.mab header{background:#43444C}
+.lwbar{display:flex;align-items:center;gap:14px;width:100%;padding:2px 0 6px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:2px}
+.lwbar img{height:30px}.lwbar .wm{display:flex;align-items:center;gap:8px;font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;font-size:21px;letter-spacing:4px;color:#fff}
+.lwbar .wm svg{width:24px;height:24px}.lwbar .kr{font-size:13px;color:#BFBFBF;margin-left:10px}.lwbar .kr a{color:#fff;text-decoration:underline;cursor:pointer}
+.lwbar .sp{flex:1}.lwbar .ich{font-size:13px;color:#D8D8D8}
+header h1{font-weight:600;letter-spacing:.2px}
+.modes button{background:#5A5B63;color:#E5E8E8}.modes button.on{background:#fff;color:#43444C}
+.btn.dk{background:#2E2F35;border-color:#2E2F35}
+.btn.pri,.btn.pri:hover{background:#43444C;border-color:#43444C;color:#fff}
+nav,#bzLeg{background:#E5E8E8}
+nav button.on{background:#43444C;border-color:#43444C;color:#fff}
+.card,.panel{border-color:#D8D8D8}
+header .btn.pri{background:#fff;border-color:#fff;color:#43444C;font-weight:700}
+header .btn.dk{background:#2E2F35;border-color:#5A5B63}
+@media(max-width:700px){.lwbar .kr,.lwbar .ich{display:none}.lwbar img{height:26px}.lwbar .wm{font-size:18px;letter-spacing:3px}}
+.lwbar a{color:#fff;text-decoration:none}.lwbar .ab{font-size:13px;text-decoration:underline;color:#fff}
+#lwLaden{position:fixed;inset:0;background:#F3F4F4;display:flex;align-items:center;justify-content:center;z-index:9999;font-family:"Segoe UI",Arial,sans-serif;color:#43444C;text-align:center;font-size:16px}
+#lwLaden b{font-size:22px;letter-spacing:3px}
