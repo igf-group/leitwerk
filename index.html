@@ -84,6 +84,7 @@ button.klein{width:auto;padding:6px 11px;font-size:13px;letter-spacing:.2px}
 .fwv{display:flex;gap:8px;flex-wrap:wrap}.fwv figure{margin:0 0 10px;position:relative;line-height:0}.fwv img{width:88px;height:88px;object-fit:cover;border-radius:4px;background:#ececec}.fwv button{position:absolute;top:3px;right:3px;width:30px;min-width:30px;height:30px;padding:0;margin:0;border-radius:50%;background:rgba(67,68,76,.9);color:#fff;border:0;font-size:14px;line-height:30px}
 .fl span{white-space:nowrap}.fl.zu{border-color:#B8650F;background:rgba(240,161,58,.22)}.fl.ab{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.arb{border-color:#8a8b90;background:rgba(138,139,144,.14)}.pin2.zu,.legende i.zu{background:#B8650F}.pin2.ab,.legende i.ab{background:#B23B3B}.pin2.arb,.legende i.arb{background:#8a8b90}
 .zahlen.kz{grid-template-columns:repeat(4,1fr)}.zahlen.kz .su{grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;gap:8px}.zahlen.kz .su span{font-size:14px}.zahl.zu{background:#fdf1df}.zahl.zu b{color:#B8650F}.zahl.ab b{color:#9B2C2C}.zahl.kb b{color:#1f5b3a}.kacheln.kk{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}@media(max-width:700px){.zahlen.kz{grid-template-columns:1fr 1fr}}
+.pnoch{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#fdf1df;border-left:5px solid #C67A1E;border-radius:4px;padding:8px 12px;margin:0 0 12px;font-size:15px}.pnoch b{font-weight:normal}.pnoch button{margin:0;width:auto}
 .fl.hoch b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:6px 1px}.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
 .fl.ag{border-style:dashed}.fl.of{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.fr{border-color:#2F5D8A;background:rgba(47,93,138,.12)}.fl.er{border-color:#4F7A5A;background:rgba(79,122,90,.14)}.fl.kb{border-color:#1f5b3a;background:rgba(31,91,58,.28)}
 .raum{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;color:#8a8b90;pointer-events:none;white-space:nowrap}
@@ -375,7 +376,13 @@ async function ladeAlles(){
 async function ladeObjekt(nr){
  const [a,b]=await Promise.all([J(qM(nr)+`select=${MSEL}&order=sortierung.asc&limit=5000`),J(qE(nr)+"typ=in.(frei,kaeufer_ok,kaeufer_nein)&wirkung=eq.gueltig&select=id,projekt,ref,typ,fotos,meldeweg,erstellt,melder,sammel&order=erstellt.asc")]);
  M[nr]=a; [FREI,KV].forEach(o=>Object.keys(o).forEach(k=>{ if(k.startsWith(nr+"|")) delete o[k]; })); b.forEach(x=>(x.typ==="frei"?FREI:KV)[nr+"|"+x.ref]=x); }
-async function bild(p){ if(!p) return null; if(URLS[p]) return URLS[p]; try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }catch(e){ return null; } }
+// Fotos: höchstens 6 gleichzeitig, bei Überlast (429/5xx) oder Netzfehler bis zu 3 neue Versuche; dasselbe Foto nur einmal laden
+const BLAUF={}, BWART=[]; let BN=0;
+function bild(p){ if(!p) return Promise.resolve(null); if(URLS[p]) return Promise.resolve(URLS[p]); return BLAUF[p]=BLAUF[p]||bildHole(p).finally(()=>delete BLAUF[p]); }
+async function bildHole(p){ if(BN>=6) await new Promise(f=>BWART.push(f)); else BN++;
+ try{ for(let v=0;;v++) try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }
+   catch(e){ if(v>2||e.weg||(e.status&&e.status!==429&&e.status<500)) return null; await new Promise(f=>setTimeout(f,600*2**v+Math.random()*400)); } }
+ finally{ const w=BWART.shift(); if(w) w(); else BN--; } }
 function fuelleBilder(el,ohneZoom){ el.querySelectorAll("img[data-p]").forEach(async i=>{ if(!i.dataset.p) return; const u=await bild(i.dataset.p); if(u){ i.src=u; if(!ohneZoom) i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
 const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 // Schilder (FS 16.12.): 1 = Stand IGF (gemeldet → freigemeldet vor Ort → abgenommen IGF), 2 = Stand Käufer
@@ -400,7 +407,8 @@ const ohneNach=m=>gruppe(m)==="er"&&!fotosVon(m).some(x=>x.k);
 function vorschau(m){ const f=fotosVon(m), on=ohneNach(m); if(!f.length&&!on) return ""; const v=f.filter(x=>!x.k), n=f.filter(x=>x.k).reverse();
  const g=a=>a.length?`<span class="lg">${a.slice(0,3).map((x,i)=>`<figure class="${x.k} ${i?"w":""}" data-i="${f.indexOf(x)}"><img data-lz="${esc(x.p)}" alt=""><figcaption>${x.lbl}</figcaption>${i===2&&a.length>3?`<b class="plus">+${a.length-3}</b>`:""}${!i&&a.length>1?`<b class="plus h">+${a.length-1}</b>`:""}</figure>`).join("")}</span>`:"";
  return `<div class="lth">${g(v)}${g(n)}${on?'<span class="ohne">kein Nachher-Foto</span>':""}</div>`; }
-let LZ=null; function lazyBilder(root){ if(LZ) LZ.disconnect(); LZ=new IntersectionObserver(es=>es.forEach(async e=>{ if(!e.isIntersecting) return; LZ.unobserve(e.target); const u=await bild(e.target.dataset.lz); if(u) e.target.src=u; else e.target.alt="–"; }),{root,rootMargin:"300px"});
+let LZ=null; function lazyBilder(root){ if(LZ) LZ.disconnect(); const feld=root.scrollHeight>root.clientHeight+1?root:null; // Liste rollt nicht selbst (Handy, Käufer): Sichtfeld der Seite zählt
+ LZ=new IntersectionObserver(es=>es.forEach(async e=>{ if(!e.isIntersecting) return; LZ.unobserve(e.target); const u=await bild(e.target.dataset.lz); if(u) e.target.src=u; else e.target.alt="–"; }),{root:feld,rootMargin:"300px"});
  root.querySelectorAll("img[data-lz]").forEach(i=>LZ.observe(i)); }
 // Bildbetrachter: ← → zwischen den Fotos einer Position (am Ende weiter zur nächsten), Bild ↑/↓ Position, Esc
 const BV={L:[],i:0,j:0,o:{}};
@@ -719,7 +727,7 @@ function pruefPos(p,L,bn){
  const nurO=nurOrt(m); let W=nurO?null:PWEG; // „vor Ort“ ohne Nachher-Foto gilt nur für diese Position
  const f=fotosVon(m), v=f.filter(x=>!x.k), n=f.filter(x=>x.k).reverse(), n0=L.filter(x=>ENTW[x.ref]).length;
  const gr=(a,lbl,k)=>`<div class="pfo ${k}">${a.length?`<figure data-i="${f.indexOf(a[0])}"><img data-p="${esc(a[0].p)}" alt="${lbl}"><figcaption>${lbl}</figcaption></figure>${a.length>1?`<div class="pmehr">${a.slice(1).map(x=>`<img data-i="${f.indexOf(x)}" data-p="${esc(x.p)}" alt="">`).join("")}</div>`:""}`:`<div class="pleer">${k?"Zu dieser Position gibt es kein Nachher-Foto.":"Kein Foto des Mangels vorhanden."}</div>`}</div>`;
- el.innerHTML=`<div class="pr"><div class="pfort"><span>Mangel ${i+1} von ${L.length}</span><div class="pbar"><i style="width:${n0/L.length*100}%"></i></div><a class="lk" id="pAus">Unterbrechen</a></div>
+ el.innerHTML=`<div class="pr"><div class="pfort"><span>Mangel ${i+1} von ${L.length}</span><div class="pbar"><i style="width:${n0/L.length*100}%"></i></div><a class="lk" id="pAus">Unterbrechen</a></div>${(g=>g?`<div class="pnoch"><span><b>${g} ${g===1?"Angabe":"Angaben"} gemerkt, noch nicht abgesendet</b></span><button class="klein zweit" id="pErg2">Ergebnis ansehen und absenden ›</button></div>`:"")(L.filter(x=>ENTW[x.ref]&&ENTW[x.ref].ergebnis!=="spaeter").length)}
   <h2>${esc(m.text)}</h2><div class="mut">${esc([bn(m.bereich),(m.art==="cl"?"Checkliste ":"Pos. ")+m.nr,m.raum,m.gewerk].filter(Boolean).join(" · "))} · von IGF abgenommen</div>
   ${m.bem_kaeufer?`<div class="box2"><b>Bemerkung IGF:</b> ${esc(m.bem_kaeufer)}</div>`:""}${m.protokoll?`<div class="box2">${esc(m.protokoll)}</div>`:""}
   <div class="pfotos">${gr(v,m.art==="cl"?"Gutachten":"vorher","")}${gr(n,"nachher","na")}</div>
@@ -738,7 +746,7 @@ function pruefPos(p,L,bn){
   const x=await kDialog("Nicht in Ordnung",`<p><b>${esc(m.text)}</b></p>${grundFeld("Was ist nicht in Ordnung? (Pflicht)","z. B. Fuge weiterhin offen",BT_NEIN)}${e&&(e.fotos||[]).length?`<p class="mut">${e.fotos.length} Foto(s) bereits angehängt, neue kommen dazu.</p>`:""}${fotoFeld()}`,"Übernehmen",e&&e.ergebnis==="nein"?e.grund:"");
   if(!x) return; try{ const fo=x.fotos.length?await fotosHoch(p.nr,x.fotos,"lw_e"):[]; await sp({ergebnis:"nein",grund:x.txt,fotos:[...((e&&e.fotos)||[]),...fo]}); }catch(y){ if(y.weg) return abmelden(y.message,false); $("#pF").textContent="Nicht gespeichert: "+fehlerTxt(y); } };
  if($("#pZur")) $("#pZur").onclick=()=>{ VIEW={...VIEW,r:L[i-1].ref}; history.pushState(VIEW,""); pruefSeite(); };
- $("#pErg").onclick=()=>geh({...VIEW,t:"ende",r:null}); $("#pAus").onclick=()=>geh({s:"pruef",p:p.nr}); }
+ $("#pErg").onclick=()=>geh({...VIEW,t:"ende",r:null}); if($("#pErg2")) $("#pErg2").onclick=$("#pErg").onclick; $("#pAus").onclick=()=>geh({s:"pruef",p:p.nr}); }
 function pruefEnde(p,L,bn){
  const g={ok:[],nein:[],spaeter:[],"":[]}; L.forEach(m=>g[(ENTW[m.ref]||{}).ergebnis||""].push(m)); const n=g.ok.length+g.nein.length, el=$("#inh");
  const z=(m,t)=>`<div class="pz"><span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${ENTW[m.ref]&&ENTW[m.ref].grund?`<br><span class="mut">Grund: ${esc(ENTW[m.ref].grund)}${(ENTW[m.ref].fotos||[]).length?` · ${ENTW[m.ref].fotos.length} Foto(s)`:""}</span>`:""}</span><a class="lk" data-r="${esc(m.ref)}">${t}</a></div>`;
