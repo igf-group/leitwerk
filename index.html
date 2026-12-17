@@ -80,7 +80,7 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 button.klein{width:auto;padding:6px 11px;font-size:13px;letter-spacing:.2px}
 .gesch{margin-bottom:14px}.gplan{position:relative;border:1px solid var(--hell);background:#fff}.gplan img{display:block;width:100%}
 .fl{position:absolute;border:2px solid #bbb;border-radius:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.2;background:rgba(255,255,255,.35);text-align:center;overflow:hidden}
-.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
+.fl.hoch b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:6px 1px}.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
 .fl.ag{border-style:dashed}.fl.of{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.fr{border-color:#2F5D8A;background:rgba(47,93,138,.12)}.fl.er{border-color:#4F7A5A;background:rgba(79,122,90,.14)}.fl.kb{border-color:#1f5b3a;background:rgba(31,91,58,.28)}
 .raum{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;color:#8a8b90;pointer-events:none;white-space:nowrap}
 .pin2{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;padding:0 5px;font-size:11.5px;line-height:22px;text-align:center;color:#fff;background:#B23B3B;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);border:2px solid #fff}
@@ -538,6 +538,7 @@ async function objekt(){
      return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span>${o?o+" offen":"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
     ;
    pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>setF("b",e.dataset.b));
+   const ro=new ResizeObserver(es=>es.forEach(x=>schilder(x.target))); pf.querySelectorAll(".gplan").forEach(x=>ro.observe(x));
   }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
    const ohne=ms.filter(m=>m.x==null||m.y==null).length;
    pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`+LEG
@@ -547,6 +548,11 @@ async function objekt(){
    pf.querySelectorAll(".pin2").forEach(e=>e.onclick=()=>AUSW?umschalten(e.dataset.r):waehle(e.dataset.r)); }
   fuelleBilder(pf,true); }
  leiste(); liste(); plan(); if(VIEW.r) detail(p,bs,()=>objektNeu(p)); }
+// Schild passt nicht in die Breite der Fläche (z. B. schmales Treppenhaus): hochkant, notfalls kleinere Schrift
+function schilder(g){ g.querySelectorAll(".fl").forEach(e=>{ const b=e.querySelector("b"), z=e.querySelector("span"); e.classList.remove("hoch"); b.style.fontSize=""; if(!e.clientWidth) return;
+ if(b.offsetWidth>e.clientWidth&&e.clientHeight>e.clientWidth) e.classList.add("hoch");
+ const passt=()=>b.offsetWidth<=e.clientWidth&&b.offsetHeight+(z?z.offsetHeight+3:0)<=e.clientHeight;
+ for(let n=parseFloat(getComputedStyle(b).fontSize);n>9&&!passt();) b.style.fontSize=(--n)+"px"; }); }
 async function objektNeu(p){ try{ await ladeObjekt(p.nr); }catch(e){ if(e.weg) return abmelden(e.message,false); } objekt(); }
 let NAV=[];
 
@@ -564,6 +570,7 @@ function zukunft(iso,txt){ const h=heuteISO(), a=iso&&iso>h?[iso]:[]; for(const 
 function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"), p1=d.dataset.pflicht, pw=d.dataset.weg; delete d.dataset.pflicht; delete d.dataset.weg;
  $("#kdT").innerHTML=titel; $("#kdI").innerHTML=html; if(vor&&$("#kdTxt")) $("#kdTxt").value=vor; $("#kdJa").textContent=ja; $("#kdF").textContent=""; bausteineAn(d); d.style.display="flex";
  const f=t=>{ $("#kdF").textContent=t; $("#kdF").scrollIntoView({block:"nearest"}); };
+ if($("#kdOhn")) $("#kdOhn").onclick=()=>{ d.querySelectorAll("input[data-ort]").forEach(x=>x.checked=false); f(""); };
  if($("#kdHeute")) $("#kdHeute").onclick=()=>{ $("#kdAm").value=heuteISO(); f(""); };
  $("#kdNein").onclick=()=>{ d.style.display="none"; res(null); };
  $("#kdJa").onclick=async()=>{ const rad=n=>(d.querySelector(`input[name=${n}]:checked`)||{}).value||null, dat=i=>[...(($(i)||{}).files||[])];
@@ -572,6 +579,7 @@ function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"
   if($("#kdAm")){ v.bez={bezug_art:rad("kdA"),bezug_am:$("#kdAm").value||null,bezug_mit:$("#kdMit").value.trim()};
    if(!v.bez.bezug_art) return f("Bitte den Bezug antippen: Mail, Telefonat, Begehung oder Schreiben."); if(!v.bez.bezug_am) return f("Bitte das Datum des Bezugs angeben."); if(v.bez.bezug_mit.length<3) return f("Bitte angeben, mit wem (mind. 3 Zeichen)."); }
   if(pw&&!v.weg) return f("Bitte antippen, wie geprüft wurde: anhand der Fotos oder vor Ort.");
+  if(v.weg==="foto"&&d.querySelector("input[data-ort]:checked")) return f("Angehakt sind noch Positionen ohne Nachher-Foto. Bitte abhaken oder „vor Ort“ wählen.");
   if(p1&&v.txt.length<3){ f(KURZ(p1,v.txt)); $("#kdTxt").focus(); return; }
   if(v.beleg.some(x=>!["application/pdf","image/jpeg","image/png"].includes(x.type)||x.size>10485760)) return f("Beleg bitte als PDF, JPG oder PNG, höchstens 10 MB.");
   const zk=zukunft(v.bez&&v.bez.bezug_am,v.txt); if(zk&&!await frage(`Das Datum ${zk} liegt in der Zukunft. Stimmt das?`,"Ja, stimmt")) return;
@@ -586,7 +594,11 @@ const bausteine=(ziel,a)=>`<div class="tb" data-ziel="${ziel}">Vorschläge: ${a.
 function bausteineAn(el){ el.querySelectorAll(".tb button").forEach(b=>b.onclick=()=>{ const ta=document.getElementById(b.parentNode.dataset.ziel); if(!ta) return;
  const t=btText(b.dataset.t), alt=ta.value.trim(); ta.value=(alt?alt+(/[.;,]$/.test(alt)?" ":"; "):"")+t; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); $("#kdF").textContent=""; }); }
 const wahl=(name,o)=>`<div class="wahl">${Object.entries(o).map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}"><span>${v}</span></label>`).join("")}</div>`;
-function wegFeld(){ return `<label>${ADM()?"Wie hat der Käufer geprüft? (falls bekannt)":"Wie haben Sie geprüft? (Pflicht)"}</label>${wahl("kdW",{foto:"anhand der Fotos",vor_ort:"vor Ort"})}`; }
+// Ohne Nachher-Foto bestätigen Externe nur „vor Ort“ (FS 17.12.); L = Positionen des Vorgangs
+const NUR_ORT="Ohne Nachher-Foto ist eine Bestätigung nur nach Prüfung vor Ort möglich.";
+const ohneN=m=>!fotosVon(m).some(x=>x.k), nurOrt=m=>!ADM()&&ohneN(m);
+function wegFeld(L){ const o=L.filter(nurOrt).length, alleO=o>0&&o===L.length;
+ return `<label>${ADM()?"Wie hat der Käufer geprüft? (falls bekannt)":"Wie haben Sie geprüft? (Pflicht)"}</label>${wahl("kdW",alleO?{vor_ort:"vor Ort"}:{foto:"anhand der Fotos",vor_ort:"vor Ort"})}${o?`<p class="mut">${NUR_ORT}${alleO?"":` Das betrifft ${o} der Positionen oben. <a class="lk" id="kdOhn">${o===1?"Diese":"Diese "+o} abhaken</a>`}</p>`:""}`; }
 function grundFeld(lbl,ph,bt){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>${bt?bausteine("kdTxt",bt):""}`; }
 const fotoFeld=()=>`<label>Fotos (freiwillig)</label><input type="file" id="kdFo" accept="image/*" multiple class="datei">`;
 const BEZUG={mail:"Mail",telefonat:"Telefonat",begehung:"Begehung",schreiben:"Schreiben"};
@@ -606,7 +618,7 @@ async function kaeuferSpeichern(p,L,typ,v){
  LETZT={p:p.nr,refs:L.map(m=>m.ref),ok:typ==="kaeufer_ok"?L.length:0,nein:typ==="kaeufer_ok"?0:L.length,zeit:Date.now()}; }
 async function kaeuferEinzeln(p,m,typ,neu){
  const nein=typ==="kaeufer_nein", d=$("#kdlg"); if(nein) d.dataset.pflicht="Bitte den Grund der Ablehnung angeben."; else if(!ADM()) d.dataset.weg="1";
- const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld()}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Ablehnen":"Bestätigen");
+ const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld([m])}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:nurOrt(m)?BT_OK.slice(1):BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Ablehnen":"Bestätigen");
  if(!v) return;
  try{ await kaeuferSpeichern(p,[m],typ,v); neu(); }
  catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gespeichert: "+fehlerTxt(e)); neu(); } }
@@ -623,7 +635,7 @@ function sicherGruppe(L){ const n=L.length, o=L.filter(m=>!fotosVon(m).some(x=>x
 async function gruppenFreigabe(p,zu,bn,nein){
  const d=$("#kdlg"), n=zu.length, pos=n===1?"Position":"Positionen"; if(nein) d.dataset.pflicht="Bitte den gemeinsamen Grund der Ablehnung angeben."; else if(!ADM()) d.dataset.weg="1";
  const v=await kDialog(`${ADM()?"Für den Käufer: ":""}${n} ${pos} ${nein?"ablehnen":"bestätigen"}`,`<p class="mut">Bitte die Auswahl kontrollieren. ${nein?"Die angehakten Positionen gehen mit dem gemeinsamen Grund zurück in die Bearbeitung.":"Mit der Bestätigung wird je Position festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird."}</p>
-  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}${!nein&&!fotosVon(m).some(x=>x.k)?' <span class="tag gr">kein Nachher-Foto</span>':""}</span></label>`).join("")}</div>${bezugFeld()}${SV_HINW()}${nein?"":wegFeld()}${grundFeld(nein?"Gemeinsamer Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Silikonfugen weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Angehakte ablehnen":"Angehakte bestätigen");
+  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" ${!nein&&nurOrt(m)?'data-ort="1"':""} checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}${!nein&&!fotosVon(m).some(x=>x.k)?' <span class="tag gr">kein Nachher-Foto</span>':""}</span></label>`).join("")}</div>${bezugFeld()}${SV_HINW()}${nein?"":wegFeld(zu)}${grundFeld(nein?"Gemeinsamer Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Silikonfugen weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Angehakte ablehnen":"Angehakte bestätigen");
  if(!v) return; const L=v.aus.map(r=>zu.find(x=>x.ref===r));
  if(!nein&&L.length>1&&!await sicherGruppe(L)) return;
  try{ await kaeuferSpeichern(p,L,nein?"kaeufer_nein":"kaeufer_ok",v); await ladeObjekt(p.nr); return true; }
@@ -668,6 +680,7 @@ async function pruefSeite(){
  const el=$("#inh"); let bs; if(VIEW.t!=="pos"){ el.innerHTML='<p class="mut">Lade …</p>'; }
  try{ bs=await bereiche(p.nr); await ladeEntwurf(p.nr); }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  if(VIEW.s!=="pruef"||VIEW.p!==p.nr) return;
+ (M[p.nr]||[]).forEach(m=>{ const e=ENTW[m.ref]; if(e&&e.ergebnis==="ok"&&e.weg==="foto"&&nurOrt(m)) delete ENTW[m.ref]; }); // älterer Zwischenstand ohne Nachher-Foto: neu entscheiden
  const bn=b=>bereichName(p.nr,bs,b), alle=sortiere((M[p.nr]||[]).filter(m=>kGr(m)==="zu"),bs), L=VIEW.b?alle.filter(m=>m.bereich===VIEW.b):alle;
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › <a id="kO">${esc(p.nr)} ${esc(p.name)}</a> › ${VIEW.t?`<a id="kP">Prüfung</a>${VIEW.b?" › "+esc(bn(VIEW.b)):""}`:"Prüfung"}`;
  $("#kH").onclick=()=>geh({s:"start"}); $("#kO").onclick=()=>geh({s:"obj",p:p.nr,f:{k:"zu"}}); if($("#kP")) $("#kP").onclick=()=>geh({s:"pruef",p:p.nr});
@@ -685,6 +698,7 @@ function pruefWeiter(p,L,ref){ const i=L.findIndex(m=>m.ref===ref), n=[...L.slic
  VIEW=n?{...VIEW,t:"pos",r:n.ref}:{...VIEW,t:"ende",r:null}; history.pushState(VIEW,""); window.scrollTo(0,0); return pruefSeite(); }
 function pruefPos(p,L,bn){
  let i=L.findIndex(m=>m.ref===VIEW.r); if(i<0) i=Math.max(0,L.findIndex(m=>!ENTW[m.ref])); const m=L[i], e=ENTW[m.ref], el=$("#inh");
+ const nurO=nurOrt(m); let W=nurO?null:PWEG; // „vor Ort“ ohne Nachher-Foto gilt nur für diese Position
  const f=fotosVon(m), v=f.filter(x=>!x.k), n=f.filter(x=>x.k).reverse(), n0=L.filter(x=>ENTW[x.ref]).length;
  const gr=(a,lbl,k)=>`<div class="pfo ${k}">${a.length?`<figure data-i="${f.indexOf(a[0])}"><img data-p="${esc(a[0].p)}" alt="${lbl}"><figcaption>${lbl}</figcaption></figure>${a.length>1?`<div class="pmehr">${a.slice(1).map(x=>`<img data-i="${f.indexOf(x)}" data-p="${esc(x.p)}" alt="">`).join("")}</div>`:""}`:`<div class="pleer">${k?"Zu dieser Position gibt es kein Nachher-Foto.":"Kein Foto des Mangels vorhanden."}</div>`}</div>`;
  el.innerHTML=`<div class="pr"><div class="pfort"><span>Mangel ${i+1} von ${L.length}</span><div class="pbar"><i style="width:${n0/L.length*100}%"></i></div><a class="lk" id="pAus">Unterbrechen</a></div>
@@ -692,15 +706,15 @@ function pruefPos(p,L,bn){
   ${m.bem_kaeufer?`<div class="box2"><b>Bemerkung IGF:</b> ${esc(m.bem_kaeufer)}</div>`:""}${m.protokoll?`<div class="box2">${esc(m.protokoll)}</div>`:""}
   <div class="pfotos">${gr(v,m.art==="cl"?"Gutachten":"vorher","")}${gr(n,"nachher","na")}</div>
   ${e?`<div class="pstand ${e.ergebnis}">Ihre Angabe bisher: <b>${ENTW_TXT[e.ergebnis]}</b>${e.grund?" · "+esc(e.grund):""} (noch nicht gesendet)</div>`:""}
-  <div class="pweg">Wie prüfen Sie? <button type="button" data-w="foto">anhand der Fotos</button><button type="button" data-w="vor_ort">vor Ort</button><span class="mut">gilt, bis Sie es ändern</span></div><div class="meldung" id="pF"></div>
+  <div class="pweg">Wie prüfen Sie? ${nurO?"":'<button type="button" data-w="foto">anhand der Fotos</button>'}<button type="button" data-w="vor_ort">vor Ort</button><span class="mut">${nurO?NUR_ORT:"gilt, bis Sie es ändern"}</span></div><div class="meldung" id="pF"></div>
   <div class="pkn"><button class="gruen" id="pOk">✓ In Ordnung</button><button class="rot" id="pNein">✕ Nicht in Ordnung</button><button class="zweit" id="pSpaet">Später entscheiden</button></div>
   <p class="mut mitte">${i?'<a class="lk" id="pZur">‹ zurück zum vorigen Mangel</a> · ':""}<a class="lk" id="pErg">zum Ergebnis</a> · Gesendet wird erst am Ende, bis dahin können Sie alles ändern.</p></div>`;
  fuelleBilder(el,true); el.querySelectorAll("[data-i]").forEach(x=>x.onclick=()=>betrachter([m],0,+x.dataset.i,{kopf:y=>`${bn(y.bereich)} · ${y.art==="cl"?"CL":"Pos."} ${y.nr}`}));
- const weg=()=>el.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("an",b.dataset.w===PWEG)); weg();
- el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ PWEG=b.dataset.w; $("#pF").textContent=""; weg(); });
+ const weg=()=>el.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("an",b.dataset.w===W)); weg();
+ el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ W=b.dataset.w; if(!nurO) PWEG=W; $("#pF").textContent=""; weg(); });
  const sp=async o=>{ el.querySelectorAll(".pkn button").forEach(b=>b.disabled=true); try{ await entwurfSpeichern(p.nr,m.ref,o); await pruefWeiter(p,L,m.ref); }
   catch(x){ if(x.weg) return abmelden(x.message,false); el.querySelectorAll(".pkn button").forEach(b=>b.disabled=false); $("#pF").textContent="Nicht gespeichert: "+fehlerTxt(x); } };
- $("#pOk").onclick=()=>{ if(!PWEG) return $("#pF").textContent="Bitte zuerst antippen, wie Sie prüfen: anhand der Fotos oder vor Ort."; sp({ergebnis:"ok",weg:PWEG}); };
+ $("#pOk").onclick=()=>{ if(!W) return $("#pF").textContent=nurO?"Bitte zuerst „vor Ort“ antippen, wenn Sie die Stelle vor Ort geprüft haben.":"Bitte zuerst antippen, wie Sie prüfen: anhand der Fotos oder vor Ort."; sp({ergebnis:"ok",weg:W}); };
  $("#pSpaet").onclick=()=>sp({ergebnis:"spaeter"});
  $("#pNein").onclick=async()=>{ $("#kdlg").dataset.pflicht="Bitte den Grund angeben.";
   const x=await kDialog("Nicht in Ordnung",`<p><b>${esc(m.text)}</b></p>${grundFeld("Was ist nicht in Ordnung? (Pflicht)","z. B. Fuge weiterhin offen",BT_NEIN)}${e&&(e.fotos||[]).length?`<p class="mut">${e.fotos.length} Foto(s) bereits angehängt, neue kommen dazu.</p>`:""}${fotoFeld()}`,"Übernehmen",e&&e.ergebnis==="nein"?e.grund:"");
@@ -922,7 +936,7 @@ async function meldSeite(){
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
  const pn=nr=>{ const p=P.find(x=>x.nr===nr); return p?`${p.nr} ${p.name}`:nr; }, bnm=(pj,b)=>{ const x=(BER[pj]||[]).find(y=>y.bereich===b); return (x&&x.name)||b; };
- try{ localStorage.setItem("lw_ges_"+SES.email.toLowerCase(),EB.length?EB[EB.length-1].erstellt:""); }catch(e){}
+ try{ localStorage.setItem("lw_ges_"+SES.email.toLowerCase(),EB.length?EB[EB.length-1].erstellt:""); }catch(e){} MNEU=0;
  const rf=ML.filter(m=>m.status==="pruefung"&&((BB[m.id]||[]).slice(-1)[0]||{}).ergebnis==="rueckfrage");
  // übernommene Meldung = Position mit Kennung „h“ + erste 12 Stellen (app/online.js, meldungen())
  const posVon=m=>(M[m.projekt]||[]).find(x=>x.ref==="h"+String(m.id).replace(/-/g,"").slice(0,12));
