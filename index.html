@@ -325,7 +325,7 @@ function gross(u){ $("#gross img").src=u; $("#gross").style.display="flex"; }
 /* ---------- Daten ---------- */
 async function ladeAlles(){
  const test=ICH&&ICH.rolle==="admin"&&localStorage.getItem("lw_test")==="1";
- P=await J("/rest/v1/projekte?select=*"+(test?"":"&aktiv=eq.true")+"&order=sortierung.asc");
+ P=await J("/rest/v1/projekte?select=*"+(test||EXTERN.includes((ICH||{}).rolle)?"":"&aktiv=eq.true")+"&order=sortierung.asc");
  // je Objekt laden: die Datenbank liefert höchstens 1000 Zeilen je Abfrage
  M={}; for(const p of P) M[p.nr]=await J(`/rest/v1/maengel?projekt=eq.${enc(p.nr)}&select=${MSEL}&order=sortierung.asc&limit=5000`);
  const fr=await J("/rest/v1/meldungen?typ=eq.frei&wirkung=eq.gueltig&select=projekt,ref,fotos,meldeweg");
