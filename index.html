@@ -80,6 +80,10 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 button.klein{width:auto;padding:6px 11px;font-size:13px;letter-spacing:.2px}
 .gesch{margin-bottom:14px}.gplan{position:relative;border:1px solid var(--hell);background:#fff}.gplan img{display:block;width:100%}
 .fl{position:absolute;border:2px solid #bbb;border-radius:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.2;background:rgba(255,255,255,.35);text-align:center;overflow:hidden}
+.fwk{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.fwk label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin:0;border:1px solid #9a9aa0;border-radius:4px;background:#fff;color:#43444C;font-size:15px;cursor:pointer}.fwk label.kam{background:#43444C;color:#fff;border-color:#43444C}.fwk label:has(input:focus-visible){outline:2px solid #C67A1E;outline-offset:2px}.fwk input{position:absolute;width:1px!important;height:1px;opacity:0;padding:0;margin:0;pointer-events:none}.fwk .kam,.fwk .amH{display:none}@media(pointer:coarse){.fwk .kam{display:inline-flex}.fwk .amH{display:inline}.fwk .amP{display:none}}
+.fwv{display:flex;gap:8px;flex-wrap:wrap}.fwv figure{margin:0 0 10px;position:relative;line-height:0}.fwv img{width:88px;height:88px;object-fit:cover;border-radius:4px;background:#ececec}.fwv button{position:absolute;top:3px;right:3px;width:30px;min-width:30px;height:30px;padding:0;margin:0;border-radius:50%;background:rgba(67,68,76,.9);color:#fff;border:0;font-size:14px;line-height:30px}
+.fl span{white-space:nowrap}.fl.zu{border-color:#B8650F;background:rgba(240,161,58,.22)}.fl.ab{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.arb{border-color:#8a8b90;background:rgba(138,139,144,.14)}.pin2.zu,.legende i.zu{background:#B8650F}.pin2.ab,.legende i.ab{background:#B23B3B}.pin2.arb,.legende i.arb{background:#8a8b90}
+.zahlen.kz{grid-template-columns:repeat(4,1fr)}.zahlen.kz .su{grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;gap:8px}.zahlen.kz .su span{font-size:14px}.zahl.zu{background:#fdf1df}.zahl.zu b{color:#B8650F}.zahl.ab b{color:#9B2C2C}.zahl.kb b{color:#1f5b3a}.kacheln.kk{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}@media(max-width:700px){.zahlen.kz{grid-template-columns:1fr 1fr}}
 .fl.hoch b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:6px 1px}.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
 .fl.ag{border-style:dashed}.fl.of{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.fr{border-color:#2F5D8A;background:rgba(47,93,138,.12)}.fl.er{border-color:#4F7A5A;background:rgba(79,122,90,.14)}.fl.kb{border-color:#1f5b3a;background:rgba(31,91,58,.28)}
 .raum{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;color:#8a8b90;pointer-events:none;white-space:nowrap}
@@ -377,10 +381,10 @@ const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 // Schilder (FS 16.12.): 1 = Stand IGF (gemeldet → freigemeldet vor Ort → abgenommen IGF), 2 = Stand Käufer
 const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
 function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
- const t1=g==="er"?'<span class="tag er">erledigt – abgenommen IGF</span>':g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag">${ab?"erneut offen":"gemeldet – offen"}</span>`;
+ const t1=g==="er"?`<span class="tag er">${KS()?"":"erledigt – "}abgenommen IGF</span>`:g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag">${ab?"erneut offen":"gemeldet – offen"}</span>`;
  const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: bestätigt – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer bestätigt</span>'):'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
  return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"&&!EXT()?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':""); }
-const LEG=`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`;
+const LEG=()=>KS()?`<div class="legende"><i class="zu"></i>zu prüfen <i class="arb"></i>bei IGF in Arbeit <i class="ab"></i>abgelehnt <i class="kb"></i>bestätigt</div>`:`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`;
 // Fortschritt je Position: 4 Schritte
 function schritte(m){ const g=gruppe(m), kg=kGr(m), st=g==="er"?(kg==="ok"?4:3):g==="fr"?2:1;
  const S=[["gemeldet","offen"],["freigemeldet",st>=2&&!m.freimeldung?"nicht erfasst":"vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"bestätigt":"Bestätigung"]];
@@ -431,9 +435,14 @@ function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEa
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
  const warte=p=>(M[p.nr]||[]).filter(m=>kGr(m)==="zu").length;
- $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}" ${n?`data-w="${esc(p.nr)}"`:""}><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Bestätigung`:"Zurzeit nichts zu bestätigen"}</b>${esc(p.nr)} ${esc(p.name)}</div>${n?"<button>Jetzt prüfen ›</button>":""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+ $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}" ${n?`data-w="${esc(p.nr)}"`:""}><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Bestätigung`:"Zurzeit nichts zu bestätigen"}</b>${esc(p.nr)} ${esc(p.name)}</div>${n?"<button>Jetzt prüfen ›</button>":""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${KS()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+  if(KS()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const von=ICH.rolle==="kaeufer"?"von Ihnen":"vom Käufer";
+   return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
+   <div class="zahlen kz"><div class="zahl su"><b>${z.n}</b><span>Positionen insgesamt</span></div><div class="zahl zu"><b>${k.zu}</b><span>${von} zu prüfen</span></div><div class="zahl"><b>${k.arb}</b><span>bei IGF in Arbeit</span></div><div class="zahl ab"><b>${k.ab}</b><span>${von} abgelehnt</span></div><div class="zahl kb"><b>${k.kb}</b><span>${von} bestätigt</span></div></div>
+   <div class="balken" style="background:#d5d7d9"><i style="width:${w(k.kb)}%;background:#1f5b3a"></i><i style="width:${w(k.zu)}%;background:#e8a54b"></i><i style="width:${w(k.ab)}%;background:#9B2C2C"></i></div>
+   <div class="zusatz">${k.kb} von ${z.n} Positionen abgeschlossen</div></div>`; }
   return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
-   <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>erledigt</span></div></div>
+   <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>abgenommen</span></div></div>
    <div class="balken"><i style="width:${w(z.er)}%;background:#4F7A5A"></i><i style="width:${w(z.fr)}%;background:#6f97bf"></i></div>
    <div class="zusatz">${[z.er?`Käufer bestätigt: ${z.kb} von ${z.er}`:"",z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
   <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
@@ -454,7 +463,9 @@ async function geschosse(pnr){ if(!GES[pnr]) GES[pnr]=await J(`/rest/v1/geschoss
 const kGr=m=>!OK.includes(m.status)?(m.kaeufer_st==="abgelehnt"?"ab":""):m.kaeufer_st==="bestaetigt"?"ok":"zu";
 const darfK=()=>ICH&&["admin","kaeufer","sv"].includes(ICH.rolle);
 const fuerK=m=>/für den Käufer erfasst durch IGF/.test(m.kaeufer||"");
-function farbe(a){ if(!a.length) return "leer"; if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
+// Sicht Käufer/SV (FS 17.12.): was ist von mir zu tun? zu = zu prüfen, ab = abgelehnt, arb = bei IGF in Arbeit, kb = bestätigt
+const kStand=m=>({zu:"zu",ab:"ab",ok:"kb"})[kGr(m)]||"arb";
+function farbe(a){ if(!a.length) return "leer"; if(KS()) return ["zu","ab","arb","kb"].find(x=>a.some(m=>kStand(m)===x)); if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
@@ -507,7 +518,7 @@ async function objekt(){
  function reiter(){ if(!KL) return; const L=sichtbar(true), k=(VIEW.f||{}).k, n=c=>L.filter(m=>c==="alle"||(c==="arb"?kGr(m)==="":kGr(m)===c)).length, g=alle.filter(m=>kGr(m)==="zu").length;
   $("#warteK").innerHTML=g?`<div class="kwart klein2"><div><b>${g} ${g===1?"Position wartet":"Positionen warten"} auf Ihre Bestätigung</b>Unten anhaken und gemeinsam bestätigen oder ablehnen.</div><button class="klein" id="einzB">Einzeln durchgehen ›</button></div>`:"";
   if($("#einzB")) $("#einzB").onclick=()=>geh({s:"pruef",p:p.nr});
-  $("#reiter").innerHTML=[["zu","Bestätigung offen"],["ok","Bestätigt"],["ab","Abgelehnt"],["arb","Noch in Arbeit"],["alle","Alle"]].map(([c,t])=>`<button type="button" class="${k===c?"akt":""}" data-k="${c}">${t}<i class="${c==="zu"?"w":""}">${n(c)}</i></button>`).join("");
+  $("#reiter").innerHTML=[["zu","Zu prüfen"],["ok","Bestätigt"],["ab","Abgelehnt"],["arb","Bei IGF in Arbeit"],["alle","Alle"]].map(([c,t])=>`<button type="button" class="${k===c?"akt":""}" data-k="${c}">${t}<i class="${c==="zu"?"w":""}">${n(c)}</i></button>`).join("");
   $("#reiter").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>setF("k",b.dataset.k)); }
  function liste(){ reiter(); let a=sichtbar(); const voll=a.length, MK=KL&&(VIEW.f||{}).k==="zu";
   $("#anz").textContent=`${a.length} von ${alle.length} Einträgen`;
@@ -534,22 +545,23 @@ async function objekt(){
  function plan(){ const pf=$("#planfeld"), b=(VIEW.f||{}).b, f=VIEW.f||{};
   const sicht=sichtbar();
   if(!b){ // Geschossübersicht: Bereich antippen
-   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>gruppe(m)!=="er").length;
-     return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span>${o?o+" offen":"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
+   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>KS()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:"zu prüfen",ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
+     return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span data-k="${o||"✓"}" data-l="${o?`${o} ${ot}`:"✓"}">${o?`${o} ${ot}`:"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
     ;
    pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>setF("b",e.dataset.b));
    const ro=new ResizeObserver(es=>es.forEach(x=>schilder(x.target))); pf.querySelectorAll(".gplan").forEach(x=>ro.observe(x));
   }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
    const ohne=ms.filter(m=>m.x==null||m.y==null).length;
-   pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`+LEG
-    +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${gruppe(m)} ${kGr(m)==="ok"?"kb":""} ${VIEW.r===m.ref?"akt":""} ${SEL.has(m.ref)?"sel":""} ${AUSW&&kGr(m)!=="zu"?"nw":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
+   pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`+LEG()
+    +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${KS()?kStand(m):`${gruppe(m)} ${kGr(m)==="ok"?"kb":""}`} ${VIEW.r===m.ref?"akt":""} ${SEL.has(m.ref)?"sel":""} ${AUSW&&kGr(m)!=="zu"?"nw":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
     ;
    $("#zuG").onclick=()=>setF("b","");
    pf.querySelectorAll(".pin2").forEach(e=>e.onclick=()=>AUSW?umschalten(e.dataset.r):waehle(e.dataset.r)); }
   fuelleBilder(pf,true); }
  leiste(); liste(); plan(); if(VIEW.r) detail(p,bs,()=>objektNeu(p)); }
 // Schild passt nicht in die Breite der Fläche (z. B. schmales Treppenhaus): hochkant, notfalls kleinere Schrift
-function schilder(g){ g.querySelectorAll(".fl").forEach(e=>{ const b=e.querySelector("b"), z=e.querySelector("span"); e.classList.remove("hoch"); b.style.fontSize=""; if(!e.clientWidth) return;
+function schilder(g){ g.querySelectorAll(".fl").forEach(e=>{ const b=e.querySelector("b"), z=e.querySelector("span"); e.classList.remove("hoch"); b.style.fontSize=""; if(z) z.textContent=z.dataset.l; if(!e.clientWidth) return;
+ if(z&&z.scrollWidth>e.clientWidth-4) z.textContent=z.dataset.k; // zu schmal: nur die Zahl
  if(b.offsetWidth>e.clientWidth&&e.clientHeight>e.clientWidth) e.classList.add("hoch");
  const passt=()=>b.offsetWidth<=e.clientWidth&&b.offsetHeight+(z?z.offsetHeight+3:0)<=e.clientHeight;
  for(let n=parseFloat(getComputedStyle(b).fontSize);n>9&&!passt();) b.style.fontSize=(--n)+"px"; }); }
@@ -574,7 +586,7 @@ function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"
  if($("#kdHeute")) $("#kdHeute").onclick=()=>{ $("#kdAm").value=heuteISO(); f(""); };
  $("#kdNein").onclick=()=>{ d.style.display="none"; res(null); };
  $("#kdJa").onclick=async()=>{ const rad=n=>(d.querySelector(`input[name=${n}]:checked`)||{}).value||null, dat=i=>[...(($(i)||{}).files||[])];
-  const v={weg:rad("kdW"),txt:(($("#kdTxt")||{}).value||"").trim(),aus:[...d.querySelectorAll("input[data-r]:checked")].map(x=>x.dataset.r),fotos:dat("#kdFo"),beleg:dat("#kdBe"),bez:null};
+  const v={weg:rad("kdW"),txt:(($("#kdTxt")||{}).value||"").trim(),aus:[...d.querySelectorAll("input[data-r]:checked")].map(x=>x.dataset.r),fotos:fotosAus("kdFo"),beleg:dat("#kdBe"),bez:null};
   if(d.querySelector("input[data-r]")&&!v.aus.length) return f("Bitte mindestens eine Position anhaken.");
   if($("#kdAm")){ v.bez={bezug_art:rad("kdA"),bezug_am:$("#kdAm").value||null,bezug_mit:$("#kdMit").value.trim()};
    if(!v.bez.bezug_art) return f("Bitte den Bezug antippen: Mail, Telefonat, Begehung oder Schreiben."); if(!v.bez.bezug_am) return f("Bitte das Datum des Bezugs angeben."); if(v.bez.bezug_mit.length<3) return f("Bitte angeben, mit wem (mind. 3 Zeichen)."); }
@@ -600,7 +612,13 @@ const ohneN=m=>!fotosVon(m).some(x=>x.k), nurOrt=m=>!ADM()&&ohneN(m);
 function wegFeld(L){ const o=L.filter(nurOrt).length, alleO=o>0&&o===L.length;
  return `<label>${ADM()?"Wie hat der Käufer geprüft? (falls bekannt)":"Wie haben Sie geprüft? (Pflicht)"}</label>${wahl("kdW",alleO?{vor_ort:"vor Ort"}:{foto:"anhand der Fotos",vor_ort:"vor Ort"})}${o?`<p class="mut">${NUR_ORT}${alleO?"":` Das betrifft ${o} der Positionen oben. <a class="lk" id="kdOhn">${o===1?"Diese":"Diese "+o} abhaken</a>`}</p>`:""}`; }
 function grundFeld(lbl,ph,bt){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>${bt?bausteine("kdTxt",bt):""}`; }
-const fotoFeld=()=>`<label>Fotos (freiwillig)</label><input type="file" id="kdFo" accept="image/*" multiple class="datei">`;
+// Fotofeld (FS 17.12.): am Handy/Tablet „Foto aufnehmen“ (Kamera) und Galerie, am PC nur Auswahl; mehrere nacheinander, Vorschau mit ✕
+const fotoWahl=id=>`<div class="fw"><div class="fwk"><label class="kam">📷 Foto aufnehmen<input type="file" id="${id}K" accept="image/*" capture="environment"></label><label><span class="amH">Aus Galerie wählen</span><span class="amP">Fotos auswählen …</span><input type="file" id="${id}" accept="image/*" multiple></label></div><div class="fwv"></div></div>`;
+const fotosAus=id=>{ const e=document.getElementById(id); return (e&&e.closest(".fw").fotos)||[]; };
+document.addEventListener("change",e=>{ const w=e.target.type==="file"&&e.target.closest(".fw"); if(!w) return; w.fotos=[...(w.fotos||[]),...e.target.files]; e.target.value=""; fwZeige(w); });
+function fwZeige(w){ const v=w.querySelector(".fwv"); v.querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src)); v.innerHTML=w.fotos.map((f,i)=>`<figure><img src="${URL.createObjectURL(f)}" alt="Foto ${i+1}"><button type="button" data-fx="${i}" aria-label="Foto ${i+1} entfernen">✕</button></figure>`).join("");
+ v.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{ w.fotos.splice(+b.dataset.fx,1); fwZeige(w); }); }
+const fotoFeld=()=>`<label>Fotos (freiwillig)</label>${fotoWahl("kdFo")}`;
 const BEZUG={mail:"Mail",telefonat:"Telefonat",begehung:"Begehung",schreiben:"Schreiben"};
 // Admin erfasst für den Käufer: nie ohne Bezug (FS 17.12.), die DB erzwingt Art, Datum und mit wem
 function bezugFeld(){ return !ADM()?"":`<div class="hinw2">Du erfasst als Admin <b>für den Käufer</b>. Das geht nur mit Bezug. Gespeichert wird automatisch „für den Käufer erfasst durch IGF“ mit Bezug und deinem Kürzel; der Käufer sieht das.</div>
@@ -911,7 +929,7 @@ function bewertDialog(m){
   <div id="ebG" hidden><label>Grund (Pflicht)</label><select id="ebGr"><option value="">– bitte wählen –</option>${Object.entries(GRUND).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
   <div id="ebF" hidden><label>Fachgebiet (Pflicht)</label><select id="ebFa"><option value="">– bitte wählen –</option>${Object.entries(FACH).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
   <label id="ebTL">Bemerkung</label><textarea id="ebT" rows="3"></textarea>
-  <label>Fotos${(m.fotos||[]).length?" (freiwillig)":""}</label>${(m.fotos||[]).length?"":'<div class="mut" style="margin:0 0 6px">Der Melder hat kein Foto mitgeschickt. Für „nicht anerkannt“ bitte selbst eins anhängen.</div>'}<input type="file" id="ebFo" accept="image/*" multiple style="margin-bottom:10px">
+  <label>Fotos${(m.fotos||[]).length?" (freiwillig)":""}</label>${(m.fotos||[]).length?"":'<div class="mut" style="margin:0 0 6px">Der Melder hat kein Foto mitgeschickt. Für „nicht anerkannt“ bitte selbst eins anhängen.</div>'}${fotoWahl("ebFo")}
   <div class="mut" id="ebH"></div>`;
  const wechsel=()=>{ const v=(d.querySelector("input[name=erg]:checked")||{}).value;
   $("#ebG").hidden=v!=="nicht_anerkannt"; $("#ebF").hidden=v!=="fachmann";
@@ -921,7 +939,7 @@ function bewertDialog(m){
  $("#kdNein").onclick=()=>{ d.style.display="none"; };
  $("#kdJa").onclick=async()=>{ const v=(d.querySelector("input[name=erg]:checked")||{}).value; if(!v) return $("#kdF").textContent="Bitte ein Ergebnis wählen.";
   $("#kdJa").disabled=true; $("#kdF").textContent="";
-  try{ const fo=$("#ebFo").files.length?await fotosHoch(m.projekt,[...$("#ebFo").files]):[];
+  try{ const fo=fotosAus("ebFo").length?await fotosHoch(m.projekt,fotosAus("ebFo")):[];
    await rpc("erstbewerten",{p_meldung:m.id,p_ergebnis:v,p_grund:v==="nicht_anerkannt"?($("#ebGr").value||null):null,p_fachgebiet:v==="fachmann"?($("#ebFa").value||null):null,p_text:$("#ebT").value.trim()||null,p_fotos:fo});
    d.style.display="none"; hinweis("Erstbewertung gespeichert: "+ERG[v],1); eingang(); }
   catch(e){ if(e.weg){ d.style.display="none"; return abmelden(e.message,false); } $("#kdF").textContent=fehlerTxt(e); }
@@ -946,7 +964,7 @@ async function meldSeite(){
   <label>Wohnung bzw. Bereich (Pflicht)</label><select id="mfB"><option value="">– bitte wählen –</option>${BS.filter(b=>b.bereich!=="CL").map(b=>`<option value="${esc(b.bereich)}">${esc(b.name||b.bereich)}</option>`).join("")}</select>
   <label>Raum bzw. genaue Stelle</label><input type="text" id="mfR" placeholder="z. B. Bad, Wand links neben der Tür" autocomplete="off">
   <label>Was ist der Mangel? (Pflicht)</label><textarea id="mfT" rows="4" placeholder="Bitte möglichst genau beschreiben: was, wo, seit wann"></textarea>
-  <label>Fotos (Pflicht, mindestens eins)</label><input type="file" id="mfF" accept="image/*" multiple class="datei"><div class="mut" style="margin:-6px 0 10px">Ist der Mangel nicht zu sehen (Geräusch, Geruch, Funktion), bitte die betroffene Stelle oder das Gerät fotografieren.</div>
+  <label>Fotos (Pflicht, mindestens eins)</label>${fotoWahl("mfF")}<div class="mut" style="margin:-4px 0 10px">Ist der Mangel nicht zu sehen (Geräusch, Geruch, Funktion), bitte die betroffene Stelle oder das Gerät fotografieren.</div>
   <div class="meldung" id="mfE"></div>
   <div class="knoepfe"><button id="mfLos">Meldung absenden</button></div>
   <p class="mut" style="margin-top:10px">Ihre Meldung geht an IGF und wird zunächst geprüft (Erstbewertung). Den Stand sehen Sie unten bei „Meine Meldungen“. Eine abgeschickte Meldung kann nicht geändert werden; Ergänzungen bitte als neue Meldung oder als Antwort auf eine Rückfrage.</p></div>
@@ -964,9 +982,9 @@ async function meldSeite(){
  $("#mfLos").onclick=async()=>{ const bt=$("#mfLos"), t=$("#mfT").value.trim(), b=$("#mfB").value;
   if(!b) return $("#mfE").textContent="Bitte die Wohnung bzw. den Bereich wählen.";
   if(t.length<3) return $("#mfE").textContent=KURZ("Bitte den Mangel beschreiben.",t);
-  if(!$("#mfF").files.length) return $("#mfE").textContent="Bitte mindestens ein Foto anhängen (betroffene Stelle oder Gerät).";
+  if(!fotosAus("mfF").length) return $("#mfE").textContent="Bitte mindestens ein Foto anhängen (betroffene Stelle oder Gerät).";
   bt.disabled=true; bt.textContent="Wird gesendet …";
-  try{ const fo=$("#mfF").files.length?await fotosHoch(MF.p,[...$("#mfF").files],"lw"):[];
+  try{ const fo=fotosAus("mfF").length?await fotosHoch(MF.p,fotosAus("mfF"),"lw"):[];
    await melden([{client_id:uuid(),projekt:MF.p,bereich:b,raum:$("#mfR").value.trim()||null,typ:"neu",herkunft:"leitwerk",text:t,fotos:fo}]);
    hinweis("Meldung abgeschickt – sie wird von IGF geprüft",1); meldSeite(); }
   catch(e){ if(e.weg) return abmelden(e.message,false); $("#mfE").textContent="Nicht gesendet: "+fehlerTxt(e); }
@@ -975,8 +993,8 @@ async function meldSeite(){
  el.querySelectorAll("[data-an],[data-ew]").forEach(b=>b.onclick=()=>{ const m=ML.find(m=>m.id===(b.dataset.an||b.dataset.ew)); antwortDialog(m,b.dataset.an?"antwort":"einwand",(BB[m.id]||[]).slice(-1)[0]); }); }
 async function antwortDialog(m,art,b){
  const d=$("#kdlg"); d.dataset.pflicht=art==="antwort"?"Bitte die Antwort eintragen.":"Bitte den Einwand begründen.";
- const v=await kDialog(art==="antwort"?"Rückfrage beantworten":"Einwand gegen „nicht anerkannt“",`<p><b>${esc(m.text||"")}</b></p>${b?`<div class="box2"><b>${art==="antwort"?"Rückfrage":"Begründung"} von IGF${b.grund?" ("+esc(GRUND[b.grund]||b.grund)+")":""}:</b> ${esc(b.text||"")}</div>`:""}${art==="einwand"?'<p class="mut">Mit dem Einwand wird die Meldung erneut von IGF geprüft. Bitte begründen, warum Sie einen Mangel sehen.</p>':""}${grundFeld(art==="antwort"?"Ihre Antwort (Pflicht)":"Begründung (Pflicht)","")}<label>Fotos (optional)</label><input type="file" id="kdFo" accept="image/*" multiple style="margin-bottom:10px">`,art==="antwort"?"Antwort senden":"Einwand senden");
- if(!v) return; const files=[...(($("#kdFo")||{}).files||[])];
+ const v=await kDialog(art==="antwort"?"Rückfrage beantworten":"Einwand gegen „nicht anerkannt“",`<p><b>${esc(m.text||"")}</b></p>${b?`<div class="box2"><b>${art==="antwort"?"Rückfrage":"Begründung"} von IGF${b.grund?" ("+esc(GRUND[b.grund]||b.grund)+")":""}:</b> ${esc(b.text||"")}</div>`:""}${art==="einwand"?'<p class="mut">Mit dem Einwand wird die Meldung erneut von IGF geprüft. Bitte begründen, warum Sie einen Mangel sehen.</p>':""}${grundFeld(art==="antwort"?"Ihre Antwort (Pflicht)":"Begründung (Pflicht)","")}<label>Fotos (optional)</label>${fotoWahl("kdFo")}`,art==="antwort"?"Antwort senden":"Einwand senden");
+ if(!v) return; const files=v.fotos;
  try{ const fo=files.length?await fotosHoch(m.projekt,files,"lw"):[]; await rpc("erstbewerten",{p_meldung:m.id,p_ergebnis:art,p_text:v.txt,p_fotos:fo}); hinweis(art==="antwort"?"Antwort gesendet":"Einwand gesendet",1); meldSeite(); }
  catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gesendet: "+fehlerTxt(e)); } }
 
