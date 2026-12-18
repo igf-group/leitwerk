@@ -258,8 +258,37 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
  body .lia-oberflaeche .lia-ui-launcher{padding:3px 10px 3px 3px;gap:6px}
  body .lia-oberflaeche .lia-ui-launcher .lia-sphaere{--lia-size:38px!important}
  body .lia-oberflaeche .lia-ui-name{font-size:12.5px}body .lia-oberflaeche .lia-ui-name small{display:none}}
-body .lia-ui-aus{display:block;margin:0 17px 12px;background:none;border:0;color:#6f7076;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0;width:auto}
-#liaEin{display:inline-flex;align-items:center;gap:6px;letter-spacing:.06em}#liaEin[hidden]{display:none}
+body .lia-ui-aus{display:block;text-align:left;margin:0 17px 12px;background:none;border:0;color:#6f7076;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:0;width:auto}
+#liaEin{display:inline-flex;align-items:center;gap:7px;letter-spacing:.06em;padding:4px 12px 4px 5px}#liaEin[hidden]{display:none}#liaEin .lia-sphaere{--lia-size:24px!important}
+/* Leitwerk-Knopfstile (width:100 %, letter-spacing, Hover-Farbe) nicht auf L.I.A. übertragen */
+body .lia-oberflaeche button{width:auto;letter-spacing:normal;font-size:inherit}
+body .lia-oberflaeche .lia-ui-frage{width:100%;font-size:15px}
+body .lia-oberflaeche .lia-ui-close{width:auto;flex:0 0 auto}
+body .lia-oberflaeche .lia-ui-kopf>div{flex:1;min-width:0}
+body .lia-oberflaeche .lia-ui-launcher:hover{background:#f8f9fa}
+body .lia-oberflaeche .lia-ui-close:hover{background:rgba(255,255,255,.15)}
+body .lia-oberflaeche .lia-ui-name{color:#43444c}body .lia-oberflaeche .lia-ui-name small{color:#696c72}
+/* Übungsmodus */
+body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;pointer-events:none;z-index:36}
+#uebBand{background:#e08a1e;color:#fff;padding:7px 18px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#uebBand[hidden]{display:none}
+#uebBand button{width:auto;background:#fff;color:#8a4b0a;padding:5px 12px;font-size:13px;letter-spacing:0}
+.ueb-ziel{outline:3px solid #e08a1e!important;outline-offset:3px;animation:uebZ 1.3s ease-in-out infinite}
+@keyframes uebZ{50%{outline-color:rgba(224,138,30,.2)}}
+@media(prefers-reduced-motion:reduce){.ueb-ziel{animation:none}}
+#uebK{position:fixed;right:20px;bottom:20px;width:min(390px,calc(100vw - 24px));background:#fff;border:1px solid #c6c7cb;border-radius:6px;box-shadow:0 8px 32px rgba(32,37,44,.3);z-index:35;font-size:15px;color:#43444c}
+#uebK.oben{top:12px;bottom:auto}
+#uebK .uk{background:#43444c;color:#fff;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:6px 6px 0 0}
+#uebK .uk>div{flex:1}#uebK .uk small{display:block;font-size:11.5px;color:#e4e6e9}#uebK .uk b{letter-spacing:.05em}
+#uebK .ukz{width:auto;background:transparent;color:#fff;font-size:20px;padding:2px 8px;letter-spacing:0}
+#uebK .ui{padding:14px 16px 10px;line-height:1.5}#uebK .uok{color:#2f6b46;font-weight:600;margin-bottom:4px}
+#uebK .ub{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 16px 14px}#uebK .ub button{width:auto}#uebK .ub a.lk{font-size:13.5px}
+#uebK select{margin-top:4px}
+#uebK.zu .ui,#uebK.zu .ub{display:none}
+@media(max-width:700px){#uebK{left:10px;right:10px;bottom:10px;width:auto;max-height:46vh;overflow:auto;font-size:14.5px}#uebK.oben{top:10px}}
+.uebFoto{width:auto;margin-top:6px}
+body .lia-oberflaeche .lia-ui-ueb{display:block;width:100%;text-align:left;background:#fdf3e6;border:1px solid #e9c48f;border-radius:4px;color:#43444c;padding:10px;margin:0 0 10px;font-size:15px}
+body .lia-oberflaeche .lia-ui-ueb small{display:block;font-size:12.5px;color:#6f7076;margin-top:2px}
+body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
 </style>
 <link rel="stylesheet" href="lia/lia-sphaere.css?v=1">
 <link rel="stylesheet" href="lia/lia-oberflaeche.css?v=1">
@@ -301,7 +330,7 @@ body .lia-ui-aus{display:block;margin:0 17px 12px;background:none;border:0;color
 </div>
 
 <div id="app" hidden>
- <div class="top"><img src="igf_logo_weiss.svg" alt="IGF"><div class="wmk" id="heim"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="6"/></svg>LEITWERK</div><div class="krumen" id="krumen"></div><div class="sp"></div><span class="ich" id="ich"></span><button class="zweit" id="liaEin" type="button" hidden title="Hilfe L.I.A. wieder einblenden">L.I.A.</button><button class="zweit" id="ab2" type="button">Abmelden</button></div>
+ <div class="top"><img src="igf_logo_weiss.svg" alt="IGF"><div class="wmk" id="heim"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="6"/></svg>LEITWERK</div><div class="krumen" id="krumen"></div><div class="sp"></div><span class="ich" id="ich"></span><button class="zweit" id="liaEin" type="button" hidden title="Hilfe L.I.A. wieder einblenden">L.I.A.</button><button class="zweit" id="ab2" type="button">Abmelden</button></div><div id="uebBand" hidden><span><b>Übungsmodus</b> · Übungshaus – hier wird nichts gespeichert</span><button type="button" onclick="uebEnde()">Übung beenden</button></div>
  <div class="inh" id="inh"></div>
  <div class="entw">entwickelt von Dipl.-Ing. F. Stall</div>
 </div>
@@ -346,7 +375,7 @@ async function token(){
  const j=await r.json().catch(()=>({}));
  if(!r.ok){ SES=null; speichern(); throw Object.assign(new Error("Sitzung abgelaufen – bitte neu anmelden"),{weg:true}); }
  SES={...SES,at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000}; speichern(); return SES.at; }
-async function api(path,opt={}){
+async function api(path,opt={}){ if(UEB) return uebApi(path,opt); // Übungsmodus: nie ins Netz
  const t=await token(); const r=await fetch(SB+path,Object.assign({},opt,{headers:Object.assign({apikey:KEY,Authorization:"Bearer "+t},opt.headers||{})}));
  if(!r.ok){ const tx=await r.text().catch(()=>""); throw Object.assign(new Error(r.status+" "+tx.slice(0,200)),{status:r.status}); }
  return r; }
@@ -362,7 +391,7 @@ async function sitzungUebernehmen(){
   if(!ok){ try{ await fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+SES.at}}); }catch(e){} SES=null; speichern(); throw new Error("Anmeldung abgebrochen – das andere Gerät bleibt angemeldet."); } }
  await api("/rest/v1/sitzungen?on_conflict=email",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:SES.email.toLowerCase(),session_id:sid,geraet:"Leitwerk",seit:new Date().toISOString()})}); }
 async function ladeIch(){ const a=await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv,erstbewertung,leitwerk_frei&email=eq.${enc(SES.email)}`); return a.find(x=>x.aktiv!==false)||null; }
-async function abmelden(msg,freigeben){
+async function abmelden(msg,freigeben){ if(UEB) await uebEnde(true);
  const s=SES; SES=null; ICH=null; speichern(); URLS={};
  if(s&&freigeben){ const sid=jwtSid(s.at);
   try{ await fetch(SB+`/rest/v1/sitzungen?email=eq.${enc(s.email.toLowerCase())}&session_id=eq.${enc(sid||"")}`,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+s.at,Prefer:"return=minimal"}}); }catch(e){}
@@ -483,7 +512,7 @@ async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; lia
  $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); $("#inh").innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(e.message)}</p>`; return; }
  if(!P.length&&!(await pruefen())) return;
  history.replaceState(VIEW,""); zeichne(); }
-function zeichne(){ window.scrollTo(0,0); if(VIEW.s==="pruef"&&KS()) return pruefSeite(); if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); if(VIEW.s==="eingang"&&BEW()) return eingang(); if(VIEW.s==="meld"&&EXTERN.includes(ICH.rolle)) return meldSeite(); startseite(); }
+function zeichne(){ window.scrollTo(0,0); if(UEB&&VIEW.s=="nutzer"){ hinweis("In der Übung nicht verfügbar"); VIEW={s:"start"}; } if(VIEW.s==="pruef"&&KS()) return pruefSeite(); if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); if(VIEW.s==="eingang"&&BEW()) return eingang(); if(VIEW.s==="meld"&&EXTERN.includes(ICH.rolle)) return meldSeite(); startseite(); }
 function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.kaeufer_st==="bestaetigt"&&OK.includes(m.status)) z.kb++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
@@ -521,7 +550,7 @@ const kStand=m=>({zu:"zu",ab:"ab",ok:"kb"})[kGr(m)]||"arb";
 function farbe(a){ if(!a.length) return "leer"; if(KS()) return ["zu","ab","arb","kb"].find(x=>a.some(m=>kStand(m)===x)); if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
- $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" ${UEB?"hidden":""} href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
  const [bs,gs]=await Promise.all([bereiche(p.nr).catch(()=>[]),geschosse(p.nr)]); const laeuft=EXT()?[]:await J(`/rest/v1/rpc/pruefung_laeuft?p_projekt=${enc(p.nr)}`).catch(()=>[]);
  const alle=M[p.nr]||[]; const bn=b=>{ const x=bs.find(y=>y.bereich===b); const m=alle.find(y=>y.bereich===b); return (x&&x.name)||(m&&m.bereich_name)||b; };
  const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; };
@@ -667,7 +696,7 @@ function wegFeld(L){ const o=L.filter(nurOrt).length, alleO=o>0&&o===L.length;
  return `<label>${ADM()?"Wie hat der Käufer geprüft? (falls bekannt)":"Wie haben Sie geprüft? (Pflicht)"}</label>${wahl("kdW",alleO?{vor_ort:"vor Ort"}:{foto:"anhand der Fotos",vor_ort:"vor Ort"})}${o?`<p class="mut">${NUR_ORT}${alleO?"":` Das betrifft ${o} der Positionen oben. <a class="lk" id="kdOhn">${o===1?"Diese":"Diese "+o} abhaken</a>`}</p>`:""}`; }
 function grundFeld(lbl,ph,bt){ return `<label>${lbl}</label><textarea id="kdTxt" rows="3" placeholder="${esc(ph||"")}"></textarea>${bt?bausteine("kdTxt",bt):""}`; }
 // Fotofeld (FS 17.12.): am Handy/Tablet „Foto aufnehmen“ (Kamera) und Galerie, am PC nur Auswahl; mehrere nacheinander, Vorschau mit ✕
-const fotoWahl=id=>`<div class="fw"><div class="fwk"><label class="kam">📷 Foto aufnehmen<input type="file" id="${id}K" accept="image/*" capture="environment"></label><label><span class="amH">Aus Galerie wählen</span><span class="amP">Fotos auswählen …</span><input type="file" id="${id}" accept="image/*" multiple></label></div><div class="fwv"></div></div>`;
+const fotoWahl=id=>`<div class="fw"><div class="fwk"><label class="kam">📷 Foto aufnehmen<input type="file" id="${id}K" accept="image/*" capture="environment"></label><label><span class="amH">Aus Galerie wählen</span><span class="amP">Fotos auswählen …</span><input type="file" id="${id}" accept="image/*" multiple></label>${UEB?'<button type="button" class="klein zweit uebFoto">Übungsfoto einfügen</button>':""}</div><div class="fwv"></div></div>`;
 const fotosAus=id=>{ const e=document.getElementById(id); return (e&&e.closest(".fw").fotos)||[]; };
 document.addEventListener("change",e=>{ const w=e.target.type==="file"&&e.target.closest(".fw"); if(!w) return; w.fotos=[...(w.fotos||[]),...e.target.files]; e.target.value=""; fwZeige(w); });
 // Diktieren (FS 18.12.: wie Handy-App) – Spracherkennung des Browsers, Deutsch, braucht Netz
@@ -1051,7 +1080,7 @@ function mfPlan(BS){ const b=$("#mfB").value, be=BS.find(q=>q.bereich===b), box=
  im.onclick=ev=>{ const q=im.getBoundingClientRect(); MF.x=+((ev.clientX-q.left)/q.width).toFixed(4); MF.y=+((ev.clientY-q.top)/q.height).toFixed(4); const pi=$("#mfPin"); pi.hidden=false; pi.style.left=MF.x*100+"%"; pi.style.top=MF.y*100+"%";
   const ra=naheRaum(be,MF.x,MF.y); if(ra) $("#mfRa").value=ra.n; $("#mfPos").textContent=ra?`Stelle gesetzt. Raum: ${ra.name} – bitte unten prüfen.`:"Stelle gesetzt."; $("#mfE").textContent=""; };
  fuelleBilder(box,true); }
-async function meldSeite(){ micStop();
+async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeiten oder Rückfragen: gleich „Meine Meldungen“ zeigen
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Mängel melden`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>'; if(!MF.p||!P.find(x=>x.nr===MF.p)) MF.p=(P[0]||{}).nr||"";
  let ML,EB,BS,GS; try{ [ML,EB,BS]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,lw_nr,projekt,bereich,raum,x,y,text,fotos,erstellt,status&order=erstellt.desc`))).then(a=>a.flat().sort((x,y)=>String(y.erstellt).localeCompare(String(x.erstellt)))),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc"),MF.p?bereiche(MF.p):[]]); GS=MF.p?await geschosse(MF.p):[]; }
@@ -1066,7 +1095,7 @@ async function meldSeite(){ micStop();
  const posVon=m=>(M[m.projekt]||[]).find(x=>x.ref==="h"+String(m.id).replace(/-/g,"").slice(0,12));
  const pO=P.find(x=>x.nr===MF.p)||{}, waehlbar=k=>BS.some(b=>b.bereich===k&&b.bereich!=="CL");
  const UE=GS.length?`<div class="planfeld" id="mfUe"><div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · zur Orientierung, Wohnung oder Fläche antippen</span></div>${GS.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((pO.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>`<div class="fl ${a.typ==="ag"?"ag":""} ${waehlbar(a.k)?"":"nw"}" data-mb="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bnm(MF.p,a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bnm(MF.p,a.k).replace(/^.*?·\s*/,""))}</b></div>`).join("")}</div></div>`).join("")}</div>`:"";
- MF.tab=MF.tab||"n";
+ MF.tab=MF.tab||(nachr||rf.length?"m":"n");
  el.innerHTML=`<div id="mfS" data-tab="${MF.tab}"><div class="reiter mreit"><button data-tb="n">Neuer Mangel</button><button data-tb="m">Meine Meldungen<i>${ML.length}</i>${rf.length?`<i class="rf">${rf.length} Rückfrage${rf.length>1?"n":""}</i>`:""}</button></div>${UE?`<div class="obj mobj">${UE}<div>`:""}${rf.length?`<div class="rueckf"><h3>IGF hat eine Rückfrage zu ${rf.length===1?"Ihrer Meldung":rf.length+" Ihrer Meldungen"}</h3>${rf.map(m=>{ const b=BB[m.id].slice(-1)[0]; return `<div class="ekarte"><b>${m.lw_nr?MNR(m.lw_nr)+" · ":""}${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}:</b> ${esc(m.text||"")}<div class="box2"><b>Rückfrage:</b> ${esc(b.text||"")}</div>${fotoBlock("",b.fotos)}<div class="kn"><button class="klein" data-an="${esc(m.id)}">Rückfrage beantworten …</button></div></div>`; }).join("")}</div>`:""}<div class="mform"><h3>Neuen Mangel melden</h3><div class="entw-h" id="mfEh" hidden></div>
   <div class="hinw2">Notfälle (z. B. Wasserschaden, Heizungsausfall) bitte immer telefonisch melden. Meldungen hier werden nicht sofort gelesen.</div>
   ${P.length>1?`<label>Objekt</label><select id="mfP">${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select>`:`<p><b>${esc(pn(MF.p))}</b></p>`}
@@ -1162,7 +1191,7 @@ $("#pwf").addEventListener("submit",async e=>{
  if(LINK.get("access_token")&&["invite","recovery","magiclink","signup"].includes(LINK.get("type"))) return zeigePasswort(LINK.get("type"));
  SES=laden(); if(!SES) return zeigeAnmeldung("");
  try{ if(await pruefen()) start(); }catch(e){ if(e.weg) return abmelden(e.message,false); zeigeAnmeldung("Keine Verbindung zur Datenbank. Bitte später erneut versuchen."); } })();
-document.addEventListener("visibilitychange",async()=>{ if(document.visibilityState==="visible"&&SES&&!$("#app").hidden){ try{ await pruefen(); }catch(e){ if(e.weg) abmelden(e.message,false); } } });
+document.addEventListener("visibilitychange",async()=>{ if(UEB) return; if(document.visibilityState==="visible"&&SES&&!$("#app").hidden){ try{ await pruefen(); }catch(e){ if(e.weg) abmelden(e.message,false); } } });
 
 
 /* ---------- L.I.A. – Hilfe & Einstieg (Lieferung 1.0, lia/): nur feste Bedienhinweise, kein Freitext, keine KI-Anfrage, kein Netz ---------- */
@@ -1177,7 +1206,7 @@ function liaFragen(){ const R=ICH.rolle, ks=KS(), ext=EXT(), F=[];
   F.push({titel:"Wo bearbeite ich Mängel?",antwort:"Leitwerk zeigt den Stand und die Meldungen von außen. Freimelden, Abnehmen und das Bearbeiten der Positionen laufen weiter über die Abnahme-App und die Handy-App (Links auf der Übersicht)."});
   F.push({titel:"Diktieren statt tippen",antwort:"Neben den Textfeldern steht ein Mikrofon. Antippen, sprechen, zum Beenden erneut antippen. Den Text danach kurz prüfen."});
   return F; }
- if(ks) F.push({titel:"Erledigte Mängel prüfen und bestätigen",antwort:"Auf der Übersicht „Prüfung starten ›“ bzw. „Prüfung fortsetzen ›“ antippen. Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln: in Ordnung, nicht in Ordnung (mit Begründung) oder später. Gesendet wird erst am Ende mit „Ergebnis ansehen und absenden ›“. Bis dahin können Sie unterbrechen und auf jedem Gerät weitermachen."});
+ if(ks) F.push({titel:"Erledigte Mängel prüfen und bestätigen",antwort:"Auf der Übersicht „Jetzt prüfen ›“, dann „Einzeln durchgehen ›“ und „Prüfung starten ›“ bzw. „Prüfung fortsetzen ›“ antippen. Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln: in Ordnung, nicht in Ordnung (mit Begründung) oder später. Gesendet wird erst am Ende mit „Ergebnis ansehen und absenden ›“. Bis dahin können Sie unterbrechen und auf jedem Gerät weitermachen."});
  F.push({titel:"Einen neuen Mangel melden",antwort:"Übersicht → „Neuen Mangel melden · meine Meldungen“, Reiter „Neuer Mangel“: Wohnung bzw. Bereich wählen, die Stelle im Grundriss antippen, den Raum wählen, den Mangel beschreiben (auch per Mikrofon) und mindestens ein Foto anhängen.\nNotfälle wie Wasserschaden oder Heizungsausfall bitte immer telefonisch melden."});
  F.push({titel:"Wo sehe ich den Stand meiner Meldungen?",antwort:"Im Reiter „Meine Meldungen“. Jede Meldung hat eine Nummer (z. B. M-003) und zeigt ihren Stand. Rückfragen von IGF stehen oben mit dem Knopf „Rückfrage beantworten …“. Ist eine Meldung übernommen, führt ein Knopf direkt zur Position im Grundriss."});
  F.push({titel:"Kann ich eine Meldung zurückziehen?",antwort:"Ja, solange IGF sie noch nicht bewertet hat: in „Meine Meldungen“ „Meldung zurückziehen …“ antippen und kurz begründen. Die Meldung wird nicht gelöscht, sondern als zurückgezogen gekennzeichnet und ausgeblendet."});
@@ -1188,7 +1217,10 @@ function liaSetze(modus){ liaWunsch=modus;
  const f=()=>{ if(liaWunsch!==modus||!window.LIAOberflaeche) return; if(liaUI) liaUI.entfernen(); liaUI=null; liaZu=null;
   try{ if(modus==="portal"&&ICH){ liaUI=LIAOberflaeche.erstellen({modus:"portal",kontext:{anrede:EXT()?"sie":"du"},fragen:liaFragen()});
     const x=document.createElement("button"); x.type="button"; x.className="lia-ui-aus"; x.textContent="L.I.A. ausblenden (oben über „L.I.A.“ wieder einblenden)";
-    x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss")); }
+    x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss"));
+    const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Leitwerk am Übungshaus gefahrlos ausprobieren</small>";
+    u.onclick=()=>{ liaUI.oeffnen(false,false); uebAngebot(); }; const it=liaUI.element.querySelector(".lia-ui-intro"); it.after(u);
+    let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB) setTimeout(uebAngebot,900); }
    else if(modus==="anmeldung") liaUI=LIAOberflaeche.erstellen({modus:"anmeldung"}); }catch(e){ console.warn("L.I.A.",e); }
   liaSicht(); };
  window.LIAOberflaeche?f():window.addEventListener("load",f,{once:true}); }
@@ -1197,11 +1229,187 @@ const LIAK=()=>"lia_aus|"+(SES?SES.email.toLowerCase():"");
 function liaAus(aus){ try{ localStorage.setItem(LIAK(),aus?"1":""); }catch(e){} liaZu=null; liaSicht(); if(!aus&&liaUI) liaUI.oeffnen(true); }
 function liaSicht(){ const ausU=liaWunsch==="portal"&&(()=>{ try{ return localStorage.getItem(LIAK())==="1"; }catch(e){ return false; } })(); const eb=$("#liaEin"); if(eb&&eb.hidden!==!ausU) eb.hidden=!ausU;
  if(!liaUI) return; const an=s=>{ const e=$(s); return !!e&&getComputedStyle(e).display!=="none"; };
- const zu=ausU||an("#kdlg")||an("#frage")||an("#gross")||an("#grossP")||an("#bv")||an("#selBar");
+ const zu=ausU||!!UEB||!!$("#uebK")||an("#kdlg")||an("#frage")||an("#gross")||an("#grossP")||an("#bv")||an("#selBar");
  if(zu===liaZu) return; liaZu=zu; liaUI.setzeSichtbar(!zu); }
 $("#liaEin").onclick=()=>liaAus(false);
+window.addEventListener("load",()=>{ try{ const k=LIASphaere.erstellen(); k.pause(true); $("#liaEin").prepend(k.element); }catch(e){} },{once:true});
 new MutationObserver(()=>liaSicht()).observe(document.body,{subtree:true,attributes:true,attributeFilter:["style","class","hidden"],childList:true});
 { const k=document.querySelector("#app .top"); if(k) new ResizeObserver(()=>document.documentElement.style.setProperty("--kopfH",k.offsetHeight+"px")).observe(k); }
+
+/* ---------- Übungsmodus (FS 18.12.2026): Übungshaus nur im Browser – nichts geht an die Datenbank, nichts wird gespeichert ---------- */
+var UEB; // null = echter Betrieb; sonst {rolle, ich, em, S, i, ok, t}
+const UEB_NR="UE-01", UEB_K=()=>"lw_ueb|"+(SES?SES.email.toLowerCase():"");
+function uebDaten(ext,em,name){
+ const t=h=>new Date(Date.now()-h*36e5).toISOString(), mE=ext?em:"kaeufer@uebung.invalid", mN=ext?(name||"Sie"):"Käufer (Übung)";
+ const R=[{n:1,name:"Flur",x:.18,y:.27},{n:2,name:"Bad",x:.18,y:.75},{n:3,name:"Küche/Wohnen",x:.52,y:.5},{n:4,name:"Schlafen",x:.85,y:.33},{n:5,name:"Abstellraum",x:.85,y:.8}];
+ const id=n=>`0000000${n}-0000-4000-8000-00000000000${n}`, h=n=>"h"+id(n).replace(/-/g,"").slice(0,12);
+ const P=(ref,b,nr,raum,gewerk,text,status,x,y,o={})=>Object.assign({projekt:UEB_NR,ref,art:"pos",bereich:b,bereich_name:"WE "+b,nr:String(nr),raum,gewerk,text,status,sortierung:nr,x,y,fotos:["ueb/"+ref+"_v.jpg"],nach:OK.includes(status)?["ueb/"+ref+"_n.jpg"]:[],kaeufer_st:null,lw_nr:null,lw_von:null,bem_kaeufer:null,protokoll:null,freimeldung:null,zutritt:null,termin:null,bis:null},o);
+ const S={
+  projekte:[{nr:UEB_NR,name:"Übungshaus Musterweg 1",ort:"Übungsort",aktiv:true,sortierung:0,abdeckung:{}}],
+  bereiche:[{projekt:UEB_NR,bereich:"01",name:"WE 01",plan:"ueb/plan_01.png",raeume:R,sortierung:1},{projekt:UEB_NR,bereich:"02",name:"WE 02",plan:"ueb/plan_02.png",raeume:R,sortierung:2}],
+  geschosse:[{projekt:UEB_NR,nr:0,name:"Erdgeschoss",plan:"ueb/eg.png",flaechen:[{k:"01",x:.04,y:.08,w:.44,h:.84,typ:"we"},{k:"02",x:.52,y:.08,w:.44,h:.84,typ:"we"}]}],
+  maengel:[P("u1","01",1,"Flur","Maler","Wandfarbe ausgebessert, Ansatz sichtbar","erledigt",.2,.2),
+   P("u2","01",2,"Bad","Fliesen","Silikonfuge an der Dusche gerissen","erledigt",.12,.82),
+   P("u3","01",3,"Küche/Wohnen","Fenster","Fenstergriff klemmt","erledigt",.6,.12),
+   P("u4","01",4,"Schlafen","Tischler","Kratzer im Türblatt","offen",.78,.42),
+   P("u5","01",5,"Bad","Sanitär","WC-Spülung läuft nach","freigemeldet",.25,.68),
+   P("u6","02",6,"Flur","Elektro","Abdeckung der Steckdose fehlt","erledigt",.22,.35,{kaeufer_st:"bestaetigt"}),
+   P(h(1),"01",7,"Küche/Wohnen","Bodenleger","Sockelleiste lose","offen",.45,.7,{lw_nr:1,lw_von:"kaeufer",fotos:["ueb/m1_m.jpg"]}),
+   P("u8","02",8,"Schlafen","Maler","Riss über der Tür","erledigt",.83,.2)],
+  meldungen:[
+   {id:id(5),projekt:UEB_NR,ref:"u5",bereich:"01",typ:"frei",herkunft:"handy",meldeweg:"vor_ort",fotos:["ueb/u5_f.jpg"],wirkung:"gueltig",status:"uebernommen",melder:"monteur@uebung.invalid",melder_name:"Monteur (Übung)",erstellt:t(30),seed:1},
+   {id:id(6),projekt:UEB_NR,ref:"u6",bereich:"02",typ:"kaeufer_ok",herkunft:"leitwerk",meldeweg:"foto",fotos:[],wirkung:"gueltig",status:"uebernommen",melder:mE,melder_name:mN,erstellt:t(50),seed:1},
+   {id:id(1),projekt:UEB_NR,ref:null,bereich:"01",raum:"Küche/Wohnen",x:.45,y:.7,typ:"neu",herkunft:"leitwerk",text:"Sockelleiste lose",fotos:["ueb/m1_m.jpg"],wirkung:"gueltig",status:"uebernommen",lw_nr:1,melder:mE,melder_name:mN,erstellt:t(120),seed:1},
+   {id:id(2),projekt:UEB_NR,ref:null,bereich:"01",raum:"Bad",x:.1,y:.6,typ:"neu",herkunft:"leitwerk",text:"Heizkörper im Bad wird nicht warm",fotos:["ueb/m2_m.jpg"],wirkung:"gueltig",status:"pruefung",lw_nr:2,melder:mE,melder_name:mN,erstellt:t(26),seed:1},
+   {id:id(3),projekt:UEB_NR,ref:null,bereich:"01",raum:"Abstellraum",x:.86,y:.85,typ:"neu",herkunft:"leitwerk",text:"Tür zum Abstellraum schleift am Boden",fotos:["ueb/m3_m.jpg"],wirkung:"gueltig",status:"pruefung",lw_nr:3,melder:mE,melder_name:mN,erstellt:t(5),seed:1}],
+  erstbewertung:[{meldung:id(1),ergebnis:"anerkannt",text:"Wird beseitigt.",fotos:[],wer_name:"IGF (Übung)",erstellt:t(100),seed:1}],
+  kaeufer_pruefung:[], dateien:{} };
+ if(ext) S.erstbewertung.push({meldung:id(2),ergebnis:"rueckfrage",text:"Seit wann besteht das, und ist das Thermostat ganz aufgedreht?",fotos:[],wer_name:"IGF (Übung)",erstellt:t(20),seed:1});
+ return S; }
+// Bilder des Übungshauses werden im Browser gezeichnet (keine echten Pläne oder Fotos)
+function uebBild(p){ const c=document.createElement("canvas"), g=c.getContext("2d"), dunkel="#3d3f45";
+ if(/plan_/.test(p)){ c.width=1000; c.height=700; g.fillStyle="#fff"; g.fillRect(0,0,1000,700);
+  [[40,40,300,330,"#eef3f6"],[40,330,300,660,"#e6f0ee"],[300,40,680,660,"#f6f2ea"],[680,40,960,420,"#eef0f6"],[680,420,960,660,"#f1f1f1"]].forEach(([a,b,c2,d,f])=>{ g.fillStyle=f; g.fillRect(a,b,c2-a,d-b); });
+  g.strokeStyle=dunkel; g.lineWidth=12; g.strokeRect(40,40,920,620); g.lineWidth=6;
+  [[300,40,300,250],[300,330,300,660],[40,330,240,330],[680,40,680,300],[680,380,680,660],[680,420,900,420]].forEach(([a,b,c2,d])=>{ g.beginPath(); g.moveTo(a,b); g.lineTo(c2,d); g.stroke(); });
+  g.strokeStyle="#7aa7c7"; g.lineWidth=8; [[400,40,560,40],[960,150,960,300],[40,450,40,560]].forEach(([a,b,c2,d])=>{ g.beginPath(); g.moveTo(a,b); g.lineTo(c2,d); g.stroke(); }); }
+ else if(/eg\./.test(p)){ c.width=1000; c.height=600; g.fillStyle="#fff"; g.fillRect(0,0,1000,600); g.strokeStyle=dunkel; g.lineWidth=10;
+  g.strokeRect(40,48,440,504); g.strokeRect(520,48,440,504); g.lineWidth=4; for(let y=110;y<540;y+=26){ g.beginPath(); g.moveTo(484,y); g.lineTo(516,y); g.stroke(); } }
+ else { c.width=800; c.height=600; const n=[...p].reduce((a,ch)=>a+ch.charCodeAt(0),0), farbe=["#d9d2c5","#cfd8dc","#e3dccf","#d7ccc8","#dfe6e0"][n%5], vor=/_v|_m/.test(p);
+  const gr=g.createLinearGradient(0,0,0,600); gr.addColorStop(0,farbe); gr.addColorStop(1,"#a9a49a"); g.fillStyle=gr; g.fillRect(0,0,800,600);
+  g.fillStyle="#8d8579"; g.fillRect(0,470,800,130); g.fillStyle="#f4f1ea"; g.fillRect(250,120,300,300); g.strokeStyle="#6d675e"; g.lineWidth=6; g.strokeRect(250,120,300,300);
+  if(vor){ g.strokeStyle="#5a2a1a"; g.lineWidth=7; g.beginPath(); g.moveTo(300,150); g.lineTo(360,230); g.lineTo(340,300); g.lineTo(420,390); g.stroke(); }
+  else { g.fillStyle="#2f6b46"; g.beginPath(); g.arc(640,140,46,0,7); g.fill(); g.strokeStyle="#fff"; g.lineWidth=10; g.beginPath(); g.moveTo(618,142); g.lineTo(636,160); g.lineTo(664,124); g.stroke(); }
+  g.fillStyle="rgba(0,0,0,.55)"; g.fillRect(0,540,800,60); g.fillStyle="#fff"; g.font="28px sans-serif"; g.fillText("ÜBUNG · Beispielfoto "+(/_n/.test(p)?"nachher":/_f/.test(p)?"Freimeldung":/_m/.test(p)?"Meldung":vor?"vorher":""),24,580); }
+ return new Promise(r=>c.toBlob(r,"image/jpeg",.85)); }
+const uebFoto=()=>uebBild("ueb/eigen_m.jpg").then(b=>new File([b],"uebungsfoto.jpg",{type:"image/jpeg"}));
+document.addEventListener("click",async e=>{ const b=e.target.closest(".uebFoto"); if(!b||!UEB) return; const w=b.closest(".fw"); w.fotos=[...(w.fotos||[]),await uebFoto()]; fwZeige(w); w.dispatchEvent(new Event("input",{bubbles:true})); });
+// Nachbildung der Datenbank: dieselben Pfade wie echt, Antworten aus UEB.S
+function uebFilt(rows,q){ for(const [k,v] of q){ if(["select","order","limit","on_conflict","p_projekt","offset"].includes(k)) continue;
+  const i=v.indexOf("."), op=v.slice(0,i), val=v.slice(i+1), L=s=>s.replace(/^\(|\)$/g,"").split(",").map(x=>x.replace(/^"|"$/g,""));
+  if(op==="eq") rows=rows.filter(r=>String(r[k]).toLowerCase()===val.toLowerCase());
+  else if(op==="neq") rows=rows.filter(r=>String(r[k])!==val);
+  else if(op==="gt") rows=rows.filter(r=>String(r[k]??"")>val);
+  else if(op==="in") rows=rows.filter(r=>L(val).includes(String(r[k])));
+  else if(op==="is") rows=rows.filter(r=>val==="null"?r[k]==null:String(r[k])===val);
+  else if(op==="not"){ const j=val.indexOf("."), o2=val.slice(0,j), v2=val.slice(j+1); rows=rows.filter(r=>o2==="in"?!L(v2).includes(String(r[k])):o2==="is"?r[k]!=null:String(r[k])!==v2); } }
+ const o=q.get("order"); if(o){ const f=o.split(",").map(x=>x.split(".")); rows=[...rows].sort((a,b)=>{ for(const [k,d] of f){ const x=a[k]??"", y=b[k]??""; if(x<y) return d==="desc"?1:-1; if(x>y) return d==="desc"?-1:1; } return 0; }); }
+ const l=q.get("limit"); return l?rows.slice(0,+l):rows; }
+function uebKS(m){ const V=UEB.S.meldungen.filter(x=>x.ref===m.ref&&x.wirkung==="gueltig"&&["kaeufer_ok","kaeufer_nein"].includes(x.typ)).sort((a,b)=>a.erstellt<b.erstellt?-1:1), l=V[V.length-1];
+ m.kaeufer_st=l?(l.typ==="kaeufer_ok"?"bestaetigt":"abgelehnt"):null; m.status=l&&l.typ==="kaeufer_nein"?"offen":(m._vor||m.status); }
+async function uebApi(path,opt={}){
+ const u=new URL(path,"https://ueb.invalid"), q=u.searchParams, p=u.pathname, m=(opt.method||"GET").toUpperCase(), S=UEB.S, em=UEB.em;
+ const ant=(x,st=200)=>new Response(x===undefined?"":JSON.stringify(x),{status:st,headers:{"Content-Type":"application/json"}}), nein=t=>Object.assign(new Error(t),{status:400});
+ const body=()=>{ const b=JSON.parse(opt.body||"null"); return Array.isArray(b)?b:[b]; }, jetzt=()=>new Date().toISOString();
+ if(p.startsWith("/storage/v1/object/")){ const k=p.replace(/^\/storage\/v1\/object\/(authenticated\/)?[^/]+\//,"");
+  if(m==="POST"){ S.dateien[k]=opt.body; return ant({Key:k}); } const b=S.dateien[k]||await uebBild(k); return new Response(b,{status:200,headers:{"Content-Type":"image/jpeg"}}); }
+ const rp=p.match(/^\/rest\/v1\/rpc\/(\w+)$/), tb=p.match(/^\/rest\/v1\/(\w+)$/);
+ if(rp){ const fn=rp[1], a=m==="GET"?{}:JSON.parse(opt.body||"{}");
+  if(fn==="lw_maengel") return ant(uebFilt(S.maengel.filter(x=>x.projekt===q.get("p_projekt")),q));
+  if(fn==="lw_meldungen") return ant(uebFilt(S.meldungen.filter(x=>x.projekt===q.get("p_projekt")),q));
+  if(fn==="pruefung_laeuft") return ant([]);
+  if(fn==="bemerkung_kaeufer"){ const x=S.maengel.find(y=>y.ref===a.p_ref); if(x) x.bem_kaeufer=a.p_text||null; return ant(null); }
+  if(fn==="erstbewerten"){ const x=S.meldungen.find(y=>y.id===a.p_meldung); if(!x) throw nein("Meldung nicht gefunden");
+   S.erstbewertung.push({meldung:x.id,ergebnis:a.p_ergebnis,grund:a.p_grund||null,fachgebiet:a.p_fachgebiet||null,text:a.p_text||null,fotos:a.p_fotos||[],wer_name:ICH.name||"Sie",wer:em,erstellt:jetzt()});
+   x.status={anerkannt:"neu",nicht_anerkannt:"abgelehnt",zurueckgezogen:"abgelehnt"}[a.p_ergebnis]||"pruefung"; return ant(null); }
+  throw nein("In der Übung nicht möglich."); }
+ if(!tb) throw nein("In der Übung nicht verfügbar.");
+ const t=tb[1];
+ if(m==="GET"){
+  if(t==="nutzer") return ant([UEB.ichU]); if(t==="sitzungen") return ant([{session_id:jwtSid(SES.at),geraet:"Übung",seit:jetzt()}]);
+  if(["foto_aus","nutzer_objekt","nutzer_protokoll"].includes(t)) return ant([]);
+  if(t==="kaeufer_pruefung") return ant(uebFilt(S.kaeufer_pruefung.filter(x=>x.email===em),q));
+  if(!S[t]) throw nein("In der Übung nicht verfügbar.");
+  return ant(uebFilt(S[t],q)); }
+ if(t==="kaeufer_pruefung"&&m==="POST"){ body().forEach(r=>{ const i=S.kaeufer_pruefung.findIndex(x=>x.email===r.email&&x.projekt===r.projekt&&x.ref===r.ref); if(i>=0) S.kaeufer_pruefung[i]=r; else S.kaeufer_pruefung.push(r); }); return ant(undefined,201); }
+ if(t==="kaeufer_pruefung"&&m==="DELETE"){ const weg=new Set(uebFilt(S.kaeufer_pruefung.filter(x=>x.email===em),q)); S.kaeufer_pruefung=S.kaeufer_pruefung.filter(x=>!weg.has(x)); return ant(undefined,204); }
+ if(t==="meldungen"&&m==="POST"){ for(const r of body()){ const x=Object.assign({wirkung:"gueltig",fotos:[]},r,{id:uuid(),erstellt:jetzt(),melder:em,melder_name:ICH.name||"Sie"});
+   if(x.typ==="neu"){ x.status=EXT()?"pruefung":"neu"; if(x.herkunft==="leitwerk") x.lw_nr=Math.max(0,...S.meldungen.map(y=>y.lw_nr||0))+1; }
+   else x.status="uebernommen";
+   S.meldungen.push(x); const mg=S.maengel.find(y=>y.ref===x.ref);
+   if(x.typ==="storno"){ const b=S.meldungen.find(y=>y.id===x.bezug); if(b){ b.wirkung="storniert"; const g=S.maengel.find(y=>y.ref===b.ref); if(g) uebKS(g); } }
+   if(mg&&["kaeufer_ok","kaeufer_nein"].includes(x.typ)){ if(OK.includes(mg.status)) mg._vor=mg.status; uebKS(mg); } }
+  return ant(undefined,201); }
+ if(t==="sitzungen") return ant(undefined,201);
+ throw nein("In der Übung nicht möglich."); }
+
+/* Führung: je Rolle wenige Schritte; jeder Schritt erkennt selbst, wann er erledigt ist */
+const uebTxt=(s,...a)=>[...document.querySelectorAll(s)].find(e=>e.offsetParent&&a.some(t=>e.textContent.includes(t)));
+const uebNeu=t=>UEB.S.meldungen.some(x=>!x.seed&&x.melder===UEB.em&&t.includes(x.typ));
+const uebEB=e=>UEB.S.erstbewertung.some(x=>!x.seed&&x.ergebnis===e);
+function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", ext=r!=="intern", du=!ext;
+ const A=[{t:du?"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probierst du Leitwerk in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert, nichts geht an Kollegen oder Käufer. Ich zeige dir die wichtigsten Handgriffe in ein paar kurzen Schritten."
+   :"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probieren Sie Leitwerk in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert und nichts an IGF gesendet. Ich zeige Ihnen die wichtigsten Handgriffe in ein paar kurzen Schritten.",weiter:"Los geht’s"}];
+ if(ks) A.push(
+  {t:"Auf der Übersicht sehen Sie, was auf Ihre Prüfung wartet. Tippen Sie auf <b>„Jetzt prüfen ›“</b>.",ziel:()=>uebTxt("button,a","Jetzt prüfen"),fertig:()=>VIEW.s==="obj"||VIEW.s==="pruef"},
+  {t:"Hier sehen Sie alle Positionen mit Grundriss. Sie können sie in der Liste anhaken und gemeinsam bestätigen – oder bequem einzeln durchgehen. Tippen Sie auf <b>„Einzeln durchgehen ›“</b>.",ziel:()=>$("#einzB"),fertig:()=>VIEW.s==="pruef"},
+  {t:"Hier sehen Sie alle beseitigten Mängel nach Wohnungen. Tippen Sie auf <b>„Prüfung starten ›“</b>.",ziel:()=>$("#pStart"),fertig:()=>VIEW.s==="pruef"&&VIEW.t==="pos"},
+  {t:"Vergleichen Sie die Fotos vorher und nachher. Wählen Sie oben <b>„anhand der Fotos“</b> und dann <b>„✓ In Ordnung“</b>.",ziel:()=>{ const w=$('[data-w="foto"]'); return w&&!w.classList.contains("an")?w:$("#pOk"); },fertig:()=>S.kaeufer_pruefung.some(x=>x.ergebnis==="ok")},
+  {t:"Jetzt üben wir eine Ablehnung: Tippen Sie auf <b>„✕ Nicht in Ordnung“</b> und schreiben Sie kurz, was fehlt – auch per Mikrofon. Dann <b>„Übernehmen“</b>.",ziel:()=>$("#kdlg").style.display==="flex"?($("#kdTxt")&&!$("#kdTxt").value.trim()?$("#kdTxt"):$("#kdJa")):$("#pNein"),fertig:()=>S.kaeufer_pruefung.some(x=>x.ergebnis==="nein")},
+  {t:"Gut gemacht! Bis jetzt ist nichts abgeschickt. Tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren Sie und senden Sie mit <b>„verbindlich absenden“</b> ab.",ziel:()=>$("#pSend")||$("#pErg")||$("#pEnde"),fertig:()=>uebNeu(["kaeufer_ok","kaeufer_nein"])});
+ A.push(
+  {t:du?"Jetzt die Objektseite: Tippe auf die Kachel <b>„Übungshaus Musterweg 1“</b>.":"Ihr Ergebnis ist angekommen – in der Übung natürlich nur zum Schein. Jetzt melden wir einen neuen Mangel: Gehen Sie zur <b>„Übersicht“</b> und tippen Sie auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",
+   ziel:()=>du?$(".kachel"):($("#meldL")||$("#kH")),fertig:()=>du?VIEW.s==="obj":VIEW.s==="meld"});
+ if(du) A.push(
+  {t:"Links siehst du das Geschoss. Tippe auf <b>„WE 01“</b>, um den Grundriss mit den Pins zu öffnen.",ziel:()=>$('.fl[data-b="01"]'),fertig:()=>VIEW.s==="obj"&&(VIEW.f||{}).b==="01"},
+  {t:"Jeder Pin ist eine Position, die Farbe zeigt den Stand (Legende über dem Plan). Der eckige violette Pin wurde nach der Übergabe gemeldet. Stell in der Liste den Filter <b>„nur nach Übergabe gemeldet“</b> ein.",ziel:()=>$("#fN"),fertig:()=>VIEW.s==="obj"&&!!(VIEW.f||{}).n},
+  {t:"Jetzt bleibt nur noch diese Position übrig. Tippe auf den <b>Pin</b> oder den Eintrag in der Liste – dann öffnet sich die Position mit Fotos und Verlauf.",ziel:()=>$("#planfeld .pin2.lw")||$("#planfeld .pin2"),fertig:()=>VIEW.s==="obj"&&!!VIEW.r});
+ else A.push(
+  {t:"Wählen Sie die <b>Wohnung</b>, tippen Sie die <b>Stelle im Grundriss</b> an, wählen Sie den <b>Raum</b> und beschreiben Sie den Mangel. Statt eines echten Fotos nehmen Sie <b>„Übungsfoto einfügen“</b>. Dann <b>„Meldung absenden“</b>. (Oben wechseln Sie zwischen „Neuer Mangel“ und „Meine Meldungen“.)",
+   ziel:()=>!$("#mfB")||MF.tab==="m"?$('.mreit [data-tb="n"]'):!$("#mfB").value?$("#mfB"):MF.x==null&&$("#mfPl img")?$("#mfPl img"):$("#mfRa")&&$("#mfRaB")&&!$("#mfRaB").hidden&&!$("#mfRa").value?$("#mfRa"):!$("#mfT").value.trim()?$("#mfT"):!fotosAus("mfF").length?$(".mform .uebFoto"):$("#mfLos"),fertig:()=>uebNeu(["neu"])},
+  {t:"Unter <b>„Meine Meldungen“</b> steht jede Meldung mit Nummer und Stand. IGF hat zu <b>M-002</b> eine Rückfrage. Tippen Sie auf <b>„Rückfrage beantworten …“</b> und antworten Sie kurz.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$("[data-an]"),fertig:()=>uebEB("antwort")},
+  {t:"Zum Schluss: Ziehen Sie <b>M-003</b> zurück, zum Beispiel weil es sich erledigt hat. Tippen Sie auf <b>„Meldung zurückziehen …“</b> und begründen Sie kurz.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):[...document.querySelectorAll("[data-zz]")].pop(),fertig:()=>uebEB("zurueckgezogen")});
+ if(du&&BEW()) A.push(
+  {t:"Neue Meldungen von Käufern kommen in den Eingang. Geh zur <b>„Übersicht“</b> und tippe auf <b>„Eingang / Erstbewertung“</b>.",ziel:()=>$("#eingL")||$("#kH"),fertig:()=>VIEW.s==="eingang"},
+  {t:"Der Heizkörper ist ein echter Mangel: Tippe bei <b>M-002</b> auf <b>„Erstbewertung …“</b>, wähle <b>„anerkannt“</b> und speichere.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$(`[data-eb="${UEB.S.meldungen.find(x=>x.lw_nr===2).id}"]`),fertig:()=>uebEB("anerkannt")},
+  {t:"Bei <b>M-003</b> fehlt dir eine Angabe. Stell dem Käufer eine <b>Rückfrage</b> – das geht auch per Mikrofon.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$("[data-eb]"),fertig:()=>uebEB("rueckfrage")});
+ if(du&&ICH.rolle==="admin") A.push(
+  {t:"Als Admin kannst du für den Käufer bestätigen, etwa nach einer gemeinsamen Begehung. Öffne das <b>Übungshaus</b>, tippe in der Liste auf <b>„Auswählen …“</b>, markiere eine erledigte Position und tippe <b>„Bestätigen …“</b>. Den Bezug (Art, Datum, mit wem) trägst du im Fenster ein.",
+   ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):VIEW.s!=="obj"?($(".kachel")||$("#kH")):$("#sbOk:not([disabled])")||(AUSW?$("#liste .eintrag"):$("#aStart")),fertig:()=>uebNeu(["kaeufer_ok"])});
+ A.push({t:du?"<b>Geschafft!</b> Du kennst jetzt die wichtigsten Handgriffe. Wenn du etwas suchst, hilft dir L.I.A. unten rechts jederzeit – und die Übung kannst du dort jederzeit neu starten."
+  :ks?"<b>Geschafft!</b> Sie können jetzt prüfen, melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten. Viel Erfolg mit Leitwerk!"
+  :"<b>Geschafft!</b> Sie können jetzt Mängel melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten.",ende:1});
+ return A; }
+function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
+function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), du=UEB.rolle==="intern";
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button></div>
+  <div class="ui">${UEB.ok?`<div class="uok">✓ ${du?"Gut gemacht!":"Sehr gut!"}</div>`:""}${s.t}</div>
+  <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">Übung beenden</button><button type="button" class="klein zweit" id="uebN">Noch einmal</button>`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">Übung beenden</a>`}</div>`;
+ k.classList.toggle("zu",!!UEB.zu); try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
+ k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
+ if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
+function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); }
+function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
+ document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
+ if(s.fertig&&s.fertig()) return uebWeiter(true);
+ const z=s.ziel&&s.ziel(), k=$("#uebK"); if(!z||!k) return; z.classList.add("ueb-ziel");
+ const a=z.getBoundingClientRect(), b=k.getBoundingClientRect(); const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); if(k.classList.contains("oben")!==ob) k.classList.toggle("oben",ob); // Karte weicht dem Ziel und der Auswahlleiste aus
+ if(!UEB.gesucht&&(a.bottom<60||a.top>innerHeight-40)&&!$("#kdlg").style.display.includes("flex")){ UEB.gesucht=true; z.scrollIntoView({behavior:"smooth",block:"center"}); } }
+function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
+async function uebStart(rolle){ if(UEB) await uebEnde(true);
+ const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
+ try{ localStorage.setItem(UEB_K(),"1"); }catch(e){}
+ UEB={rolle,ich,ichU,em:SES.email.toLowerCase(),S:uebDaten(rolle!=="intern",SES.email.toLowerCase(),ICH.name),i:0,ok:false};
+ ICH=ichU; uebLeeren(); document.body.classList.add("ueb"); $("#uebBand").hidden=false;
+ $("#inh").innerHTML='<p class="mut">Übungshaus wird vorbereitet …</p>'; await ladeAlles(); VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne();
+ UEB.A=uebSchritte(); uebZeige(); UEB.t=setInterval(uebTakt,400); liaZu=null; liaSicht(); }
+async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); const ich=UEB.ich;
+ try{ await entwPut("mf|"+UEB.em+"|"+UEB_NR,null); }catch(e){}
+ UEB=null; ICH=ich; document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
+ if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
+ uebLeeren(); $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); }
+ VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne(); liaZu=null; liaSicht(); hinweis("Übung beendet – Sie sind wieder im echten Leitwerk",1); }
+function uebAngebot(){ if(UEB||!ICH||$("#uebK")) return; const adm=ICH.rolle==="admin", ext=EXT(), k=uebKarte(); k.classList.remove("oben","zu");
+ const R=ext?(KS()?"kaeufer":"hv"):"intern";
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A.</b><small>Hilfe & Einstieg</small></div><button type="button" class="ukz" aria-label="schließen">×</button></div>
+  <div class="ui">${ext?"<b>Schön, dass Sie da sind!</b><br>Möchten Sie Leitwerk einmal ganz in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Sie können dabei nichts falsch machen – es wird nichts gespeichert und nichts an IGF gesendet."
+   :"<b>Schön, dass du da bist!</b><br>Magst du Leitwerk einmal in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Du kannst nichts kaputt machen – es wird nichts gespeichert, und niemand bekommt etwas davon mit."}
+   ${adm?`<label style="margin-top:10px">Üben als</label><select id="uebR"><option value="intern">IGF intern (Admin)</option><option value="kaeufer">Käufer</option><option value="hv">Hausverwaltung</option></select>`:""}</div>
+  <div class="ub"><button type="button" class="klein" id="uebJa">Übung starten</button><button type="button" class="klein zweit" id="uebSp">Später</button></div>`;
+ try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
+ const zu=()=>{ try{ localStorage.setItem(UEB_K(),"1"); }catch(e){} k.remove(); liaZu=null; liaSicht(); };
+ k.querySelector(".ukz").onclick=zu; $("#uebSp").onclick=()=>{ zu(); hinweis(ext?"Die Übung finden Sie jederzeit bei L.I.A. unten rechts":"Die Übung findest du jederzeit bei L.I.A. unten rechts"); };
+ $("#uebJa").onclick=()=>{ const r=adm?$("#uebR").value:R; k.remove(); uebStart(r); }; liaZu=null; liaSicht(); }
 </script>
 </body>
 </html>
