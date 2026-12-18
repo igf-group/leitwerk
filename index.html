@@ -169,6 +169,7 @@ button.klein{font-size:14px;padding:8px 13px}
 @media(max-width:700px){#bv .bm img{max-width:100vw}#bv .pf{background:rgba(0,0,0,.4)}#bv .tip{display:none}}
 .verl.ub{border-left-color:#8a8b90;background:#f7f7f6}
 /* Externe: Mängel melden (Paket D) */
+.mobj .mform{max-width:none}.fl.gew{border-color:#C67A1E;border-width:3px;background:rgba(198,122,30,.25)}.fl.gew b{background:#C67A1E}.fl.nw{cursor:default;opacity:.55}.fl.nw:hover{box-shadow:none}
 .mform{border:1px solid var(--g3);border-radius:6px;padding:14px 16px;background:#fff;max-width:640px;margin:0 0 18px}.mform h3{margin:0 0 10px;font-weight:normal;font-size:19px}
 .mform select,.mform textarea,.mform input[type=text]{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid var(--g3);border-radius:4px;margin-bottom:10px;box-sizing:border-box}.mform button{width:auto}
 /* Erstbewertung (Migration 21) */
@@ -979,7 +980,7 @@ function mfPlan(BS){ const b=$("#mfB").value, be=BS.find(q=>q.bereich===b), box=
 async function meldSeite(){
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Mängel melden`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>'; if(!MF.p||!P.find(x=>x.nr===MF.p)) MF.p=(P[0]||{}).nr||"";
- let ML,EB,BS; try{ [ML,EB,BS]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,projekt,bereich,raum,x,y,text,fotos,erstellt,status&order=erstellt.desc`))).then(a=>a.flat().sort((x,y)=>String(y.erstellt).localeCompare(String(x.erstellt)))),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc"),MF.p?bereiche(MF.p):[]]); }
+ let ML,EB,BS,GS; try{ [ML,EB,BS]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,projekt,bereich,raum,x,y,text,fotos,erstellt,status&order=erstellt.desc`))).then(a=>a.flat().sort((x,y)=>String(y.erstellt).localeCompare(String(x.erstellt)))),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc"),MF.p?bereiche(MF.p):[]]); GS=MF.p?await geschosse(MF.p):[]; }
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
  await Promise.all([...new Set(ML.map(m=>m.projekt))].map(n=>bereiche(n).catch(()=>[])));
@@ -988,7 +989,9 @@ async function meldSeite(){
  const rf=ML.filter(m=>m.status==="pruefung"&&((BB[m.id]||[]).slice(-1)[0]||{}).ergebnis==="rueckfrage");
  // übernommene Meldung = Position mit Kennung „h“ + erste 12 Stellen (app/online.js, meldungen())
  const posVon=m=>(M[m.projekt]||[]).find(x=>x.ref==="h"+String(m.id).replace(/-/g,"").slice(0,12));
- el.innerHTML=`${rf.length?`<div class="rueckf"><h3>IGF hat eine Rückfrage zu ${rf.length===1?"Ihrer Meldung":rf.length+" Ihrer Meldungen"}</h3>${rf.map(m=>{ const b=BB[m.id].slice(-1)[0]; return `<div class="ekarte"><b>${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}:</b> ${esc(m.text||"")}<div class="box2"><b>Rückfrage:</b> ${esc(b.text||"")}</div>${fotoBlock("",b.fotos)}<div class="kn"><button class="klein" data-an="${esc(m.id)}">Rückfrage beantworten …</button></div></div>`; }).join("")}</div>`:""}<div class="mform"><h3>Neuen Mangel melden</h3>
+ const pO=P.find(x=>x.nr===MF.p)||{}, waehlbar=k=>BS.some(b=>b.bereich===k&&b.bereich!=="CL");
+ const UE=GS.length?`<div class="planfeld" id="mfUe"><div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · zur Orientierung, Wohnung oder Fläche antippen</span></div>${GS.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((pO.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>`<div class="fl ${a.typ==="ag"?"ag":""} ${waehlbar(a.k)?"":"nw"}" data-mb="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bnm(MF.p,a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bnm(MF.p,a.k).replace(/^.*?·\s*/,""))}</b></div>`).join("")}</div></div>`).join("")}</div>`:"";
+ el.innerHTML=`${UE?`<div class="obj mobj">${UE}<div>`:""}${rf.length?`<div class="rueckf"><h3>IGF hat eine Rückfrage zu ${rf.length===1?"Ihrer Meldung":rf.length+" Ihrer Meldungen"}</h3>${rf.map(m=>{ const b=BB[m.id].slice(-1)[0]; return `<div class="ekarte"><b>${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}:</b> ${esc(m.text||"")}<div class="box2"><b>Rückfrage:</b> ${esc(b.text||"")}</div>${fotoBlock("",b.fotos)}<div class="kn"><button class="klein" data-an="${esc(m.id)}">Rückfrage beantworten …</button></div></div>`; }).join("")}</div>`:""}<div class="mform"><h3>Neuen Mangel melden</h3>
   <div class="hinw2">Notfälle (z. B. Wasserschaden, Heizungsausfall) bitte immer telefonisch melden. Meldungen hier werden nicht sofort gelesen.</div>
   ${P.length>1?`<label>Objekt</label><select id="mfP">${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select>`:`<p><b>${esc(pn(MF.p))}</b></p>`}
   <label>Wohnung bzw. Bereich (Pflicht)</label><select id="mfB"><option value="">– bitte wählen –</option>${BS.filter(b=>b.bereich!=="CL").map(b=>`<option value="${esc(b.bereich)}">${esc(b.name||b.bereich)}</option>`).join("")}</select>
@@ -1006,10 +1009,14 @@ async function meldSeite(){
     <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="uebernommen"&&posVon(m)?`<div class="kn"><button class="klein zweit" data-pos="${esc(m.projekt)}|${esc(posVon(m).ref)}">Position ${esc(posVon(m).nr)} ansehen ›</button></div>`:""}
-    ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}`;
+    ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${UE?"</div></div>":""}`;
  fuelleBilder(el);
  if($("#mfP")){ $("#mfP").value=MF.p; $("#mfP").onchange=e=>{ MF.p=e.target.value; meldSeite(); }; }
- $("#mfB").onchange=()=>mfPlan(BS); MF.x=MF.y=null;
+ const mark=()=>el.querySelectorAll("#mfUe .fl").forEach(e=>e.classList.toggle("gew",e.dataset.mb===$("#mfB").value));
+ $("#mfB").onchange=()=>{ mfPlan(BS); mark(); }; MF.x=MF.y=null;
+ el.querySelectorAll("#mfUe .fl:not(.nw)").forEach(e=>e.onclick=()=>{ $("#mfB").value=e.dataset.mb; mfPlan(BS); mark(); $("#mfE").textContent="";
+  const z=$("#mfB"); if(z.getBoundingClientRect().top<60||z.getBoundingClientRect().top>innerHeight*.5) z.scrollIntoView({behavior:"smooth",block:"start"}); });
+ if($("#mfUe")){ const ro=new ResizeObserver(es=>es.forEach(x=>schilder(x.target))); $("#mfUe").querySelectorAll(".gplan").forEach(x=>ro.observe(x)); }
  el.querySelector(".mform").addEventListener("input",()=>{ $("#mfE").textContent=""; });
  $("#mfLos").onclick=async()=>{ const bt=$("#mfLos"), t=$("#mfT").value.trim(), b=$("#mfB").value;
   if(!b) return $("#mfE").textContent="Bitte die Wohnung bzw. den Bereich wählen.";
