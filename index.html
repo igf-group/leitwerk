@@ -284,7 +284,7 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 #uebK .ub{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 16px 14px}#uebK .ub button{width:auto}#uebK .ub a.lk{font-size:13.5px}
 #uebK select{margin-top:4px}
 #uebK.zu .ui,#uebK.zu .ub{display:none}
-@media(max-width:700px){#uebK{left:10px;right:10px;bottom:10px;width:auto;max-height:46vh;overflow:auto;font-size:14.5px}#uebK.oben{top:10px}}
+@media(max-width:700px){#uebK,#uebK.oben{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:36vh;overflow:auto;font-size:14px}#uebK .uk{padding:6px 10px}#uebK .ui{padding:10px 12px 6px;line-height:1.42}#uebK .ub{padding:0 12px 10px;gap:10px}#uebK.klein .ui,#uebK.klein .ub{display:none}body.ueb #app{padding-bottom:var(--uebH,130px)}}
 .uebFoto{width:auto;margin-top:6px}
 #uebPfeil{position:fixed;left:0;top:0;width:40px;height:40px;z-index:37;pointer-events:none;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .3s;opacity:0}
 #uebPfeil.an{opacity:1}#uebPfeil svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:uebHin 1s ease-in-out infinite}
@@ -1385,28 +1385,40 @@ function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), d
  k.classList.toggle("zu",!!UEB.zu); try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
  k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
-function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); }
+function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
 function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
  // erledigt? Auch wenn jemand „Los geht’s“ übergeht oder die Reihenfolge tauscht: bis zu zwei Schritte voraus mitprüfen
  for(let j=UEB.i;j<Math.min(UEB.i+3,UEB.A.length-1);j++){ let f=false; try{ f=!!(UEB.A[j].fertig&&UEB.A[j].fertig()); }catch(e){} if(f){ UEB.i=j; return uebWeiter(true); } }
- let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!z||!k) return uebPfeil(null); z.classList.add("ueb-ziel"); uebPfeil(z);
- const a=z.getBoundingClientRect(), b=k.getBoundingClientRect(); const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); if(k.classList.contains("oben")!==ob) k.classList.toggle("oben",ob); // Karte weicht dem Ziel und der Auswahlleiste aus
- if(!UEB.gesucht&&(a.bottom<60||a.top>innerHeight-40)&&!$("#kdlg").style.display.includes("flex")){ UEB.gesucht=true; z.scrollIntoView({behavior:"smooth",block:"center"}); } }
+ let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!k) return;
+ const handy=innerWidth<=700, dlg=$("#kdlg").style.display==="flex";
+ k.classList.toggle("klein",handy&&dlg&&!UEB.zu); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
+ document.body.style.setProperty("--uebH",(handy?k.offsetHeight+20:0)+"px");
+ if(!z) return uebPfeil(null); z.classList.add("ueb-ziel");
+ const neu=UEB.zz!==z; UEB.zz=z; const a=z.getBoundingClientRect(), b=k.getBoundingClientRect();
+ if(neu&&!handy){ const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); k.classList.toggle("oben",ob); } // PC: Seite nur beim Zielwechsel wählen – kein Springen
+ if(neu&&!dlg&&!uebFest(z)){ const kopf=($("#app .top")||{offsetHeight:56}).offsetHeight, frei=(handy?b.top:innerHeight)-kopf;
+  if(a.top<kopf+50||a.bottom>(handy?b.top:innerHeight)-12) window.scrollBy({top:a.top+a.height/2-(kopf+frei/2),behavior:"smooth"}); } // Ziel einmal in den freien Bereich holen
+ uebPfeil(z,neu); }
+// liegt das Ziel in einem festen Bereich (Dialog, Leisten)? Dann scrollt es nicht mit der Seite
+function uebFest(z){ for(let e=z;e&&e!==document.body;e=e.parentElement) if(getComputedStyle(e).position==="fixed") return true; return false; }
 // Zeigepfeil: fliegt bei jedem neuen Ziel von der Führungskarte heran und tippt dann immer wieder darauf
-function uebPfeil(z){ let p=$("#uebPfeil");
+function uebPfeil(z,neu){ let p=$("#uebPfeil");
  if(!z||!UEB){ if(p) p.classList.remove("an"); return; }
  if(!p){ p=document.createElement("div"); p.id="uebPfeil"; p.setAttribute("aria-hidden","true");
-  p.innerHTML='<svg viewBox="0 0 40 40"><path d="M14 2h12v18h9L20 38 5 20h9z" fill="#e08a1e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'; document.body.append(p); }
- const a=z.getBoundingClientRect(), sichtbar=a.bottom>0&&a.top<innerHeight&&a.width>0;
- if(!sichtbar){ p.classList.remove("an"); return; }
+  p.innerHTML='<svg viewBox="0 0 40 40"><path d="M14 2h12v18h9L20 38 5 20h9z" fill="#e08a1e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'; document.body.append(p); neu=true; }
+ const a=z.getBoundingClientRect(), fest=uebFest(z), dx=fest?0:scrollX, dy=fest?0:scrollY;
+ if(a.width===0){ p.classList.remove("an"); return; }
  let r="runter", x=a.left+Math.min(a.width/2,60)-20, y=a.top-46;
- if(a.top<110){ r="hoch"; y=a.bottom+6; }
- if(a.height>innerHeight*.45||(a.width<70&&a.left>60&&r==="hoch"&&a.bottom+50>innerHeight)){ r="rechts"; x=a.left-46; y=a.top+Math.min(a.height/2,40)-20; }
- x=Math.max(4,Math.min(innerWidth-44,x)); y=Math.max(4,Math.min(innerHeight-44,y));
- if(p._z!==z){ // neues Ziel: vom Karten-Rand aus heranfliegen
-  const k=$("#uebK").getBoundingClientRect(); p.style.transition="none"; p.style.transform=`translate(${k.left+30}px,${k.top+(k.top>innerHeight/2?-10:k.height-30)}px)`; p.getBoundingClientRect(); p.style.transition=""; p._z=z; }
- p.className="an "+r; p.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`; }
+ if(a.top<110&&fest||a.top+dy<160){ r="hoch"; y=a.bottom+6; }
+ if(a.height>innerHeight*.45){ r="rechts"; x=a.left-46; y=a.top+Math.min(a.height/2,40)-20; }
+ x=Math.max(4,Math.min(innerWidth-44,x));
+ const pos=`translate(${Math.round(x+dx)}px,${Math.round(y+dy)}px)`;
+ p.style.position=fest?"fixed":"absolute";
+ if(neu){ const k=$("#uebK").getBoundingClientRect(); p.style.transition="none"; p.style.transform=`translate(${Math.round(k.left+30+dx)}px,${Math.round(k.top+10+dy)}px)`; p.getBoundingClientRect(); p.style.transition=""; }
+ else if(p.style.transform!==pos) p.style.transition="none"; // gleiches Ziel: ohne Nachziehen setzen
+ p.className="an "+r; if(p.style.transform!==pos) p.style.transform=pos;
+ if(!neu) requestAnimationFrame(()=>{ p.style.transition=""; }); }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
 async function uebStart(rolle){ if(UEB) await uebEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
