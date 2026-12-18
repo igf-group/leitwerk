@@ -286,6 +286,13 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 #uebK.zu .ui,#uebK.zu .ub{display:none}
 @media(max-width:700px){#uebK{left:10px;right:10px;bottom:10px;width:auto;max-height:46vh;overflow:auto;font-size:14.5px}#uebK.oben{top:10px}}
 .uebFoto{width:auto;margin-top:6px}
+#uebPfeil{position:fixed;left:0;top:0;width:40px;height:40px;z-index:37;pointer-events:none;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .3s;opacity:0}
+#uebPfeil.an{opacity:1}#uebPfeil svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:uebHin 1s ease-in-out infinite}
+#uebPfeil.hoch svg{transform:rotate(180deg)}#uebPfeil.rechts svg{transform:rotate(-90deg)}
+#uebPfeil.runter svg{--d:translateY(12px)}#uebPfeil.hoch svg{--d:rotate(180deg) translateY(12px)}#uebPfeil.rechts svg{--d:rotate(-90deg) translateY(12px)}
+@keyframes uebHin{0%,100%{transform:var(--d0,none)}50%{transform:var(--d)}}
+#uebPfeil.hoch svg{--d0:rotate(180deg)}#uebPfeil.rechts svg{--d0:rotate(-90deg)}
+@media(prefers-reduced-motion:reduce){#uebPfeil svg{animation:none}#uebPfeil{transition:opacity .3s}}
 body .lia-oberflaeche .lia-ui-ueb{display:block;width:100%;text-align:left;background:#fdf3e6;border:1px solid #e9c48f;border-radius:4px;color:#43444c;padding:10px;margin:0 0 10px;font-size:15px}
 body .lia-oberflaeche .lia-ui-ueb small{display:block;font-size:12.5px;color:#6f7076;margin-top:2px}
 body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
@@ -1383,9 +1390,23 @@ function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
  // erledigt? Auch wenn jemand „Los geht’s“ übergeht oder die Reihenfolge tauscht: bis zu zwei Schritte voraus mitprüfen
  for(let j=UEB.i;j<Math.min(UEB.i+3,UEB.A.length-1);j++){ let f=false; try{ f=!!(UEB.A[j].fertig&&UEB.A[j].fertig()); }catch(e){} if(f){ UEB.i=j; return uebWeiter(true); } }
- let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!z||!k) return; z.classList.add("ueb-ziel");
+ let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!z||!k) return uebPfeil(null); z.classList.add("ueb-ziel"); uebPfeil(z);
  const a=z.getBoundingClientRect(), b=k.getBoundingClientRect(); const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); if(k.classList.contains("oben")!==ob) k.classList.toggle("oben",ob); // Karte weicht dem Ziel und der Auswahlleiste aus
  if(!UEB.gesucht&&(a.bottom<60||a.top>innerHeight-40)&&!$("#kdlg").style.display.includes("flex")){ UEB.gesucht=true; z.scrollIntoView({behavior:"smooth",block:"center"}); } }
+// Zeigepfeil: fliegt bei jedem neuen Ziel von der Führungskarte heran und tippt dann immer wieder darauf
+function uebPfeil(z){ let p=$("#uebPfeil");
+ if(!z||!UEB){ if(p) p.classList.remove("an"); return; }
+ if(!p){ p=document.createElement("div"); p.id="uebPfeil"; p.setAttribute("aria-hidden","true");
+  p.innerHTML='<svg viewBox="0 0 40 40"><path d="M14 2h12v18h9L20 38 5 20h9z" fill="#e08a1e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'; document.body.append(p); }
+ const a=z.getBoundingClientRect(), sichtbar=a.bottom>0&&a.top<innerHeight&&a.width>0;
+ if(!sichtbar){ p.classList.remove("an"); return; }
+ let r="runter", x=a.left+Math.min(a.width/2,60)-20, y=a.top-46;
+ if(a.top<110){ r="hoch"; y=a.bottom+6; }
+ if(a.height>innerHeight*.45||(a.width<70&&a.left>60&&r==="hoch"&&a.bottom+50>innerHeight)){ r="rechts"; x=a.left-46; y=a.top+Math.min(a.height/2,40)-20; }
+ x=Math.max(4,Math.min(innerWidth-44,x)); y=Math.max(4,Math.min(innerHeight-44,y));
+ if(p._z!==z){ // neues Ziel: vom Karten-Rand aus heranfliegen
+  const k=$("#uebK").getBoundingClientRect(); p.style.transition="none"; p.style.transform=`translate(${k.left+30}px,${k.top+(k.top>innerHeight/2?-10:k.height-30)}px)`; p.getBoundingClientRect(); p.style.transition=""; p._z=z; }
+ p.className="an "+r; p.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`; }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
 async function uebStart(rolle){ if(UEB) await uebEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
@@ -1396,7 +1417,7 @@ async function uebStart(rolle){ if(UEB) await uebEnde(true);
  UEB.A=uebSchritte(); uebZeige(); UEB.t=setInterval(uebTakt,400); liaZu=null; liaSicht(); }
 async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); const ich=UEB.ich;
  try{ await entwPut("mf|"+UEB.em+"|"+UEB_NR,null); }catch(e){}
- UEB=null; ICH=ich; document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
+ UEB=null; ICH=ich; if($("#uebPfeil")) $("#uebPfeil").remove(); document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
  if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
  uebLeeren(); $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); }
  VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne(); liaZu=null; liaSicht(); hinweis("Übung beendet – Sie sind wieder im echten Leitwerk",1); }
