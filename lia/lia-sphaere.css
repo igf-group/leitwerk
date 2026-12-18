@@ -1,0 +1,139 @@
+/* L.I.A. | Final 1.0 – HUD 3.1 – SVG/CSS, isoliert, offline */
+.lia-sphaere {
+  --lia-size: 56px;
+  --lia-bright: #f1f3f5;
+  --lia-main: #c1cbd2;
+  --lia-muted: #73858e;
+  --lia-accent: #e8edf0;
+  --lia-deep: #292e34;
+  --lia-outer-time: 13s;
+  --lia-segment-time: 7s;
+  --lia-arc-time: 4.8s;
+  --lia-inner-time: 9s;
+  --lia-pulse-time: 2.8s;
+  --lia-meter-time: 1.65s;
+  --lia-meter-min: .32;
+  display: inline-block;
+  position: relative;
+  inline-size: var(--lia-size);
+  block-size: var(--lia-size);
+  flex: 0 0 auto;
+  vertical-align: middle;
+  user-select: none;
+  pointer-events: none;
+}
+.lia-sphaere[data-lia-farbe="graphit"] {
+  --lia-bright: #f1f3f5;
+  --lia-main: #c1cbd2;
+  --lia-muted: #73858e;
+  --lia-accent: #e8edf0;
+  --lia-deep: #292e34;
+}
+/* Alte API-Farbvarianten bleiben kompatibel, jedoch keine Farbauswahl im Produkt. */
+.lia-sphaere[data-lia-farbe="cyan"] {
+  --lia-bright: #83f1fa;
+  --lia-main: #2ed3e0;
+  --lia-muted: #297d89;
+  --lia-accent: #d3ecf1;
+  --lia-deep: #071921;
+}
+.lia-sphaere[data-lia-farbe="igf"] {
+  --lia-bright: #c4f1ed;
+  --lia-main: #79bfb9;
+  --lia-muted: #568b8b;
+  --lia-accent: #e2e8e9;
+  --lia-deep: #28353b;
+}
+.lia-sphaere .lia-hud-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lia-sphaere .lia-hud-ticks,
+.lia-sphaere .lia-hud-segments,
+.lia-sphaere .lia-hud-arcs,
+.lia-sphaere .lia-hud-inner,
+.lia-sphaere .lia-hud-core,
+.lia-sphaere .lia-hud-halo {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+.lia-sphaere .lia-hud-ticks { animation: lia-hud-spin var(--lia-outer-time) linear infinite; }
+.lia-sphaere .lia-hud-segments { animation: lia-hud-spin var(--lia-segment-time) linear infinite reverse; }
+.lia-sphaere .lia-hud-arcs { animation: lia-hud-spin var(--lia-arc-time) linear infinite; }
+.lia-sphaere .lia-hud-inner { animation: lia-hud-spin var(--lia-inner-time) linear infinite reverse; }
+.lia-sphaere .lia-hud-core { animation: lia-hud-pulse var(--lia-pulse-time) ease-in-out infinite; }
+.lia-sphaere .lia-hud-halo { animation: lia-hud-halo var(--lia-pulse-time) ease-in-out infinite; }
+.lia-sphaere .lia-hud-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lia-hud-meter var(--lia-meter-time) ease-in-out infinite;
+  animation-delay: var(--lia-delay, 0s);
+}
+/* Bereitschaft: bewusst stark gedrosselt; aktive Zustände unverändert. */
+.lia-sphaere[data-lia-status="bereit"] {
+  --lia-outer-time: 60s;
+  --lia-segment-time: 40s;
+  --lia-arc-time: 34s;
+  --lia-inner-time: 52s;
+  --lia-pulse-time: 8s;
+  --lia-meter-time: 7s;
+}
+.lia-sphaere[data-lia-status="bereit"] .lia-hud-core {
+  animation-name: lia-hud-pulse-ruhig;
+}
+.lia-sphaere[data-lia-status="bereit"] .lia-hud-halo {
+  animation-name: lia-hud-halo-ruhig;
+}
+.lia-sphaere[data-lia-status="bereit"] .lia-hud-bar {
+  animation-name: lia-hud-meter-ruhig;
+}
+@keyframes lia-hud-pulse-ruhig {
+  0%, 100% { transform: scale(.985); opacity: .94; }
+  50% { transform: scale(1.015); opacity: 1; }
+}
+@keyframes lia-hud-halo-ruhig {
+  0%, 100% { transform: scale(.96); opacity: .42; }
+  50% { transform: scale(1.04); opacity: .54; }
+}
+@keyframes lia-hud-meter-ruhig {
+  0%, 100% { transform: scaleY(.79); opacity: .82; }
+  50% { transform: scaleY(.96); opacity: .94; }
+}
+.lia-sphaere[data-lia-status="denkt"] {
+  --lia-outer-time: 8s;
+  --lia-segment-time: 3.6s;
+  --lia-arc-time: 2.65s;
+  --lia-inner-time: 4.5s;
+  --lia-pulse-time: 1.5s;
+  --lia-meter-time: .9s;
+  --lia-meter-min: .15;
+}
+.lia-sphaere[data-lia-status="antwortet"] {
+  --lia-segment-time: 5.3s;
+  --lia-arc-time: 3.6s;
+  --lia-inner-time: 6s;
+  --lia-pulse-time: 1.9s;
+  --lia-meter-time: 1.15s;
+  --lia-meter-min: .23;
+  --lia-accent: #a7f2c5;
+}
+.lia-sphaere[data-lia-status="fehler"] { --lia-accent: #ed977e; --lia-main: #9aa4aa; --lia-bright: #e9e9e9; --lia-muted: #57666e; }
+.lia-sphaere[data-lia-status="fehler"] .lia-hud-core { opacity: .7; }
+.lia-sphaere[data-lia-status="fehler"] .lia-hud-bar { transform: scaleY(.35); }
+.lia-sphaere[data-lia-status="fehler"] svg * { animation: none !important; }
+.lia-sphaere[data-lia-ruhe="true"] svg * { animation-play-state: paused !important; }
+@keyframes lia-hud-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes lia-hud-pulse {
+  0%, 100% { transform: scale(.91); opacity: .83; }
+  45% { transform: scale(1.055); opacity: 1; }
+  70% { transform: scale(.98); opacity: .92; }
+}
+@keyframes lia-hud-halo {
+  0%, 100% { transform: scale(.84); opacity: .28; }
+  45% { transform: scale(1.12); opacity: .78; }
+}
+@keyframes lia-hud-meter {
+  0%, 100% { transform: scaleY(var(--lia-meter-min)); opacity: .65; }
+  36% { transform: scaleY(1); opacity: 1; }
+  70% { transform: scaleY(.55); opacity: .82; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lia-sphaere svg * { animation: none !important; }
+}

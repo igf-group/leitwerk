@@ -1,0 +1,48 @@
+/* L.I.A. | Launcher / lokale Einstiegshilfe. Stile ausschließlich im Namensraum. */
+.lia-oberflaeche {
+  --lia-ui-anth: var(--anth, #43444c);
+  --lia-ui-radius: 6px;
+  --lia-ui-bottom: 24px;
+  --lia-ui-right: 26px;
+  position: fixed;
+  bottom: calc(var(--lia-ui-bottom) + env(safe-area-inset-bottom, 0px));
+  right: max(var(--lia-ui-right), env(safe-area-inset-right, 0px));
+  z-index: 20;
+  font: inherit;
+  color: #43444c;
+}
+.lia-oberflaeche[hidden], .lia-oberflaeche [hidden] { display: none !important; }
+.lia-oberflaeche[data-lia-platz="inline"] { position: relative; bottom: auto; right: auto; display: inline-block; }
+.lia-oberflaeche .lia-ui-launcher {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px;
+  border: 1px solid #c4c6ca; border-radius: var(--lia-ui-radius); background: white;
+  box-shadow: 0 4px 16px #30333c22; color: #43444c; text-align: left;
+  cursor: pointer; font: inherit;
+}
+.lia-oberflaeche .lia-ui-launcher:hover { background: #f8f9fa; border-color: #9a9da4; }
+.lia-oberflaeche .lia-ui-name { font-size: 15px; font-weight: 600; letter-spacing: .065em; line-height: 1.2; }
+.lia-oberflaeche .lia-ui-name small { display: block; font-size: 11px; color: #696c72; letter-spacing: 0; font-weight: 400; margin-top: 3px; }
+.lia-oberflaeche .lia-ui-panel {
+  position: absolute; bottom: calc(100% + 12px); right: 0;
+  width: min(365px, calc(100vw - 32px)); max-height: min(590px, calc(100dvh - 130px));
+  background: white; border: 1px solid #c6c7cb; border-radius: var(--lia-ui-radius);
+  box-shadow: 0 8px 32px #20252c30; overflow-y: auto;
+}
+.lia-oberflaeche[data-lia-platz="inline"] .lia-ui-panel { left: 0; right: auto; bottom: calc(100% + 12px); }
+.lia-oberflaeche .lia-ui-kopf { padding: 12px 14px; background: var(--lia-ui-anth); color: white; display: flex; align-items: center; gap: 10px; }
+.lia-oberflaeche .lia-ui-kopf strong { font-size: 17px; letter-spacing: .065em; }
+.lia-oberflaeche .lia-ui-kopf small { display: block; font-size: 11px; margin-top: 3px; color: #e4e6e9; }
+.lia-oberflaeche .lia-ui-close { margin-left: auto; background: transparent; color: white; border: 0; font-size: 24px; padding: 4px 7px; cursor: pointer; }
+.lia-oberflaeche .lia-ui-inhalt { padding: 17px; }
+.lia-oberflaeche .lia-ui-intro { margin: 0 0 14px; line-height: 1.5; }
+.lia-oberflaeche .lia-ui-frage { display: block; width: 100%; background: #fafafa; border: 1px solid #d5d7d9; border-radius: 4px; color: #43444c; text-align: left; margin: 7px 0; padding: 10px; cursor: pointer; font: inherit; }
+.lia-oberflaeche .lia-ui-frage:hover { background: #eef0f1; }
+.lia-oberflaeche .lia-ui-frage:disabled { opacity: .65; cursor: wait; }
+.lia-oberflaeche .lia-ui-antwort { background: #f2f4f5; border-left: 3px solid #8e949c; padding: 10px; margin-top: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lia-oberflaeche .lia-ui-fuss { padding: 9px 17px; border-top: 1px solid #e0e1e2; color: #6f7076; font-size: 11px; }
+.lia-oberflaeche button:focus-visible { outline: 2px solid #818b98; outline-offset: 3px; }
+@media(max-width: 700px) {
+  .lia-oberflaeche { --lia-ui-bottom: 84px; --lia-ui-right: 16px; }
+  .lia-oberflaeche .lia-ui-panel { max-height: calc(100dvh - 185px); }
+  .lia-oberflaeche[data-lia-platz="inline"] .lia-ui-panel { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: calc(100dvh - 32px); }
+}
