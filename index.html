@@ -1386,13 +1386,13 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), du=UEB.rolle==="intern";
  k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button></div>
-  <div class="ui">${UEB.ok?`<div class="uok">✓ ${du?"Gut gemacht!":"Sehr gut!"}</div>`:""}${s.t}</div>
+  <div class="ui">${s.t}</div>
   <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">Übung beenden</button><button type="button" class="klein zweit" id="uebN">Noch einmal</button>`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">Übung beenden</a>`}</div>`;
  k.classList.toggle("zu",!!UEB.zu); UEB.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); UEB.sp=sp; }catch(e){}
  uebSpricht(!!UEB.spricht);
  k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
  k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
- if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t,UEB.ok?(du?"Gut gemacht!":"Sehr gut!"):null); }
+ if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t); }
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
 /* Vorlesen (FS 18.12.): fest aufgenommene Sprachdateien (ElevenLabs) in lia/ton/, je Text eine Datei (Name = Prüfsumme des Sprechtexts).
    Keine Browserstimme. Das L.I.A.-Symbol bewegt sich im Takt der echten Lautstärke; abschaltbar je Nutzer und Gerät. Fehlt eine Datei, bleibt es still. */
