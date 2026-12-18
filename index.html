@@ -1351,7 +1351,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
   {t:du?"Jetzt die Objektseite: Tippe auf die Kachel <b>„Übungshaus Musterweg 1“</b>.":"Ihr Ergebnis ist angekommen – in der Übung natürlich nur zum Schein. Jetzt melden wir einen neuen Mangel: Gehen Sie zur <b>„Übersicht“</b> und tippen Sie auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",
    ziel:()=>du?$(".kachel"):($("#meldL")||$("#kH")),fertig:()=>du?VIEW.s==="obj":VIEW.s==="meld"});
  if(du) A.push(
-  {t:"Links siehst du das Geschoss. Tippe auf <b>„WE 01“</b>, um den Grundriss mit den Pins zu öffnen.",ziel:()=>$('.fl[data-b="01"]'),fertig:()=>VIEW.s==="obj"&&(VIEW.f||{}).b==="01"},
+  {t:"Links siehst du das Geschoss. Tippe auf <b>„WE 01“</b>, um den Grundriss mit den Pins zu öffnen.",ziel:()=>$('.fl[data-b="01"]'),fertig:()=>VIEW.s==="obj"&&!!(VIEW.f||{}).b},
   {t:"Jeder Pin ist eine Position, die Farbe zeigt den Stand (Legende über dem Plan). Der eckige violette Pin wurde nach der Übergabe gemeldet. Stell in der Liste den Filter <b>„nur nach Übergabe gemeldet“</b> ein.",ziel:()=>$("#fN"),fertig:()=>VIEW.s==="obj"&&!!(VIEW.f||{}).n},
   {t:"Jetzt bleibt nur noch diese Position übrig. Tippe auf den <b>Pin</b> oder den Eintrag in der Liste – dann öffnet sich die Position mit Fotos und Verlauf.",ziel:()=>$("#planfeld .pin2.lw")||$("#planfeld .pin2"),fertig:()=>VIEW.s==="obj"&&!!VIEW.r});
  else A.push(
@@ -1361,7 +1361,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
   {t:"Zum Schluss: Ziehen Sie <b>M-003</b> zurück, zum Beispiel weil es sich erledigt hat. Tippen Sie auf <b>„Meldung zurückziehen …“</b> und begründen Sie kurz.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):[...document.querySelectorAll("[data-zz]")].pop(),fertig:()=>uebEB("zurueckgezogen")});
  if(du&&BEW()) A.push(
   {t:"Neue Meldungen von Käufern kommen in den Eingang. Geh zur <b>„Übersicht“</b> und tippe auf <b>„Eingang / Erstbewertung“</b>.",ziel:()=>$("#eingL")||$("#kH"),fertig:()=>VIEW.s==="eingang"},
-  {t:"Der Heizkörper ist ein echter Mangel: Tippe bei <b>M-002</b> auf <b>„Erstbewertung …“</b>, wähle <b>„anerkannt“</b> und speichere.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$(`[data-eb="${UEB.S.meldungen.find(x=>x.lw_nr===2).id}"]`),fertig:()=>uebEB("anerkannt")},
+  {t:"Der Heizkörper ist ein echter Mangel: Tippe bei <b>M-002</b> auf <b>„Erstbewertung …“</b>, wähle <b>„anerkannt“</b> und speichere.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$(`[data-eb="${UEB.S.meldungen.find(x=>x.lw_nr===2).id}"]`),fertig:()=>UEB.S.erstbewertung.some(x=>!x.seed&&x.ergebnis!=="rueckfrage")},
   {t:"Bei <b>M-003</b> fehlt dir eine Angabe. Stell dem Käufer eine <b>Rückfrage</b> – das geht auch per Mikrofon.",ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):$("[data-eb]"),fertig:()=>uebEB("rueckfrage")});
  if(du&&ICH.rolle==="admin") A.push(
   {t:"Als Admin kannst du für den Käufer bestätigen, etwa nach einer gemeinsamen Begehung. Öffne das <b>Übungshaus</b>, tippe in der Liste auf <b>„Auswählen …“</b>, markiere eine erledigte Position und tippe <b>„Bestätigen …“</b>. Den Bezug (Art, Datum, mit wem) trägst du im Fenster ein.",
@@ -1381,8 +1381,9 @@ function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), d
 function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); }
 function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
- if(s.fertig&&s.fertig()) return uebWeiter(true);
- const z=s.ziel&&s.ziel(), k=$("#uebK"); if(!z||!k) return; z.classList.add("ueb-ziel");
+ // erledigt? Auch wenn jemand „Los geht’s“ übergeht oder die Reihenfolge tauscht: bis zu zwei Schritte voraus mitprüfen
+ for(let j=UEB.i;j<Math.min(UEB.i+3,UEB.A.length-1);j++){ let f=false; try{ f=!!(UEB.A[j].fertig&&UEB.A[j].fertig()); }catch(e){} if(f){ UEB.i=j; return uebWeiter(true); } }
+ let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!z||!k) return; z.classList.add("ueb-ziel");
  const a=z.getBoundingClientRect(), b=k.getBoundingClientRect(); const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); if(k.classList.contains("oben")!==ob) k.classList.toggle("oben",ob); // Karte weicht dem Ziel und der Auswahlleiste aus
  if(!UEB.gesucht&&(a.bottom<60||a.top>innerHeight-40)&&!$("#kdlg").style.display.includes("flex")){ UEB.gesucht=true; z.scrollIntoView({behavior:"smooth",block:"center"}); } }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
