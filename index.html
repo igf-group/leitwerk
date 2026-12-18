@@ -85,6 +85,8 @@ button.klein{width:auto;padding:6px 11px;font-size:13px;letter-spacing:.2px}
 .fl span{white-space:nowrap}.fl.zu{border-color:#B8650F;background:rgba(240,161,58,.22)}.fl.ab{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.arb{border-color:#8a8b90;background:rgba(138,139,144,.14)}.pin2.zu,.legende i.zu{background:#B8650F}.pin2.ab,.legende i.ab{background:#B23B3B}.pin2.arb,.legende i.arb{background:#8a8b90}
 .zahlen.kz{grid-template-columns:repeat(4,1fr)}.zahlen.kz .su{grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;gap:8px}.zahlen.kz .su span{font-size:14px}.zahl.zu{background:#fdf1df}.zahl.zu b{color:#B8650F}.zahl.ab b{color:#9B2C2C}.zahl.kb b{color:#1f5b3a}.kacheln.kk{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}@media(max-width:700px){.zahlen.kz{grid-template-columns:1fr 1fr}}
 .pnoch{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#fdf1df;border-left:5px solid #C67A1E;border-radius:4px;padding:8px 12px;margin:0 0 12px;font-size:15px}.pnoch b{font-weight:normal}.pnoch button{margin:0;width:auto}
+.mplan{overflow:auto;max-height:70vh;border:1px solid var(--g3);border-radius:4px;margin-bottom:6px;background:#fff}.mplan .gplan{display:block;box-shadow:none;border:0;max-width:none;overflow:visible}.mplan .gplan img{width:100%;max-width:none;max-height:none;cursor:crosshair}.mplan .pin2{pointer-events:none}.pin2.alt{background:#8a8b90;opacity:.75;transform:translate(-50%,-50%) scale(.8)}.pin2.neu{background:#C67A1E;width:26px;min-width:26px;height:26px;padding:0;box-shadow:0 0 0 4px rgba(198,122,30,.35);z-index:3;pointer-events:none}.pin2.neu[hidden]{display:none}
+.mzoom{display:flex;gap:6px;align-items:center;margin:0 0 6px}.mzoom button{margin:0;min-width:44px;min-height:40px;font-size:18px;padding:0 10px}.gplan.stelle{display:inline-block;cursor:zoom-in;margin-top:4px}.gplan.stelle img{max-height:240px}.gplan.stelle .raum{display:none}.gplan.stelle.gross img{max-height:calc(100vh - 120px)}.gplan.stelle.gross .raum{display:block}
 .fl.hoch b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:6px 1px}.fl:hover{box-shadow:0 0 0 3px rgba(67,68,76,.35)}.fl b{background:#43444C;color:#fff;padding:1px 6px;border-radius:3px;font-weight:normal}.fl span{font-size:11px;background:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
 .fl.ag{border-style:dashed}.fl.of{border-color:#B23B3B;background:rgba(178,59,59,.12)}.fl.fr{border-color:#2F5D8A;background:rgba(47,93,138,.12)}.fl.er{border-color:#4F7A5A;background:rgba(79,122,90,.14)}.fl.kb{border-color:#1f5b3a;background:rgba(31,91,58,.28)}
 .raum{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;color:#8a8b90;pointer-events:none;white-space:nowrap}
@@ -904,8 +906,9 @@ const eGruppe=m=>m.status==="pruefung"?"offen":m.status==="abgelehnt"?"na":"an";
 async function eingang(){
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Eingang / Erstbewertung`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>';
- let ML,EB; try{ [ML,EB]=await Promise.all([J("/rest/v1/meldungen?typ=eq.neu&herkunft=eq.leitwerk&select=id,projekt,bereich,raum,gewerk,text,bemerkung,fotos,melder_name,erstellt,status&order=erstellt.desc"),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc")]); }
+ let ML,EB; try{ [ML,EB]=await Promise.all([J("/rest/v1/meldungen?typ=eq.neu&herkunft=eq.leitwerk&select=id,projekt,bereich,raum,x,y,gewerk,text,bemerkung,fotos,melder_name,erstellt,status&order=erstellt.desc"),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc")]); }
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
+ await Promise.all([...new Set(ML.map(m=>m.projekt))].map(n=>bereiche(n).catch(()=>[])));
  const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
  const z={offen:0,na:0,an:0}; ML.forEach(m=>z[eGruppe(m)]++); EOFF=z.offen;
  const L=ML.filter(m=>(EF.st==="alle"||eGruppe(m)===EF.st)&&(!EF.p||m.projekt===EF.p));
@@ -915,10 +918,10 @@ async function eingang(){
   <select id="efP"><option value="">alle Objekte</option>${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select></div>
   <div class="hinw2">Neue Mängel von Hausverwaltung, Käufer und Sachverständigem kommen hier an und gehen erst nach „anerkannt“ in die Mängelliste. Die Erstbewertung trifft nur, wer bei IGF angestellt und dafür freigegeben ist. Jede Bewertung bleibt mit Name und Zeit im Verlauf.</div>
   ${L.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B);
-   return `<div class="ekarte"><h4>${esc(pn(m.projekt))} · ${esc(m.bereich||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
+   return `<div class="ekarte"><h4>${esc(pn(m.projekt))} · ${esc(bereichName(m.projekt,BER[m.projekt]||[],m.bereich)||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)} von ${esc(m.melder_name||"")}</span></div>
     <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${m.bemerkung?`<div class="mut">${esc(m.bemerkung)}</div>`:""}
-    ${fotoBlock("Fotos der Meldung",m.fotos)}
+    ${stelleBlock(m)}${fotoBlock("Fotos der Meldung",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||b.wer)}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="pruefung"?`<div class="kn"><button class="klein" data-eb="${esc(m.id)}">Erstbewertung …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Keine Meldungen in dieser Auswahl.</p>'}`;
  fuelleBilder(el);
@@ -955,12 +958,31 @@ function bewertDialog(m){
 
 /* ---------- Externe: Mängel melden, eigene Meldungen (Paket D, Migration 22) ---------- */
 let MF={p:""};
+// Stelle im Grundriss (FS 17.12.: ohne Verortung keine Meldung) – wie Handy-App: antippen, nächster Raum wird vorgeschlagen; Übernahme über x/y/raum_nr
+const naheRaum=(be,x,y)=>((be&&be.raeume)||[]).filter(q=>q.x!=null).map(q=>({q,d:(q.x-x)**2+(q.y-y)**2})).sort((a,b)=>a.d-b.d).map(o=>o.q)[0]||null;
+const raumLb=be=>((be&&be.raeume)||[]).filter(q=>q.x!=null).map(q=>`<span class="raum" style="left:${q.x*100}%;top:${q.y*100}%">${esc(q.name||"")}</span>`).join("");
+function stelleBlock(m){ const be=(BER[m.projekt]||[]).find(b=>b.bereich===m.bereich); if(!be||!be.plan) return ""; if(m.x==null||m.y==null) return '<div class="mut" style="margin-top:8px">Ohne Stelle im Grundriss gemeldet.</div>';
+ return `<div class="mut" style="margin-top:8px">Gemeldete Stelle (antippen zum Vergrößern)</div><div class="gplan stelle" onclick="this.classList.toggle('gross')"><img data-p="${esc(be.plan)}" alt="Grundriss mit gemeldeter Stelle">${raumLb(be)}<div class="pin2 neu" style="left:${m.x*100}%;top:${m.y*100}%"></div></div>`; }
+function mfPlan(BS){ const b=$("#mfB").value, be=BS.find(q=>q.bereich===b), box=$("#mfPl"), R=((be&&be.raeume)||[]); MF.x=MF.y=null; let z=1;
+ $("#mfRa").innerHTML='<option value="">– bitte wählen –</option>'+R.map(q=>`<option value="${esc(q.n)}">${esc(q.name||"")}</option>`).join(""); $("#mfRaB").hidden=!R.length;
+ if(!b||!be||!be.plan){ box.innerHTML=b?'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt. Bitte die Stelle unten genau beschreiben.</p>':""; return; }
+ const da=(M[MF.p]||[]).filter(m=>m.bereich===b&&m.x!=null&&m.y!=null&&!OK.includes(m.status));
+ box.innerHTML=`<label>Stelle im Grundriss (Pflicht): bitte antippen</label><div class="mzoom"><button type="button" class="klein zweit" data-z="-1" aria-label="kleiner">−</button><button type="button" class="klein zweit" data-z="1" aria-label="größer">+</button><span class="mut" id="mfPos">Noch keine Stelle gewählt.</span></div>
+  <div class="mplan"><div class="gplan"><img data-p="${esc(be.plan)}" alt="Grundriss ${esc(be.name||b)}">${raumLb(be)}${da.map(m=>`<div class="pin2 alt" style="left:${m.x*100}%;top:${m.y*100}%">${esc(m.nr)}</div>`).join("")}<div class="pin2 neu" id="mfPin" hidden></div></div></div>${da.length?'<div class="mut" style="margin:4px 0 10px">Graue Nummern: bereits bekannte, noch offene Mängel.</div>':""}`;
+ const g=box.querySelector(".gplan"), w=box.querySelector(".mplan"), im=g.querySelector("img"), setz=()=>{ g.style.width=z*100+"%"; };
+ im.onload=()=>{ z=Math.min(1,innerHeight*.65/(w.clientWidth*im.naturalHeight/im.naturalWidth)); setz(); };
+ box.querySelectorAll("[data-z]").forEach(k=>k.onclick=()=>{ const mx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth, my=(w.scrollTop+w.clientHeight/2)/w.scrollHeight; z=Math.max(.4,Math.min(4,z*(k.dataset.z==="1"?1.4:1/1.4))); setz();
+  const x=MF.x??mx, y=MF.y??my; w.scrollLeft=x*w.scrollWidth-w.clientWidth/2; w.scrollTop=y*w.scrollHeight-w.clientHeight/2; });
+ im.onclick=ev=>{ const q=im.getBoundingClientRect(); MF.x=+((ev.clientX-q.left)/q.width).toFixed(4); MF.y=+((ev.clientY-q.top)/q.height).toFixed(4); const pi=$("#mfPin"); pi.hidden=false; pi.style.left=MF.x*100+"%"; pi.style.top=MF.y*100+"%";
+  const ra=naheRaum(be,MF.x,MF.y); if(ra) $("#mfRa").value=ra.n; $("#mfPos").textContent=ra?`Stelle gesetzt. Raum: ${ra.name} – bitte unten prüfen.`:"Stelle gesetzt."; $("#mfE").textContent=""; };
+ fuelleBilder(box,true); }
 async function meldSeite(){
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Mängel melden`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>'; if(!MF.p||!P.find(x=>x.nr===MF.p)) MF.p=(P[0]||{}).nr||"";
- let ML,EB,BS; try{ [ML,EB,BS]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,projekt,bereich,raum,text,fotos,erstellt,status&order=erstellt.desc`))).then(a=>a.flat().sort((x,y)=>String(y.erstellt).localeCompare(String(x.erstellt)))),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc"),MF.p?bereiche(MF.p):[]]); }
+ let ML,EB,BS; try{ [ML,EB,BS]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,projekt,bereich,raum,x,y,text,fotos,erstellt,status&order=erstellt.desc`))).then(a=>a.flat().sort((x,y)=>String(y.erstellt).localeCompare(String(x.erstellt)))),J("/rest/v1/erstbewertung?select=*&order=erstellt.asc"),MF.p?bereiche(MF.p):[]]); }
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
+ await Promise.all([...new Set(ML.map(m=>m.projekt))].map(n=>bereiche(n).catch(()=>[])));
  const pn=nr=>{ const p=P.find(x=>x.nr===nr); return p?`${p.nr} ${p.name}`:nr; }, bnm=(pj,b)=>{ const x=(BER[pj]||[]).find(y=>y.bereich===b); return (x&&x.name)||b; };
  try{ localStorage.setItem("lw_ges_"+SES.email.toLowerCase(),EB.length?EB[EB.length-1].erstellt:""); }catch(e){} MNEU=0;
  const rf=ML.filter(m=>m.status==="pruefung"&&((BB[m.id]||[]).slice(-1)[0]||{}).ergebnis==="rueckfrage");
@@ -970,7 +992,8 @@ async function meldSeite(){
   <div class="hinw2">Notfälle (z. B. Wasserschaden, Heizungsausfall) bitte immer telefonisch melden. Meldungen hier werden nicht sofort gelesen.</div>
   ${P.length>1?`<label>Objekt</label><select id="mfP">${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select>`:`<p><b>${esc(pn(MF.p))}</b></p>`}
   <label>Wohnung bzw. Bereich (Pflicht)</label><select id="mfB"><option value="">– bitte wählen –</option>${BS.filter(b=>b.bereich!=="CL").map(b=>`<option value="${esc(b.bereich)}">${esc(b.name||b.bereich)}</option>`).join("")}</select>
-  <label>Raum bzw. genaue Stelle</label><input type="text" id="mfR" placeholder="z. B. Bad, Wand links neben der Tür" autocomplete="off">
+  <div id="mfPl"></div><div id="mfRaB" hidden><label>Raum (Pflicht)</label><select id="mfRa"></select></div>
+  <label>Genaue Stelle (freiwillig)</label><input type="text" id="mfR" placeholder="z. B. Wand links neben der Tür, oben" autocomplete="off">
   <label>Was ist der Mangel? (Pflicht)</label><textarea id="mfT" rows="4" placeholder="Bitte möglichst genau beschreiben: was, wo, seit wann"></textarea>
   <label>Fotos (Pflicht, mindestens eins)</label>${fotoWahl("mfF")}<div class="mut" style="margin:-4px 0 10px">Ist der Mangel nicht zu sehen (Geräusch, Geruch, Funktion), bitte die betroffene Stelle oder das Gerät fotografieren.</div>
   <div class="meldung" id="mfE"></div>
@@ -980,20 +1003,25 @@ async function meldSeite(){
   ${ML.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B), l=B[B.length-1]||{};
    return `<div class="ekarte"><h4>${esc(pn(m.projekt))} · ${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)}</span></div>
-    <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${fotoBlock("Ihre Fotos",m.fotos)}
+    <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="uebernommen"&&posVon(m)?`<div class="kn"><button class="klein zweit" data-pos="${esc(m.projekt)}|${esc(posVon(m).ref)}">Position ${esc(posVon(m).nr)} ansehen ›</button></div>`:""}
     ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}`;
  fuelleBilder(el);
  if($("#mfP")){ $("#mfP").value=MF.p; $("#mfP").onchange=e=>{ MF.p=e.target.value; meldSeite(); }; }
+ $("#mfB").onchange=()=>mfPlan(BS); MF.x=MF.y=null;
  el.querySelector(".mform").addEventListener("input",()=>{ $("#mfE").textContent=""; });
  $("#mfLos").onclick=async()=>{ const bt=$("#mfLos"), t=$("#mfT").value.trim(), b=$("#mfB").value;
   if(!b) return $("#mfE").textContent="Bitte die Wohnung bzw. den Bereich wählen.";
+  const be=BS.find(q=>q.bereich===b), ra=((be&&be.raeume)||[]).find(q=>String(q.n)===$("#mfRa").value), ste=$("#mfR").value.trim();
+  if(be&&be.plan&&MF.x==null) return $("#mfE").textContent="Bitte die Stelle im Grundriss antippen.";
+  if(be&&(be.raeume||[]).length&&!ra) return $("#mfE").textContent="Bitte den Raum wählen.";
+  if(be&&!be.plan&&!ste) return $("#mfE").textContent="Bitte die genaue Stelle beschreiben, für diesen Bereich gibt es keinen Grundriss.";
   if(t.length<3) return $("#mfE").textContent=KURZ("Bitte den Mangel beschreiben.",t);
   if(!fotosAus("mfF").length) return $("#mfE").textContent="Bitte mindestens ein Foto anhängen (betroffene Stelle oder Gerät).";
   bt.disabled=true; bt.textContent="Wird gesendet …";
   try{ const fo=fotosAus("mfF").length?await fotosHoch(MF.p,fotosAus("mfF"),"lw"):[];
-   await melden([{client_id:uuid(),projekt:MF.p,bereich:b,raum:$("#mfR").value.trim()||null,typ:"neu",herkunft:"leitwerk",text:t,fotos:fo}]);
+   await melden([{client_id:uuid(),projekt:MF.p,bereich:b,raum:ra?ra.name:ste||null,raum_nr:ra?ra.n:null,x:MF.x??null,y:MF.y??null,typ:"neu",herkunft:"leitwerk",text:ra&&ste?`${t} (Stelle: ${ste})`:t,fotos:fo}]);
    hinweis("Meldung abgeschickt – sie wird von IGF geprüft",1); meldSeite(); }
   catch(e){ if(e.weg) return abmelden(e.message,false); $("#mfE").textContent="Nicht gesendet: "+fehlerTxt(e); }
   finally{ bt.disabled=false; bt.textContent="Meldung absenden"; } };
