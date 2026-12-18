@@ -1391,30 +1391,39 @@ function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), d
  k.classList.toggle("zu",!!UEB.zu); UEB.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); UEB.sp=sp; }catch(e){}
  uebSpricht(!!UEB.spricht);
  k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
- k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(!an) uebSprich(""); uebZeige(); };
- if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich((UEB.ok?(du?"Gut gemacht! ":"Sehr gut! "):"")+s.t); }
+ k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
+ if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t,UEB.ok?(du?"Gut gemacht!":"Sehr gut!"):null); }
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
-/* Vorlesen (FS 18.12.): Sprachausgabe des Browsers, L.I.A.-Symbol bewegt sich beim Sprechen; abschaltbar je Nutzer und Gerät */
+/* Vorlesen (FS 18.12.): fest aufgenommene Sprachdateien (ElevenLabs) in lia/ton/, je Text eine Datei (Name = Prüfsumme des Sprechtexts).
+   Keine Browserstimme. Das L.I.A.-Symbol bewegt sich im Takt der echten Lautstärke; abschaltbar je Nutzer und Gerät. Fehlt eine Datei, bleibt es still. */
 const UEB_TON=()=>"lw_ueb_ton|"+(SES?SES.email.toLowerCase():"");
-function uebTonAn(){ if(!window.speechSynthesis) return false; try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
-var uebStimme;
-if(window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged",()=>{ uebStimme=null; });
-function uebStimmeWahl(){ const v=speechSynthesis.getVoices().filter(x=>/^de(-|_|$)/i.test(x.lang));
- const rang=x=>(/natural|neural|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?3:0)+(/katja|amala|seraphina|hedda|anna|petra|marlene|vicki|helena|female/i.test(x.name)?2:0)+(/^de-DE$/i.test(x.lang)?1:0);
- return v.sort((a,b)=>rang(b)-rang(a))[0]||null; }
-function uebSprechText(h){ const d=document.createElement("div"); d.innerHTML=h; return d.textContent.replace(/L\.I\.A\./g,"Lia").replace(/[„“”"›‹…▾▴]/g," ").replace(/\s*\(([^)]*)\)/g,", $1,").replace(/\s+/g," ").trim(); }
-function uebSprich(html){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); UEB&&(UEB.spricht=false); uebSpricht(false);
- const t=html&&uebSprechText(html); if(!t||!UEB||!uebTonAn()) return;
- if(uebStimme===undefined||uebStimme===null) uebStimme=uebStimmeWahl();
- const saetze=t.match(/[^.!?]+[.!?]*/g)||[t], nr=++uebSprich.n; // satzweise: lange Texte bricht Chrome sonst ab
- saetze.forEach((x,i)=>{ const u=new SpeechSynthesisUtterance(x.trim()); u.lang="de-DE"; if(uebStimme) u.voice=uebStimme; u.rate=1.03;
-  u.onstart=()=>{ if(nr===uebSprich.n&&UEB){ UEB.spricht=true; uebSpricht(true); } };
-  u.onboundary=()=>{ const s=$("#uebK .uks"); if(s&&nr===uebSprich.n){ s.classList.remove("wort"); void s.offsetWidth; s.classList.add("wort"); } };
-  u.onend=u.onerror=()=>{ if(nr===uebSprich.n&&i===saetze.length-1&&UEB){ UEB.spricht=false; uebSpricht(false); } };
-  setTimeout(()=>{ if(nr===uebSprich.n) speechSynthesis.speak(u); },150); }); }
-uebSprich.n=0;
-function uebSpricht(an){ const s=$("#uebK .uks"); if(s){ s.classList.toggle("spricht",an); if(!an) s.classList.remove("wort"); } if(UEB&&UEB.sp) try{ UEB.sp.setzeStatus(an?"antwortet":"bereit"); }catch(e){} }
-document.addEventListener("visibilitychange",()=>{ if(document.hidden&&window.speechSynthesis) speechSynthesis.cancel(); });
+function uebTonAn(){ try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
+function uebSprechText(h){ const d=document.createElement("div"); d.innerHTML=String(h).replace(/<br\s*\/?>/gi," ");
+ return d.textContent.replace(/L\.I\.A\./g,"Lia").replace(/M-0*(\d+)/g,"M $1").replace(/\bWE 0*(\d+)/g,"Wohnung $1")
+  .replace(/\s\/\s/g," – ").replace(/[„“”"›‹…▾▴✓✕]/g," ").replace(/\s*\(([^)]*)\)/g,", $1,").replace(/\s·\s/g,", ").replace(/,\s*\./g,".").replace(/\.,/g,".").replace(/,\s*$/,".").replace(/\s+([,.!?:])/g,"$1").replace(/\s+/g," ").trim(); }
+function uebTonDatei(t){ let h=0x811c9dc5; for(const c of new TextEncoder().encode(t)){ h^=c; h=Math.imul(h,0x01000193)>>>0; } return "lia/ton/"+h.toString(16).padStart(8,"0")+".mp3"; }
+var uebA, uebCtx, uebAna, uebRaf;
+function uebTonBereit(){ // im Klick aufrufen: iPhone/Browser geben Ton nur nach einer Berührung frei
+ try{ if(!uebA){ uebA=new Audio(); uebA.preload="auto"; }
+  uebA.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; uebA.play().catch(()=>{});
+  if(!uebCtx&&(window.AudioContext||window.webkitAudioContext)){ uebCtx=new (window.AudioContext||window.webkitAudioContext)(); const q=uebCtx.createMediaElementSource(uebA); uebAna=uebCtx.createAnalyser(); uebAna.fftSize=512; q.connect(uebAna); uebAna.connect(uebCtx.destination); }
+  if(uebCtx&&uebCtx.state==="suspended") uebCtx.resume(); }catch(e){} }
+function uebSprich(html,vor){ uebSprich.n=(uebSprich.n||0)+1; const nr=uebSprich.n;
+ if(uebA){ uebA.pause(); uebA.onended=null; } if(UEB) UEB.spricht=false; uebSpricht(false);
+ const t=html&&uebSprechText(html); if(!t||!UEB||!uebTonAn()||!uebA) return;
+ const liste=[...(vor?[uebTonDatei(vor)]:[]),uebTonDatei(t)];
+ const spiel=i=>{ if(nr!==uebSprich.n||i>=liste.length){ if(nr===uebSprich.n&&UEB){ UEB.spricht=false; uebSpricht(false); } return; }
+  uebA.src=liste[i]+"?v=1"; uebA.onended=()=>spiel(i+1); uebA.onerror=()=>spiel(i+1);
+  uebA.play().then(()=>{ if(nr===uebSprich.n&&UEB){ UEB.spricht=true; uebSpricht(true); } }).catch(()=>spiel(i+1)); };
+ setTimeout(()=>spiel(0),250); }
+function uebSpricht(an){ const s=$("#uebK .uks"); if(s){ s.classList.toggle("spricht",an&&!uebAna); if(!an) s.style.transform=""; }
+ if(UEB&&UEB.sp) try{ UEB.sp.setzeStatus(an?"antwortet":"bereit"); }catch(e){}
+ cancelAnimationFrame(uebRaf); if(!an||!uebAna) return;
+ const d=new Uint8Array(uebAna.fftSize), lauf=()=>{ const s=$("#uebK .uks"); if(!s||!UEB||!UEB.spricht){ if(s) s.style.transform=""; return; }
+  uebAna.getByteTimeDomainData(d); let q=0; for(const x of d){ const v=(x-128)/128; q+=v*v; } const p=Math.min(1,Math.sqrt(q/d.length)*4.5);
+  s.style.transform=`scale(${(1+p*.3).toFixed(3)})`; s.querySelector(".lia-sphaere")&&(s.querySelector(".lia-sphaere").style.filter=`brightness(${(1+p*.6).toFixed(2)})`); uebRaf=requestAnimationFrame(lauf); };
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches) lauf(); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&uebA){ uebA.pause(); uebSprich(""); } });
 function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
 function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
@@ -1450,7 +1459,7 @@ function uebPfeil(z,neu){ let p=$("#uebPfeil");
  p.className="an "+r; if(p.style.transform!==pos) p.style.transform=pos;
  if(!neu) requestAnimationFrame(()=>{ p.style.transition=""; }); }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
-async function uebStart(rolle){ try{ if(uebTonAn()){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); } }catch(e){} // noch im Klick: iPhone gibt den Ton sonst nicht frei
+async function uebStart(rolle){ uebTonBereit(); // noch im Klick: iPhone gibt den Ton sonst nicht frei
  if(UEB) await uebEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
  try{ localStorage.setItem(UEB_K(),"1"); }catch(e){}
@@ -1458,7 +1467,7 @@ async function uebStart(rolle){ try{ if(uebTonAn()){ speechSynthesis.cancel(); s
  ICH=ichU; uebLeeren(); document.body.classList.add("ueb"); $("#uebBand").hidden=false;
  $("#inh").innerHTML='<p class="mut">Übungshaus wird vorbereitet …</p>'; await ladeAlles(); VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne();
  UEB.A=uebSchritte(); uebZeige(); UEB.t=setInterval(uebTakt,400); liaZu=null; liaSicht(); }
-async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); try{ speechSynthesis.cancel(); }catch(e){} const ich=UEB.ich;
+async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); uebSprich(""); const ich=UEB.ich;
  try{ await entwPut("mf|"+UEB.em+"|"+UEB_NR,null); }catch(e){}
  UEB=null; ICH=ich; if($("#uebPfeil")) $("#uebPfeil").remove(); document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
  if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
