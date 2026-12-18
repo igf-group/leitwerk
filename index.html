@@ -170,6 +170,7 @@ button.klein{font-size:14px;padding:8px 13px}
 .verl.ub{border-left-color:#8a8b90;background:#f7f7f6}
 /* Externe: Mängel melden (Paket D) */
 .mobj .mform{max-width:none}.lbz{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.lbz label{margin-bottom:6px}.mic{width:auto!important;flex:none;margin:0 0 4px!important;padding:4px 10px!important;font-size:13px!important;min-height:32px}.mic.on{background:#B23B3B!important;border-color:#B23B3B!important;color:#fff!important}.lbz.nurmic{justify-content:flex-end}
+.zzaus .ekarte.zz{display:none}.ekarte.zz h4,.ekarte.zz .etx{text-decoration:line-through}#planfeld{scroll-margin-top:70px}
 .ekarte.zz{opacity:.55;filter:grayscale(1);background:#f4f4f4}.ekarte.zz .pin2.neu{background:#8a8b90;box-shadow:none}.mnr{display:inline-block;background:#43444C;color:#fff;border-radius:3px;padding:0 6px;font-size:.85em;font-weight:normal;margin-right:2px}
 .tag.lw{background:#efe7f7;color:#5b2f8c;border:1px solid #b9a0d6}.pin2.lw{border-radius:5px;box-shadow:0 0 0 3px #6b3fa0,0 1px 4px rgba(0,0,0,.4)}.legende i.lwL{background:#fff;border:2px solid #6b3fa0;border-radius:3px}.entw-h{background:#fdf1df;border-left:3px solid #C67A1E;padding:6px 10px;margin:0 0 10px;font-size:14px}.est.zz{background:#ececec;color:#5a5b60}.fl.gew{border-color:#C67A1E;border-width:3px;background:rgba(198,122,30,.25)}.fl.gew b{background:#C67A1E}.fl.nw{cursor:default;opacity:.55}.fl.nw:hover{box-shadow:none}
 .mform{border:1px solid var(--g3);border-radius:6px;padding:14px 16px;background:#fff;max-width:640px;margin:0 0 18px}.mform h3{margin:0 0 10px;font-weight:normal;font-size:19px}
@@ -565,7 +566,7 @@ async function objekt(){
    pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>KS()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:"zu prüfen",ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
      return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span data-k="${o||"✓"}" data-l="${o?`${o} ${ot}`:"✓"}">${o?`${o} ${ot}`:"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
     ;
-   pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>setF("b",e.dataset.b));
+   pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{ setF("b",e.dataset.b); if(innerWidth<=900) zumPlan(); });
    const ro=new ResizeObserver(es=>es.forEach(x=>schilder(x.target))); pf.querySelectorAll(".gplan").forEach(x=>ro.observe(x));
   }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
    const ohne=ms.filter(m=>m.x==null||m.y==null).length;
@@ -932,6 +933,14 @@ function eStand(m,B){ const l=B[B.length-1];
  if(l&&l.ergebnis==="antwort") return ["","Antwort eingegangen – Prüfung offen"];
  return ["","Prüfung offen"]; }
 const eGruppe=(m,B)=>m.status==="pruefung"?"offen":m.status==="abgelehnt"?(((B||[]).slice(-1)[0]||{}).ergebnis==="zurueckgezogen"?"zz":"na"):"an";
+// Handy: nach Wahl einer Wohnung zum Grundriss rollen; Bilder in der Liste laden nach und verschieben ihn, daher kurz nachführen (bis der Nutzer selbst wischt)
+function zumPlan(){ let weg=false; const stop=()=>{ weg=true; }; addEventListener("touchstart",stop,{once:true,passive:true}); addEventListener("wheel",stop,{once:true,passive:true});
+ const go=()=>{ const pf=$("#planfeld"); if(!weg&&pf) pf.scrollIntoView({block:"start"}); }; go(); [300,800,1500].forEach(t=>setTimeout(go,t)); }
+// zurückgezogene Meldungen: standardmäßig ausgeblendet, Wahl merkt sich das Gerät
+const zzLink=n=>n?`<div class="ausgebl"><a class="lk" data-zzt>${localStorage.getItem("lw_zz")==="1"?`${n} zurückgezogene ausblenden`:`${n} ${n===1?"zurückgezogene Meldung":"zurückgezogene Meldungen"} anzeigen`}</a></div>`:"";
+function zzAn(el){ el.querySelectorAll("[data-zzt]").forEach(a=>a.onclick=()=>{ const an=localStorage.getItem("lw_zz")!=="1"; localStorage.setItem("lw_zz",an?"1":"0");
+ const box=a.closest(".zzaus")||a.parentElement.parentElement; box.classList.toggle("zzaus",!an); const n=box.querySelectorAll(".ekarte.zz").length;
+ a.textContent=an?`${n} zurückgezogene ausblenden`:`${n} ${n===1?"zurückgezogene Meldung":"zurückgezogene Meldungen"} anzeigen`; }); }
 async function eingang(){
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Eingang / Erstbewertung`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>';
@@ -946,14 +955,14 @@ async function eingang(){
   <select id="efS"><option value="offen">in Prüfung (${z.offen})</option><option value="na">nicht anerkannt (${z.na})</option><option value="an">anerkannt (${z.an})</option><option value="zz">zurückgezogen (${z.zz})</option><option value="alle">alle (${ML.length})</option></select>
   <select id="efP"><option value="">alle Objekte</option>${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select></div>
   <div class="hinw2">Neue Mängel von Hausverwaltung, Käufer und Sachverständigem kommen hier an und gehen erst nach „anerkannt“ in die Mängelliste. Die Erstbewertung trifft nur, wer bei IGF angestellt und dafür freigegeben ist. Jede Bewertung bleibt mit Name und Zeit im Verlauf.</div>
-  ${L.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B);
+  <div class="${EF.st==="alle"&&localStorage.getItem("lw_zz")!=="1"?"zzaus":""}">${L.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B);
    return `<div class="ekarte ${eGruppe(m,B)==="zz"?"zz":""}"><h4>${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bereichName(m.projekt,BER[m.projekt]||[],m.bereich)||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)} von ${esc(m.melder_name||"")}</span></div>
-    <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${m.bemerkung?`<div class="mut">${esc(m.bemerkung)}</div>`:""}
+    <div class="etx" style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${m.bemerkung?`<div class="mut">${esc(m.bemerkung)}</div>`:""}
     ${stelleBlock(m)}${fotoBlock("Fotos der Meldung",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||b.wer)}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
-    ${m.status==="pruefung"?`<div class="kn"><button class="klein" data-eb="${esc(m.id)}">Erstbewertung …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Keine Meldungen in dieser Auswahl.</p>'}`;
- fuelleBilder(el);
+    ${m.status==="pruefung"?`<div class="kn"><button class="klein" data-eb="${esc(m.id)}">Erstbewertung …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Keine Meldungen in dieser Auswahl.</p>'}${EF.st==="alle"?zzLink(L.filter(m=>eGruppe(m,BB[m.id])==="zz").length):""}</div>`;
+ fuelleBilder(el); zzAn(el);
  $("#efS").value=EF.st; $("#efP").value=EF.p; $("#efS").onchange=e=>{ EF.st=e.target.value; eingang(); }; $("#efP").onchange=e=>{ EF.p=e.target.value; eingang(); };
  el.querySelectorAll("[data-eb]").forEach(b=>b.onclick=()=>bewertDialog(ML.find(m=>m.id===b.dataset.eb))); }
 async function jpegAus(file){ const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("Bild nicht lesbar")); i.src=URL.createObjectURL(file); });
@@ -1033,15 +1042,15 @@ async function meldSeite(){ micStop();
   <div class="knoepfe"><button id="mfLos">Meldung absenden</button></div>
   <p class="mut" style="margin-top:10px">Ihre Meldung geht an IGF und wird zunächst geprüft (Erstbewertung). Den Stand sehen Sie unten bei „Meine Meldungen“. Eine abgeschickte Meldung kann nicht geändert werden; Ergänzungen bitte als neue Meldung oder als Antwort auf eine Rückfrage.</p></div>
   <h3 style="font-weight:normal;font-size:19px;margin:0 0 8px">Meine Meldungen (${ML.length})</h3>
-  ${ML.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B), l=B[B.length-1]||{};
+  <div id="mlL" class="${localStorage.getItem("lw_zz")==="1"?"":"zzaus"}">${ML.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B), l=B[B.length-1]||{};
    return `<div class="ekarte ${zzM(m)?"zz":""}"><h4>${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)}</span></div>
-    <div style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
+    <div class="etx" style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="uebernommen"&&posVon(m)?`<div class="kn"><button class="klein zweit" data-pos="${esc(m.projekt)}|${esc(posVon(m).ref)}">${MNR(m.lw_nr)?MNR(m.lw_nr)+" → ":""}Position ${esc(bnm(m.projekt,posVon(m).bereich))} Pos. ${esc(posVon(m).nr)} ansehen ›</button></div>`:""}
     ${m.status==="pruefung"?`<div class="kn"><button class="klein zweit" data-zz="${esc(m.id)}">Meldung zurückziehen …</button></div>`:""}
-    ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${UE?"</div></div>":""}`;
- fuelleBilder(el);
+    ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${zzLink(ML.filter(zzM).length)}</div>${UE?"</div></div>":""}`;
+ fuelleBilder(el); zzAn(el);
  if($("#mfP")){ $("#mfP").value=MF.p; $("#mfP").onchange=e=>{ MF.p=e.target.value; meldSeite(); }; }
  const mark=()=>el.querySelectorAll("#mfUe .fl").forEach(e=>e.classList.toggle("gew",e.dataset.mb===$("#mfB").value));
  $("#mfB").onchange=()=>{ mfPlan(BS); mark(); }; MF.x=MF.y=null;
@@ -1073,7 +1082,7 @@ async function meldSeite(){ micStop();
    await entwPut(EK,null); hinweis("Meldung abgeschickt – sie wird von IGF geprüft",1); meldSeite(); }
   catch(e){ if(e.weg) return abmelden(e.message,false); $("#mfE").textContent="Nicht gesendet: "+fehlerTxt(e); }
   finally{ bt.disabled=false; bt.textContent="Meldung absenden"; } };
- el.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>{ const [pj,r]=b.dataset.pos.split("|"); geh({s:"obj",p:pj,r,f:{k:"alle"}}); });
+ el.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>{ const [pj,r]=b.dataset.pos.split("|"), q=(M[pj]||[]).find(x=>x.ref===r); geh({s:"obj",p:pj,r,f:{k:"alle",...(q&&q.x!=null?{b:q.bereich}:{})}}); });
  el.querySelectorAll("[data-zz]").forEach(b=>b.onclick=()=>zurueckDialog(ML.find(m=>m.id===b.dataset.zz)));
  el.querySelectorAll("[data-an],[data-ew]").forEach(b=>b.onclick=()=>{ const m=ML.find(m=>m.id===(b.dataset.an||b.dataset.ew)); antwortDialog(m,b.dataset.an?"antwort":"einwand",(BB[m.id]||[]).slice(-1)[0]); }); }
 async function zurueckDialog(m){
