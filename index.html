@@ -286,6 +286,12 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 #uebK.zu .ui,#uebK.zu .ub{display:none}
 @media(max-width:700px){#uebK,#uebK.oben{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:36vh;overflow:auto;font-size:14px}#uebK .uk{padding:6px 10px}#uebK .ui{padding:10px 12px 6px;line-height:1.42}#uebK .ub{padding:0 12px 10px;gap:10px}#uebK.klein .ui,#uebK.klein .ub{display:none}body.ueb #app{padding-bottom:var(--uebH,130px)}}
 .uebFoto{width:auto;margin-top:6px}
+#uebK .uk .ukt{width:auto;background:transparent;color:#fff;font-size:17px;padding:2px 6px;letter-spacing:0;line-height:1}
+#uebK .uks{display:inline-flex;transform-origin:center}
+#uebK .uks.spricht{animation:uebSpr .42s ease-in-out infinite alternate}
+#uebK .uks .lia-sphaere{transition:filter .12s}#uebK .uks.wort .lia-sphaere{filter:brightness(1.35) drop-shadow(0 0 5px #7fe6ff)}
+@keyframes uebSpr{to{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){#uebK .uks.spricht{animation:none}}
 #uebPfeil{position:fixed;left:0;top:0;width:40px;height:40px;z-index:37;pointer-events:none;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .3s;opacity:0}
 #uebPfeil.an{opacity:1}#uebPfeil svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:uebHin 1s ease-in-out infinite}
 #uebPfeil.hoch svg{transform:rotate(180deg)}#uebPfeil.rechts svg{transform:rotate(-90deg)}
@@ -1379,12 +1385,36 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), du=UEB.rolle==="intern";
- k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button></div>
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button></div>
   <div class="ui">${UEB.ok?`<div class="uok">✓ ${du?"Gut gemacht!":"Sehr gut!"}</div>`:""}${s.t}</div>
   <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">Übung beenden</button><button type="button" class="klein zweit" id="uebN">Noch einmal</button>`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">Übung beenden</a>`}</div>`;
- k.classList.toggle("zu",!!UEB.zu); try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
+ k.classList.toggle("zu",!!UEB.zu); UEB.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); UEB.sp=sp; }catch(e){}
+ uebSpricht(!!UEB.spricht);
  k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
+ k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(!an) uebSprich(""); uebZeige(); };
+ if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich((UEB.ok?(du?"Gut gemacht! ":"Sehr gut! "):"")+s.t); }
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
+/* Vorlesen (FS 18.12.): Sprachausgabe des Browsers, L.I.A.-Symbol bewegt sich beim Sprechen; abschaltbar je Nutzer und Gerät */
+const UEB_TON=()=>"lw_ueb_ton|"+(SES?SES.email.toLowerCase():"");
+function uebTonAn(){ if(!window.speechSynthesis) return false; try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
+var uebStimme;
+if(window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged",()=>{ uebStimme=null; });
+function uebStimmeWahl(){ const v=speechSynthesis.getVoices().filter(x=>/^de(-|_|$)/i.test(x.lang));
+ const rang=x=>(/natural|neural|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?3:0)+(/katja|amala|seraphina|hedda|anna|petra|marlene|vicki|helena|female/i.test(x.name)?2:0)+(/^de-DE$/i.test(x.lang)?1:0);
+ return v.sort((a,b)=>rang(b)-rang(a))[0]||null; }
+function uebSprechText(h){ const d=document.createElement("div"); d.innerHTML=h; return d.textContent.replace(/L\.I\.A\./g,"Lia").replace(/[„“”"›‹…▾▴]/g," ").replace(/\s*\(([^)]*)\)/g,", $1,").replace(/\s+/g," ").trim(); }
+function uebSprich(html){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); UEB&&(UEB.spricht=false); uebSpricht(false);
+ const t=html&&uebSprechText(html); if(!t||!UEB||!uebTonAn()) return;
+ if(uebStimme===undefined||uebStimme===null) uebStimme=uebStimmeWahl();
+ const saetze=t.match(/[^.!?]+[.!?]*/g)||[t], nr=++uebSprich.n; // satzweise: lange Texte bricht Chrome sonst ab
+ saetze.forEach((x,i)=>{ const u=new SpeechSynthesisUtterance(x.trim()); u.lang="de-DE"; if(uebStimme) u.voice=uebStimme; u.rate=1.03;
+  u.onstart=()=>{ if(nr===uebSprich.n&&UEB){ UEB.spricht=true; uebSpricht(true); } };
+  u.onboundary=()=>{ const s=$("#uebK .uks"); if(s&&nr===uebSprich.n){ s.classList.remove("wort"); void s.offsetWidth; s.classList.add("wort"); } };
+  u.onend=u.onerror=()=>{ if(nr===uebSprich.n&&i===saetze.length-1&&UEB){ UEB.spricht=false; uebSpricht(false); } };
+  setTimeout(()=>{ if(nr===uebSprich.n) speechSynthesis.speak(u); },150); }); }
+uebSprich.n=0;
+function uebSpricht(an){ const s=$("#uebK .uks"); if(s){ s.classList.toggle("spricht",an); if(!an) s.classList.remove("wort"); } if(UEB&&UEB.sp) try{ UEB.sp.setzeStatus(an?"antwortet":"bereit"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&window.speechSynthesis) speechSynthesis.cancel(); });
 function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
 function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
@@ -1420,14 +1450,15 @@ function uebPfeil(z,neu){ let p=$("#uebPfeil");
  p.className="an "+r; if(p.style.transform!==pos) p.style.transform=pos;
  if(!neu) requestAnimationFrame(()=>{ p.style.transition=""; }); }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
-async function uebStart(rolle){ if(UEB) await uebEnde(true);
+async function uebStart(rolle){ try{ if(uebTonAn()){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); } }catch(e){} // noch im Klick: iPhone gibt den Ton sonst nicht frei
+ if(UEB) await uebEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
  try{ localStorage.setItem(UEB_K(),"1"); }catch(e){}
  UEB={rolle,ich,ichU,em:SES.email.toLowerCase(),S:uebDaten(rolle!=="intern",SES.email.toLowerCase(),ICH.name),i:0,ok:false};
  ICH=ichU; uebLeeren(); document.body.classList.add("ueb"); $("#uebBand").hidden=false;
  $("#inh").innerHTML='<p class="mut">Übungshaus wird vorbereitet …</p>'; await ladeAlles(); VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne();
  UEB.A=uebSchritte(); uebZeige(); UEB.t=setInterval(uebTakt,400); liaZu=null; liaSicht(); }
-async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); const ich=UEB.ich;
+async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); try{ speechSynthesis.cancel(); }catch(e){} const ich=UEB.ich;
  try{ await entwPut("mf|"+UEB.em+"|"+UEB_NR,null); }catch(e){}
  UEB=null; ICH=ich; if($("#uebPfeil")) $("#uebPfeil").remove(); document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
  if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
