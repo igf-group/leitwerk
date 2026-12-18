@@ -279,7 +279,7 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 #uebK.oben{top:12px;bottom:auto}
 #uebK .uk{background:#43444c;color:#fff;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:6px 6px 0 0}
 #uebK .uk>div{flex:1}#uebK .uk small{display:block;font-size:11.5px;color:#e4e6e9}#uebK .uk b{letter-spacing:.05em}
-#uebK .ukz{width:auto;background:transparent;color:#fff;font-size:20px;padding:2px 8px;letter-spacing:0}
+#uebK .uk{cursor:pointer}#uebK .ukx{font-size:16px;margin-left:-4px}#uebK .ukz{width:auto;background:transparent;color:#fff;font-size:20px;padding:2px 8px;letter-spacing:0}
 #uebK .ui{padding:14px 16px 10px;line-height:1.5}#uebK .uok{color:#2f6b46;font-weight:600;margin-bottom:4px}
 #uebK .ub{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 16px 14px}#uebK .ub button{width:auto}#uebK .ub a.lk{font-size:13.5px}
 #uebK select{margin-top:4px}
@@ -1385,12 +1385,16 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), du=UEB.rolle==="intern";
- k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button></div>
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="Übung beenden" title="Übung beenden">✕</button></div>
   <div class="ui">${s.t}</div>
   <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">Übung beenden</button><button type="button" class="klein zweit" id="uebN">Noch einmal</button>`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">Übung beenden</a>`}</div>`;
  k.classList.toggle("zu",!!UEB.zu); UEB.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); UEB.sp=sp; }catch(e){}
  uebSpricht(!!UEB.spricht);
- k.querySelector(".ukz").onclick=()=>{ UEB.zu=!UEB.zu; uebZeige(); };
+ k.querySelector(".uk").onclick=e=>{ if(e.target.closest(".ukt,.ukx")) return; // ganze Kopfzeile klappt; im Dialog am Handy auch aus „klein“ heraus
+  if(k.classList.contains("klein")){ UEB.auf=true; k.classList.remove("klein"); uebPfeilK(); return; }
+  if(UEB.auf&&$("#kdlg").style.display==="flex"){ UEB.auf=false; k.classList.add("klein"); uebPfeilK(); return; }
+  UEB.zu=!UEB.zu; uebZeige(); };
+ k.querySelector(".ukx").onclick=()=>uebEnde();
  k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
  if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t); }
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
@@ -1431,7 +1435,7 @@ function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
  for(let j=UEB.i;j<Math.min(UEB.i+3,UEB.A.length-1);j++){ let f=false; try{ f=!!(UEB.A[j].fertig&&UEB.A[j].fertig()); }catch(e){} if(f){ UEB.i=j; return uebWeiter(true); } }
  let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!k) return;
  const handy=innerWidth<=700, dlg=$("#kdlg").style.display==="flex";
- k.classList.toggle("klein",handy&&dlg&&!UEB.zu); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
+ if(!dlg) UEB.auf=false; k.classList.toggle("klein",handy&&dlg&&!UEB.zu&&!UEB.auf); uebPfeilK(); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
  document.body.style.setProperty("--uebH",(handy?k.offsetHeight+20:0)+"px");
  if(!z) return uebPfeil(null); z.classList.add("ueb-ziel");
  const neu=UEB.zz!==z; UEB.zz=z; const a=z.getBoundingClientRect(), b=k.getBoundingClientRect();
@@ -1440,6 +1444,7 @@ function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
   if(a.top<kopf+50||a.bottom>(handy?b.top:innerHeight)-12) window.scrollBy({top:a.top+a.height/2-(kopf+frei/2),behavior:"smooth"}); } // Ziel einmal in den freien Bereich holen
  uebPfeil(z,neu); }
 // liegt das Ziel in einem festen Bereich (Dialog, Leisten)? Dann scrollt es nicht mit der Seite
+function uebPfeilK(){ const k=$("#uebK"), b=k&&k.querySelector(".ukz:not(.ukx)"); if(b){ const zu=UEB.zu||k.classList.contains("klein"); if(b.textContent!==(zu?"▴":"▾")){ b.textContent=zu?"▴":"▾"; b.setAttribute("aria-label",zu?"aufklappen":"einklappen"); } } }
 function uebFest(z){ for(let e=z;e&&e!==document.body;e=e.parentElement) if(getComputedStyle(e).position==="fixed") return true; return false; }
 // Zeigepfeil: fliegt bei jedem neuen Ziel von der Führungskarte heran und tippt dann immer wieder darauf
 function uebPfeil(z,neu){ let p=$("#uebPfeil");
