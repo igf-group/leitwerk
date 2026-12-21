@@ -238,6 +238,7 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
 .schr .d.a.k{background:#2F5D8A;color:#fff;box-shadow:none}
 .appbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 4px;padding:10px 14px;border:2px solid #4a4f57;border-radius:6px;background:#f1f2f3;font-size:14.5px;color:#33373d}
 .btn-app2{display:inline-block;background:#4a4f57;color:#fff!important;text-decoration:none;padding:9px 16px;border-radius:5px;font-size:15px;white-space:nowrap}
+.pdfL{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:#555}.pdfL button{width:auto}
 .irrb{background:#fdf1df;border-left:5px solid #C67A1E;padding:8px 12px;margin:10px 0 0;border-radius:0}
 .eing-l.irr{border-left-color:#C67A1E}
 .kwart .gem{display:inline;font-size:16px;font-weight:700;color:#8a4b0c}
@@ -524,6 +525,117 @@ async function bildHole(p){ if(BN>=6) await new Promise(f=>BWART.push(f)); else 
  try{ for(let v=0;;v++) try{ const b=await (await api("/storage/v1/object/authenticated/fotos/"+String(p).replace(/^sb:/,""))).blob(); return URLS[p]=URL.createObjectURL(b); }
    catch(e){ if(v>2||e.weg||(e.status&&e.status!==429&&e.status<500)) return null; await new Promise(f=>setTimeout(f,600*2**v+Math.random()*400)); } }
  finally{ const w=BWART.shift(); if(w) w(); else BN--; } }
+/* ---------- Käufer-PDFs (FS 21.12.2026): A Nachweis der Entscheidungen, B Stand-Liste – direkt als PDF-Datei, ohne interne Notizen ---------- */
+/* PDF-Baustein aus der Abnahme-App (MPW), unverändert übernommen */
+const MPW=(()=>{
+  const W1252={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+  const ERS={0x2265:">=",0x2264:"<=",0x2192:"->",0x2190:"<-",0x2009:" ",0x202F:" ",0x00A0:" ",0x200B:"",0x2212:"-",0x2011:"-",0x2010:"-",0x2713:"v",0x2714:"v",0x00AD:""};
+  function win(s){ let o=""; for(const ch of String(s==null?"":s)){ const c=ch.codePointAt(0);
+    if(ERS[c]!==undefined) o+=ERS[c]; else if(c<128||(c>=0xA1&&c<=0xFF)) o+=String.fromCharCode(c); else if(W1252[c]) o+=String.fromCharCode(W1252[c]); else o+="?"; } return o; }
+  const lit=s=>"("+win(s).replace(/[\\()]/g,m=>"\\"+m).replace(/[\r\n\t]/g," ")+")";
+  const cv=document.createElement("canvas").getContext("2d");
+  function tw(s,size,bold){ cv.font=(bold?"bold ":"")+"100px Arial"; return cv.measureText(win(s)).width*size/100; }
+  function wrap(s,w,size,bold){ const out=[]; String(s==null?"":s).split(/\n/).forEach(par=>{ let line=""; for(let wd of par.split(/ +/)){ const t=line?line+" "+wd:wd; if(tw(t,size,bold)<=w){ line=t; continue; } if(line) out.push(line);
+      while(wd.length>1&&tw(wd,size,bold)>w){ let i=wd.length-1; while(i>1&&tw(wd.slice(0,i),size,bold)>w) i--; const sl=Math.max(wd.lastIndexOf("/",i-1),wd.lastIndexOf("-",i-1)); if(sl>0) i=sl+1; out.push(wd.slice(0,i)); wd=wd.slice(i); } line=wd; } out.push(line); }); return out; }
+  const rgb=h=>{ const v=parseInt(h.slice(1),16); return [(v>>16)/255,((v>>8)&255)/255,(v&255)/255].map(x=>x.toFixed(3)).join(" "); };
+  const f=v=>(+v).toFixed(2);
+  function b64u8(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+  function jpg(url){ const u=b64u8(url.slice(url.indexOf(",")+1)); let i=2;
+    while(i+9<u.length){ if(u[i]!==0xFF){ i++; continue; } const m=u[i+1]; if(m===0xD8||m===0x01||(m>=0xD0&&m<=0xD7)){ i+=2; continue; }
+      const len=(u[i+2]<<8)|u[i+3]; if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC) return {u,h:(u[i+5]<<8)|u[i+6],w:(u[i+7]<<8)|u[i+8],k:u[i+9]}; i+=2+len; }
+    return null; }
+  const enc=s=>{ const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i)&255; return u; };
+  async function deflate(s){ const u=enc(s); if(typeof CompressionStream==="undefined") return {u,f:""};
+    const st=new Blob([u]).stream().pipeThrough(new CompressionStream("deflate")); return {u:new Uint8Array(await new Response(st).arrayBuffer()),f:"/Filter /FlateDecode "}; }
+  class Doc{
+    constructor(){ this.W=841.89; this.H=595.28; this.pages=[]; this.imgs=[]; this.map=new Map(); }
+    page(){ this.p={ops:[]}; this.pages.push(this.p); return this.p; }
+    o(s){ this.p.ops.push(s); }
+    rect(x,y,w,h,fill,stroke,lw){ if(fill) this.o(`${rgb(fill)} rg ${f(x)} ${f(this.H-y-h)} ${f(w)} ${f(h)} re f`); if(stroke) this.o(`${f(lw||0.5)} w ${rgb(stroke)} RG ${f(x)} ${f(this.H-y-h)} ${f(w)} ${f(h)} re S`); }
+    line(x1,y1,x2,y2,col,lw){ this.o(`${f(lw||0.5)} w ${rgb(col||"#000000")} RG ${f(x1)} ${f(this.H-y1)} m ${f(x2)} ${f(this.H-y2)} l S`); }
+    circle(cx,cy,r,fill,stroke){ const k=0.5523*r, y=this.H-cy; const p=`${f(cx+r)} ${f(y)} m ${f(cx+r)} ${f(y+k)} ${f(cx+k)} ${f(y+r)} ${f(cx)} ${f(y+r)} c ${f(cx-k)} ${f(y+r)} ${f(cx-r)} ${f(y+k)} ${f(cx-r)} ${f(y)} c ${f(cx-r)} ${f(y-k)} ${f(cx-k)} ${f(y-r)} ${f(cx)} ${f(y-r)} c ${f(cx+k)} ${f(y-r)} ${f(cx+r)} ${f(y-k)} ${f(cx+r)} ${f(y)} c`;
+      this.o(`${rgb(fill)} rg ${stroke?"0.8 w "+rgb(stroke)+" RG ":""}${p} ${stroke?"B":"f"}`); }
+    text(x,y,s,size,o={}){ const t=win(s); if(!t) return; let xx=x; if(o.align==="r") xx=x-tw(s,size,o.bold); else if(o.align==="c") xx=x-tw(s,size,o.bold)/2;
+      this.o(`BT /${o.bold?"F2":"F1"} ${f(size)} Tf ${rgb(o.color||"#000000")} rg ${f(xx)} ${f(this.H-y)} Td ${lit(s)} Tj ET`); }
+    img(url,x,y,w,h,mode){ let im=this.map.get(url); if(im===undefined){ const j=url&&url.startsWith("data:image/jpeg")?jpg(url):null; im=j&&j.k===3?this.imgs.push(j)-1:null; this.map.set(url,im); } if(im===null) return false;
+      const I=this.imgs[im]; let sw=w, sh=h, dx=x, dy=y;
+      if(mode==="cover"){ const s=Math.max(w/I.w,h/I.h); sw=I.w*s; sh=I.h*s; dx=x+(w-sw)/2; dy=y+(h-sh)/2; }
+      else { const s=Math.min(w/I.w,h/I.h); sw=I.w*s; sh=I.h*s; dx=x+(w-sw)/2; dy=mode==="unten"?y+h-sh:y+(h-sh)/2; }
+      this.o(`q ${f(x)} ${f(this.H-y-h)} ${f(w)} ${f(h)} re W n ${f(sw)} 0 0 ${f(sh)} ${f(dx)} ${f(this.H-dy-sh)} cm /Im${im} Do Q`); return {x:dx,y:dy,w:sw,h:sh}; }
+    async blob(titel){ const objs=[null,null,enc("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),enc("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")].map(x=>x?[x]:null);
+      const add=p=>objs.push(p);
+      const ids=this.imgs.map(im=>add([enc(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.u.length} >>\nstream\n`),im.u,enc("\nendstream")]));
+      const xo=ids.map((id,i)=>`/Im${i} ${id} 0 R`).join(" "), kids=[];
+      for(const p of this.pages){ const c=await deflate(p.ops.join("\n")); const cid=add([enc(`<< ${c.f}/Length ${c.u.length} >>\nstream\n`),c.u,enc("\nendstream")]);
+        kids.push(add([enc(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(this.W)} ${f(this.H)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${cid} 0 R >>`)])); }
+      objs[0]=[enc("<< /Type /Catalog /Pages 2 0 R >>")]; objs[1]=[enc(`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`)];
+      const info=add([enc(`<< /Title ${lit(titel||"")} /Creator (IGF Leitwerk) /Producer (IGF Leitwerk) >>`)]);
+      const out=[enc("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")]; let off=out[0].length; const xr=[];
+      objs.forEach((parts,i)=>{ xr.push(off); const h=enc(`${i+1} 0 obj\n`), t=enc("\nendobj\n"); out.push(h,...parts,t); off+=h.length+parts.reduce((a,b)=>a+b.length,0)+t.length; });
+      out.push(enc(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+xr.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${off}\n%%EOF\n`));
+      return new Blob(out,{type:"application/pdf"}); }
+  }
+  return {Doc,tw,wrap,win};
+})();
+const PDF_ST={zu:"von IGF abgenommen – wartet auf Annahme",ab:"abgelehnt – zurück in Bearbeitung",kb:"vom Käufer angenommen",arb:"in Arbeit bei IGF"};
+const PDF_FARBE={zu:"#fdf1df",ab:"#fbeaea",kb:"#e3ebf3",arb:null};
+const ohneHtml=s=>String(s||"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ");
+async function pdfBild(p,max){ const u=await bild(p); if(!u) return null; return new Promise(res=>{ const i=new Image(); i.onload=()=>{ const k=Math.min(1,max/Math.max(i.width,i.height)), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(i.width*k)); c.height=Math.max(1,Math.round(i.height*k)); const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(i,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.72)); }; i.onerror=()=>res(null); i.src=u; }); }
+function pdfRahmen(titel,p){ const mm=v=>v*72/25.4, D=new MPW.Doc(); D.W=595.28; D.H=841.89; const M=mm(14), CW=D.W-2*M, UNT=D.H-mm(16), LH=1.25, st=STAMP(new Date().toISOString());
+ const R={D,mm,M,CW,UNT,LH,y:0,st};
+ R.kopf=()=>{ D.page(); D.rect(M,M,CW,mm(8),"#4a4f57"); D.text(M+mm(2.5),M+mm(5.4),titel,10,{bold:true,color:"#ffffff"}); D.text(M+CW-mm(2.5),M+mm(5.4),`${p.nr} · Stand ${st}`,8,{color:"#ffffff",align:"r"}); R.y=M+mm(12); };
+ R.platz=h=>{ if(R.y+h>UNT){ R.kopf(); return true; } return false; };
+ R.absatz=(t,size,o={})=>{ for(const l of MPW.wrap(t,o.w||CW,size,o.bold)){ R.platz(size*LH); R.y+=size*LH; D.text((o.x||M),R.y,l,size,{bold:o.bold,color:o.color}); } };
+ // Tabelle: spalten [{t,w}] (w in mm, letzte Spalte nimmt den Rest), zeilen [{bg,cells:[[{s,size,bold,color}]|{imgs:[dataUrl]}]}]
+ R.tabelle=(sp,zeilen)=>{ const PAD=mm(1.2); let rest=CW; const W=sp.map((c,i)=>{ const w=i===sp.length-1?rest:mm(c.w); rest-=w; return w; });
+  const kopfZ=()=>{ const h=mm(6); R.platz(h+mm(8)); D.rect(M,R.y,CW,h,"#e4e5e7"); let x=M; sp.forEach((c,i)=>{ D.text(x+PAD,R.y+mm(4.1),c.t,7.5,{bold:true,color:"#33373d"}); x+=W[i]; }); R.y+=h; };
+  const hoehe=(c,w)=>{ if(!c) return 0; if(c.imgs) return c.imgs.length?mm(19):8; let h=0; for(const b of c){ const z=b.size||8; b._l=MPW.wrap(b.s,w-2*PAD,z,b.bold); h+=b._l.length*z*LH; } return h; };
+  kopfZ();
+  for(const z of zeilen){ const h=Math.max(mm(6),...z.cells.map((c,i)=>hoehe(c,W[i])+2*PAD)); if(R.y+h>UNT){ R.kopf(); kopfZ(); }
+   if(z.bg) D.rect(M,R.y,CW,h,z.bg); let x=M;
+   z.cells.forEach((c,i)=>{ if(c&&c.imgs){ c.imgs.forEach((u,k)=>{ if(u) D.img(u,x+PAD+k*(mm(25)+mm(1)),R.y+PAD,mm(25),mm(18),"cover"); }); if(!c.imgs.length) D.text(x+PAD,R.y+PAD+7,"–",8,{color:"#888888"}); }
+    else if(c){ let yl=R.y+PAD; for(const b of c){ const s=b.size||8; for(const l of b._l){ yl+=s*LH; D.text(x+PAD,yl-s*0.25,l,s,{bold:b.bold,color:b.color}); } } } x+=W[i]; });
+   D.line(M,R.y+h,M+CW,R.y+h,"#cfd6dd",0.4); R.y+=h; } };
+ R.fertig=async(name)=>{ const n=D.pages.length; D.pages.forEach((pg,i)=>{ D.p=pg; D.text(M,D.H-mm(9),`IGF Leitwerk · ${p.nr} ${p.name||""}`,7,{color:"#888888"}); D.text(M+CW,D.H-mm(9),`Seite ${i+1} von ${n}`,7,{color:"#888888",align:"r"}); });
+  const b=await D.blob(titel+" "+p.nr), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); return b; };
+ return R; }
+const posTxt=m=>`${m.bereich_name||m.bereich} · ${m.art==="cl"?"Checkliste":"Pos."} ${m.nr}`;
+const datStr=()=>new Date().toISOString().slice(0,10).replace(/-/g,"");
+// A: Nachweis aller Entscheidungen der Käuferseite (angenommen, abgelehnt, Irrtum), je Absenden gruppiert
+async function pdfNachweis(p){ const L=await J(qE(p.nr)+"typ=in.(kaeufer_ok,kaeufer_nein,irrtum)&wirkung=eq.gueltig&select=*&order=erstellt.asc"), mp={}; (M[p.nr]||[]).forEach(m=>mp[m.ref]=m);
+ const R=pdfRahmen("Nachweis der Entscheidungen der Käuferseite",p), {D,mm}=R; R.kopf();
+ R.absatz(`${p.nr} ${p.name||""}${p.ort?", "+p.ort:""}`,13,{bold:true}); R.y+=mm(1);
+ R.absatz(`Verkäufer: ${p.verkaeufer||"–"} · Bauleitung: IGF`,8.5,{color:"#444444"});
+ R.absatz(`Erstellt von: ${ICH.name||ICH.email||""} · Stand: ${R.st} · Grundlage: in Leitwerk gesendete Erklärungen (ohne gemerkte, noch nicht gesendete Entscheidungen)`,8.5,{color:"#444444"}); R.y+=mm(3);
+ const ok=L.filter(x=>x.typ==="kaeufer_ok").length, nein=L.filter(x=>x.typ==="kaeufer_nein").length, irr=L.filter(x=>x.typ==="irrtum").length;
+ R.absatz(`${ok} ${ok===1?"Position":"Positionen"} angenommen · ${nein} abgelehnt${irr?` · ${irr} Irrtum gemeldet`:""}`,10,{bold:true}); R.y+=mm(2);
+ if(ok){ R.absatz("Erklärung bei jeder Annahme:",8,{bold:true}); R.absatz(ohneHtml(ANN_TXT(2)).replace(/^Ihre Erklärung:\s*/,""),8,{color:"#333333"}); R.y+=mm(3); }
+ if(!L.length){ R.absatz("Bisher wurden keine Entscheidungen gesendet.",10); }
+ const G=[]; L.forEach(x=>{ const k=x.sammel||x.id; let g=G.find(y=>y.k===k); if(!g) G.push(g={k,a:[]}); g.a.push(x); });
+ for(const g of G){ const x0=g.a[0]; R.platz(mm(20)); R.y+=mm(4); R.absatz(`Gesendet am ${STAMP(x0.erstellt)}${x0.melder_name?" von "+String(x0.melder_name).split(" (")[0]:""} · ${g.a.length} ${g.a.length===1?"Position":"Positionen"}`,9.5,{bold:true}); R.y+=mm(1.5);
+  R.tabelle([{t:"Position",w:34},{t:"Mangel",w:62},{t:"Entscheidung",w:28},{t:"Prüfung",w:20},{t:"Bemerkung / Grund"}],g.a.map(x=>{ const m=mp[x.ref]||{}, e=x.typ==="kaeufer_ok"?"angenommen":x.typ==="kaeufer_nein"?"abgelehnt":"Irrtum gemeldet";
+   return {bg:x.typ==="kaeufer_ok"?"#e3ebf3":x.typ==="kaeufer_nein"?"#fbeaea":"#fdf1df",cells:[[{s:m.ref?posTxt(m):x.ref,bold:true}],[{s:m.text||""}],[{s:e,bold:true}],[{s:x.meldeweg==="vor_ort"?"vor Ort":x.meldeweg==="foto"?"anhand Fotos":x.typ==="kaeufer_ok"?"–":""}],[{s:x.bemerkung||""}]]}; })); }
+ R.y+=mm(5); R.absatz("Dieses Dokument gibt den Stand der in Leitwerk gesendeten Erklärungen zum angegebenen Zeitpunkt wieder. Maßgeblich sind die in Leitwerk gespeicherten Meldungen.",7.5,{color:"#666666"});
+ return R.fertig(`${p.nr.replace(/\s+/g,"_")}_Nachweis_Entscheidungen_${datStr()}.pdf`); }
+// B: Stand-Liste aller Positionen je Bereich, mit freigegebener Bemerkung, wahlweise mit kleinen Fotos
+async function pdfStand(p,mitFotos,fort){ const A=(M[p.nr]||[]).slice().sort((a,b)=>(a.sortierung||0)-(b.sortierung||0)), R=pdfRahmen("Stand-Liste der Mängelbeseitigung",p), {mm}=R;
+ const F={}; if(mitFotos){ let n=0; const auf=[]; A.forEach(m=>{ const f=fotosVon(m), v=f.find(x=>!x.k), nh=f.filter(x=>x.k).pop(); F[m.ref]=[v&&v.p,nh&&nh.p]; });
+  const L=Object.values(F).flat().filter(Boolean), D={}; let i=0; const lauf=async()=>{ while(i<L.length){ const x=L[i++]; D[x]=await pdfBild(x,360); n++; if(fort) fort(`Fotos ${n} von ${L.length} …`); } };
+  await Promise.all([lauf(),lauf(),lauf(),lauf()]); Object.keys(F).forEach(r=>F[r]=F[r].map(x=>x&&D[x]||null)); }
+ R.kopf(); R.absatz(`${p.nr} ${p.name||""}${p.ort?", "+p.ort:""}`,13,{bold:true}); R.y+=mm(1);
+ R.absatz(`Verkäufer: ${p.verkaeufer||"–"} · Stand: ${R.st} · ${A.length} Positionen`,8.5,{color:"#444444"});
+ const z={}; A.forEach(m=>{ const k=kStand(m); z[k]=(z[k]||0)+1; });
+ R.absatz(`${z.arb||0} in Arbeit bei IGF · ${z.zu||0} von IGF abgenommen, warten auf Annahme · ${z.kb||0} vom Käufer angenommen${z.ab?` · ${z.ab} abgelehnt`:""}`,9.5,{bold:true}); R.y+=mm(2);
+ const B=[]; A.forEach(m=>{ let g=B.find(y=>y.b===m.bereich); if(!g) B.push(g={b:m.bereich,n:m.bereich_name||m.bereich,a:[]}); g.a.push(m); });
+ for(const g of B){ R.platz(mm(22)); R.y+=mm(4); R.absatz(`${g.n} (${g.a.length})`,11,{bold:true,color:"#24496d"}); R.y+=mm(1);
+  const sp=[{t:"Pos.",w:14},{t:"Mangel / Bemerkung IGF",w:mitFotos?78:110},{t:"Stand",w:34}]; if(mitFotos) sp.push({t:"vorher · nachher"});
+  R.tabelle(sp,g.a.map(m=>{ const k=kStand(m), c=[[{s:(m.art==="cl"?"CL ":"")+m.nr,bold:true}],[{s:m.text||"",size:8},...(m.raum||m.gewerk?[{s:[m.raum,m.gewerk].filter(Boolean).join(" · "),size:7,color:"#666666"}]:[]),...(m.bem_kaeufer?[{s:"Bemerkung IGF: "+m.bem_kaeufer,size:7.5,bold:true,color:"#24496d"}]:[])],[{s:PDF_ST[k],size:7.5,bold:k!=="arb"}]];
+   if(mitFotos) c.push({imgs:(F[m.ref]||[]).filter(Boolean)}); return {bg:PDF_FARBE[k],cells:c}; })); }
+ R.y+=mm(5); R.absatz("Die Stand-Liste zeigt den Stand in Leitwerk zum angegebenen Zeitpunkt. Interne Notizen von IGF sind nicht enthalten; „Bemerkung IGF“ ist die für den Käufer freigegebene Bemerkung.",7.5,{color:"#666666"});
+ return R.fertig(`${p.nr.replace(/\s+/g,"_")}_Stand-Liste${mitFotos?"_mit_Fotos":""}_${datStr()}.pdf`); }
+document.addEventListener("click",async e=>{ const b=e.target.closest("[data-pdf]"); if(!b) return; const p=P.find(x=>x.nr===b.dataset.p); if(!p) return; const alt=b.textContent; b.disabled=true; b.textContent="PDF wird erstellt …";
+ try{ if(!M[p.nr]) await ladeObjekt(p.nr); if(b.dataset.pdf==="a") await pdfNachweis(p); else await pdfStand(p,b.dataset.pdf==="bf",t=>b.textContent=t); hinweis("PDF erstellt – siehe Downloads."); }
+ catch(x){ if(x.weg) return abmelden(x.message,false); alert("PDF nicht erstellt: "+fehlerTxt(x)); } finally{ b.disabled=false; b.textContent=alt; } });
 function fuelleBilder(el,ohneZoom){ el.querySelectorAll("img[data-p]").forEach(async i=>{ if(!i.dataset.p) return; const u=await bild(i.dataset.p); if(u){ i.src=u; if(!ohneZoom&&!i.closest(".stelle")) i.onclick=()=>gross(u); } else i.alt="nicht ladbar"; }); }
 const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 // Schilder (FS 16.12.): 1 = Stand IGF (gemeldet → freigemeldet vor Ort → abgenommen IGF), 2 = Stand Käufer
@@ -636,6 +748,7 @@ async function objekt(){
  const KL=EXT(); if(KL&&!(VIEW.f||{}).k){ VIEW={...VIEW,f:{...(VIEW.f||{}),k:KS()&&alle.some(m=>kGr(m)==="zu")?"zu":"alle"}}; history.replaceState(VIEW,""); }
  $("#inh").innerHTML=`<div class="obj ${KL?"kl":""} ${VIEW.r?"det-offen":""}"><div class="planfeld" id="planfeld"></div><div class="rechts2"><div id="ergP"></div>
    ${laeuft.length?`<div class="mut" style="margin-bottom:8px">Käufer-Prüfung läuft: ${laeuft.map(x=>`${esc(x.name)} (zuletzt ${STAMP(x.zuletzt)})`).join(", ")}. Die Angaben sind erst nach dem Absenden sichtbar.</div>`:""}
+   ${EXT()||ADM()?`<div class="pdfL"><span>PDF:</span>${KS()||ADM()?`<button type="button" class="zweit klein" data-pdf="a" data-p="${esc(p.nr)}">Nachweis der Entscheidungen</button>`:""}<button type="button" class="zweit klein" data-pdf="b" data-p="${esc(p.nr)}">Stand-Liste</button><button type="button" class="zweit klein" data-pdf="bf" data-p="${esc(p.nr)}">Stand-Liste mit Fotos</button></div>`:""}
    <div id="listeTeil">${KL?'<div id="warteK"></div><div class="reiter" id="reiter"></div>':""}<div class="filter">
    <select id="fB"><option value="">alle Bereiche</option>${ber.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("")}</select>
    <select id="fS" ${KL?"hidden":""}><option value="">alle Status</option><option value="of">gemeldet – offen</option><option value="fr">freigemeldet vor Ort</option><option value="er">abgenommen IGF</option>${EXT()?"":'<option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option>'}</select>
@@ -962,7 +1075,7 @@ async function detail(p,bs,neu){
    <div>${sb!=="offen"?`Status dort: <b>${esc(sb)}</b>`:"Status dort: offen"}${d.erlDat?` · erledigt am ${esc(d.erlDat)}`:""}</div>
    <div class="mut">${EXT()?"":sb!=="offen"?"Abgenommen bzw. erledigt vor Einführung der Meldungen; wer es dort eingetragen hat, ist in der Abnahme-App nicht festgehalten.":"Erledigt-Vermerk aus der Abnahme-App."}</div></div>`:"";
   const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"angenommen":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut anzunehmen":"Annahme offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
-    ${KS()&&OK.includes(m.status)&&kg!=="ok"?'<div id="ewBox"></div>':""}${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">${ADM()?"Bestätigen …":"Annehmen …"}</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${irr?"":kg==="ok"&&kv.typ==="kaeufer_ok"&&!ADM()?"":fristTxt(m)}</span></div>`:""}${irrBox}</div>`:"";
+    ${KS()&&OK.includes(m.status)&&kg!=="ok"?'<div id="ewBox"></div>':""}${KS()&&kg==="zu"?`<div class="kn"><button class="klein" id="kPr">Prüfen ›</button><span class="mut">Fotos vorher/nachher ansehen, dann „In Ordnung“ oder „Nicht in Ordnung“</span></div>`:ADM()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${irr?"":kg==="ok"&&kv.typ==="kaeufer_ok"&&!ADM()?"":fristTxt(m)}</span></div>`:""}${irrBox}</div>`:"";
   const bl=["admin","bauleitung"].includes(ICH.rolle), bem=`${m.bem_kaeufer?`<div class="box2"><b>Bemerkung${EXT()?" IGF":" (für Käufer sichtbar)"}:</b> ${esc(m.bem_kaeufer)}</div>`:""}${!EXT()&&notiz?`<div class="box2" style="border-left:3px solid #c9a227"><b>Interne Notiz (nur IGF):</b> ${esc(notiz)}</div>`:""}${bl?`<div class="kn"><button class="klein zweit" id="bkB">${m.bem_kaeufer?"Bemerkung für Käufer ändern …":"Bemerkung für Käufer …"}</button></div>`:""}`;
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
    <div>${tag(m)}</div>${schritte(m)}${bl&&!UEB&&["of","fr"].includes(gruppe(m))?`<div class="appbox"><div><b>Nächster Schritt: ${gruppe(m)==="fr"?"abnehmen":"freimelden bzw. abnehmen"}</b><br>Das erfolgt in der Abnahme-App. Der Knopf öffnet sie direkt bei ${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}.</div><a class="btn-app2" href="app.html?p=${encodeURIComponent(m.projekt)}&r=${encodeURIComponent(m.ref)}" target="_blank" rel="noopener">In der Abnahme-App bearbeiten ›</a></div>`:""}<div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
@@ -976,7 +1089,8 @@ async function detail(p,bs,neu){
      ${x.wirkung==="doppelt"?'<span class="tag gr">doppelt, nur Hinweis</span>':""}${st?`<span class="tag">zurückgenommen${s?` am ${esc(STAMP(s.erstellt))} von ${esc((s.melder_name||s.melder||"").split(" (")[0])}: ${esc(s.bemerkung||"")}`:""}</span>`:""}
      ${x.foto_von&&!EXTERN.includes(ICH.rolle)?`<div class="mut">${x.meldeweg==="telefon"?"gemeldet von":"Foto von"} ${esc(x.foto_von)}</div>`:""}${x.bemerkung?`<div>${esc(x.bemerkung)}</div>`:""}${(x.beleg||[]).map((b,i)=>`<div><a class="lk" data-bel="${esc(b)}">Beleg ${i+1} öffnen</a> <span class="mut">(nur intern)</span></div>`).join("")}
      ${fotoBlock(st?"Fotos (aus zurückgenommener Meldung, weiter gespeichert)":"Fotos",x.fotos)}</div>`; }).join(""):ub?"":'<p class="mut">Noch keine Meldungen.</p>'}`;
-  fuelleBilder(el);
+  fuelleBilder(el); if(el._bv) el.removeEventListener("click",el._bv,true); // Fotos der Einzelansicht im Betrachter mit Blättern öffnen (FS 21.12.)
+  el._bv=ev=>{ const i=ev.target.closest(".thumbs img[data-p]"); if(!i) return; const j=fotosVon(m).findIndex(x=>x.p===i.dataset.p); if(j<0) return; ev.stopPropagation(); ev.preventDefault(); betrachter([m],0,j,{kopf:y=>`${y.bereich_name||y.bereich} · ${y.art==="cl"?"CL":"Pos."} ${y.nr}`}); }; el.addEventListener("click",el._bv,true);
   el.querySelectorAll("[data-bel]").forEach(a=>a.onclick=()=>belegZeigen(a.dataset.bel)); if($("#bkB")) $("#bkB").onclick=()=>bemerkungDialog(p,m,notiz,neu);
   if($("#irrM")) $("#irrM").onclick=async()=>{ $("#kdlg").dataset.pflicht="Bitte kurz beschreiben, worin der Irrtum liegt.";
    const x=await kDialog("Irrtum melden",`<p><b>${esc(m.text)}</b></p><p>Sie haben diese Position angenommen. Wenn das ein Versehen war (z. B. falsch angetippt), melden Sie es bitte sofort. IGF prüft die Meldung; bis dahin bleibt die Annahme bestehen.</p>${grundFeld("Was war der Irrtum? (Pflicht)","z. B. falsche Position angetippt, Mangel ist noch vorhanden")}`,"Irrtum melden");
@@ -993,8 +1107,8 @@ async function detail(p,bs,neu){
    e.stopPropagation(); e.preventDefault(); betrachter(L1,0,k,{kopf:x=>`${x.bereich_name||x.bereich} · ${x.art==="cl"?"CL":"Pos."} ${x.nr}`}); }; el.addEventListener("click",el._bvH,true);
   const kp=$("#kProt"); if(kp) kp.onclick=()=>protokollKennz(p,m,neu);
   const ko=$("#kOk"), kn=$("#kNein"); if($("#ewBox")) (async()=>{ try{ if(ENTW_P!==p.nr) await ladeEntwurf(p.nr); const e=ENTW[m.ref], b=$("#ewBox"); if(!b||!e||!["ok","nein"].includes(e.ergebnis)) return; const n=Object.values(ENTW).filter(x=>["ok","nein"].includes(x.ergebnis)).length;
-   b.innerHTML=`<div class="pnoch"><span><b>Gemerkt: ${ENTW_TXT[e.ergebnis]} – noch nicht an IGF gesendet.</b> ${n>1?`Insgesamt ${n} Entscheidungen gemerkt. `:""}Wirksam erst mit „absenden“.</span><button class="klein" id="ewErg">Ergebnis ansehen und absenden ›</button></div>`; $("#ewErg").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"}); }catch(x){} })();
-  if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
+   b.innerHTML=`<div class="pstand ${e.ergebnis}" style="margin:8px 0 4px;border-left:4px solid ${e.ergebnis==="ok"?"#2e7d4f":"#c0392b"}">Ihre Prüfung: <b>${e.ergebnis==="ok"?"✓ In Ordnung":"✕ Nicht in Ordnung"}</b>${e.grund?" · "+esc(e.grund):""}</div><div class="pnoch"><span><b>Gemerkt – noch nicht an IGF gesendet.</b> ${n>1?`Insgesamt ${n} Entscheidungen gemerkt. `:""}Wirksam erst mit „absenden“.</span><button class="klein" id="ewErg">Ergebnis ansehen und absenden ›</button></div>`; $("#ewErg").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"}); }catch(x){} })();
+  if($("#kPr")) $("#kPr").onclick=()=>geh({s:"pruef",p:p.nr,t:"pos",r:m.ref}); if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
  }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler: ${esc(e.message)}</p>`; } }
 
 /* ---------- Nutzer und Objekte (nur Admin, Migration 20) ---------- */
