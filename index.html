@@ -284,7 +284,7 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 #uebK .ub{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 16px 14px}#uebK .ub button{width:auto}#uebK .ub a.lk{font-size:13.5px}
 #uebK select{margin-top:4px}
 #uebK.zu .ui,#uebK.zu .ub{display:none}
-@media(max-width:700px){#uebK,#uebK.oben{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:36vh;overflow:auto;font-size:14px}#uebK .uk{padding:6px 10px}#uebK .ui{padding:10px 12px 6px;line-height:1.42}#uebK .ub{padding:0 12px 10px;gap:10px}#uebK.klein .ui,#uebK.klein .ub{display:none}body.ueb #app{padding-bottom:var(--uebH,130px)}}
+@media(max-width:700px){#uebK,#uebK.oben{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:36vh;overflow:auto;font-size:14px}#uebK .uk{padding:6px 10px}#uebK .ui{padding:10px 12px 6px;line-height:1.42}#uebK .ub{padding:0 12px 10px;gap:10px}#uebK.klein .ui,#uebK.klein .ub{display:none}body.ueb #app,body.beg #app{padding-bottom:var(--uebH,130px)}}
 .uebFoto{width:auto;margin-top:6px}
 #uebK .uk .ukt{width:auto;background:transparent;color:#fff;font-size:17px;padding:2px 6px;letter-spacing:0;line-height:1}
 #uebK .uks{display:inline-flex;transform-origin:center}
@@ -391,6 +391,7 @@ async function token(){
 async function api(path,opt={}){ if(UEB) return uebApi(path,opt); // Übungsmodus: nie ins Netz
  const t=await token(); const r=await fetch(SB+path,Object.assign({},opt,{headers:Object.assign({apikey:KEY,Authorization:"Bearer "+t},opt.headers||{})}));
  if(!r.ok){ const tx=await r.text().catch(()=>""); throw Object.assign(new Error(r.status+" "+tx.slice(0,200)),{status:r.status}); }
+ if(BEG&&opt.method&&opt.method!=="GET") BEG.log.push({p:path,b:typeof opt.body==="string"?opt.body:""}); // Begleitung: erkennt so, dass ein Schritt erledigt ist
  return r; }
 const J=async p=>(await api(p)).json();
 const enc=encodeURIComponent;
@@ -404,7 +405,7 @@ async function sitzungUebernehmen(){
   if(!ok){ try{ await fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+SES.at}}); }catch(e){} SES=null; speichern(); throw new Error("Anmeldung abgebrochen – das andere Gerät bleibt angemeldet."); } }
  await api("/rest/v1/sitzungen?on_conflict=email",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:SES.email.toLowerCase(),session_id:sid,geraet:"Leitwerk",seit:new Date().toISOString()})}); }
 async function ladeIch(){ const a=await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv,erstbewertung,leitwerk_frei&email=eq.${enc(SES.email)}`); return a.find(x=>x.aktiv!==false)||null; }
-async function abmelden(msg,freigeben){ if(UEB) await uebEnde(true);
+async function abmelden(msg,freigeben){ if(UEB) await uebEnde(true); if(BEG) begEnde(true);
  const s=SES; SES=null; ICH=null; speichern(); URLS={};
  if(s&&freigeben){ const sid=jwtSid(s.at);
   try{ await fetch(SB+`/rest/v1/sitzungen?email=eq.${enc(s.email.toLowerCase())}&session_id=eq.${enc(sid||"")}`,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+s.at,Prefer:"return=minimal"}}); }catch(e){}
@@ -1233,6 +1234,8 @@ function liaSetze(modus){ liaWunsch=modus;
     x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss"));
     const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Leitwerk am Übungshaus gefahrlos ausprobieren</small>";
     u.onclick=()=>{ liaUI.oeffnen(false,false); uebAngebot(); }; const it=liaUI.element.querySelector(".lia-ui-intro"); it.after(u);
+    if(begArten().length){ const g=document.createElement("button"); g.type="button"; g.className="lia-ui-ueb lia-ui-beg"; g.innerHTML=EXT()?"<b>Begleitung im echten Objekt</b><small>Ich zeige Ihnen Schritt für Schritt, wo Sie tippen – alles gilt wirklich</small>":"<b>Begleitung im echten Objekt</b><small>Ich zeige dir Schritt für Schritt, wo du tippst – alles gilt wirklich</small>";
+     g.onclick=()=>{ liaUI.oeffnen(false,false); begAngebot(); }; u.after(g); }
     let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB) setTimeout(uebAngebot,900); }
    else if(modus==="anmeldung") liaUI=LIAOberflaeche.erstellen({modus:"anmeldung"}); }catch(e){ console.warn("L.I.A.",e); }
   liaSicht(); };
@@ -1251,6 +1254,8 @@ new MutationObserver(()=>liaSicht()).observe(document.body,{subtree:true,attribu
 
 /* ---------- Übungsmodus (FS 18.12.2026): Übungshaus nur im Browser – nichts geht an die Datenbank, nichts wird gespeichert ---------- */
 var UEB; // null = echter Betrieb; sonst {rolle, ich, em, S, i, ok, t}
+var BEG; // Begleitung im echten Objekt (FS 21.12.): {art, A, i, zu, auf, t, log} – nur Karte und Pfeil, kein Ton, alles echt
+const FG=()=>UEB||BEG;
 const UEB_NR="UE-01", UEB_K=()=>"lw_ueb|"+(SES?SES.email.toLowerCase():"");
 function uebDaten(ext,em,name){
  const t=h=>new Date(Date.now()-h*36e5).toISOString(), mE=ext?em:"kaeufer@uebung.invalid", mN=ext?(name||"Sie"):"Käufer (Übung)";
@@ -1384,20 +1389,21 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
   :"<b>Geschafft!</b> Sie können jetzt Mängel melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten.",ende:1});
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
-function uebZeige(){ if(!UEB) return; const A=UEB.A, s=A[UEB.i], k=uebKarte(), du=UEB.rolle==="intern";
- k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Übung</b><small>${s.ende?"fertig":`Schritt ${UEB.i+1} von ${A.length-1}`}</small></div><button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button><button type="button" class="ukz" aria-label="${UEB.zu?"aufklappen":"einklappen"}">${UEB.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="Übung beenden" title="Übung beenden">✕</button></div>
+function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKarte(), b=!UEB, X=b?"Begleitung beenden":"Übung beenden";
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · ${b?"Begleitung":"Übung"}</b><small>${s.ende?"fertig":`Schritt ${G.i+1} von ${A.length-1}`}</small></div>${b?"":`<button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button>`}<button type="button" class="ukz" aria-label="${G.zu?"aufklappen":"einklappen"}">${G.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="${X}" title="${X}">✕</button></div>
   <div class="ui">${s.t}</div>
-  <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">Übung beenden</button><button type="button" class="klein zweit" id="uebN">Noch einmal</button>`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">Übung beenden</a>`}</div>`;
- k.classList.toggle("zu",!!UEB.zu); UEB.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); UEB.sp=sp; }catch(e){}
- uebSpricht(!!UEB.spricht);
+  <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">${b?"Fertig":X}</button>${b?"":'<button type="button" class="klein zweit" id="uebN">Noch einmal</button>'}`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">${X}</a>`}</div>`;
+ k.classList.toggle("zu",!!G.zu); G.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); G.sp=sp; }catch(e){}
+ const ende=()=>b?begEnde():uebEnde();
  k.querySelector(".uk").onclick=e=>{ if(e.target.closest(".ukt,.ukx")) return; // ganze Kopfzeile klappt; im Dialog am Handy auch aus „klein“ heraus
-  if(k.classList.contains("klein")){ UEB.auf=true; k.classList.remove("klein"); uebPfeilK(); return; }
-  if(UEB.auf&&$("#kdlg").style.display==="flex"){ UEB.auf=false; k.classList.add("klein"); uebPfeilK(); return; }
-  UEB.zu=!UEB.zu; uebZeige(); };
- k.querySelector(".ukx").onclick=()=>uebEnde();
- k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
- if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t); }
- if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=()=>uebEnde(); if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
+  if(k.classList.contains("klein")){ G.auf=true; k.classList.remove("klein"); uebPfeilK(); return; }
+  if(G.auf&&$("#kdlg").style.display==="flex"){ G.auf=false; k.classList.add("klein"); uebPfeilK(); return; }
+  G.zu=!G.zu; uebZeige(); };
+ k.querySelector(".ukx").onclick=ende;
+ if(!b){ uebSpricht(!!UEB.spricht);
+  k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
+  if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t); } }
+ if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=ende; if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
 /* Vorlesen (FS 18.12.): fest aufgenommene Sprachdateien (ElevenLabs) in lia/ton/, je Text eine Datei (Name = Prüfsumme des Sprechtexts).
    Keine Browserstimme. Das L.I.A.-Symbol bewegt sich im Takt der echten Lautstärke; abschaltbar je Nutzer und Gerät. Fehlt eine Datei, bleibt es still. */
 const UEB_TON=()=>"lw_ueb_ton|"+(SES?SES.email.toLowerCase():"");
@@ -1428,27 +1434,27 @@ function uebSpricht(an){ const s=$("#uebK .uks"); if(s){ s.classList.toggle("spr
   s.style.transform=`scale(${(1+p*.3).toFixed(3)})`; s.querySelector(".lia-sphaere")&&(s.querySelector(".lia-sphaere").style.filter=`brightness(${(1+p*.6).toFixed(2)})`); uebRaf=requestAnimationFrame(lauf); };
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) lauf(); }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&uebA){ uebA.pause(); uebSprich(""); } });
-function uebWeiter(ok){ UEB.i=Math.min(UEB.i+1,UEB.A.length-1); UEB.ok=!!ok; UEB.gesucht=false; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
-function uebTakt(){ if(!UEB) return; const s=UEB.A[UEB.i];
+function uebWeiter(ok){ const G=FG(); if(!G) return; G.i=Math.min(G.i+1,G.A.length-1); G.ok=!!ok; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
+function uebTakt(){ const G=FG(); if(!G) return; const s=G.A[G.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
  // erledigt? Auch wenn jemand „Los geht’s“ übergeht oder die Reihenfolge tauscht: bis zu zwei Schritte voraus mitprüfen
- for(let j=UEB.i;j<Math.min(UEB.i+3,UEB.A.length-1);j++){ let f=false; try{ f=!!(UEB.A[j].fertig&&UEB.A[j].fertig()); }catch(e){} if(f){ UEB.i=j; return uebWeiter(true); } }
+ for(let j=G.i;j<Math.min(G.i+3,G.A.length-1);j++){ let f=false; try{ f=!!(G.A[j].fertig&&G.A[j].fertig()); }catch(e){} if(f){ G.i=j; return uebWeiter(true); } }
  let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!k) return;
  const handy=innerWidth<=700, dlg=$("#kdlg").style.display==="flex";
- if(!dlg) UEB.auf=false; k.classList.toggle("klein",handy&&dlg&&!UEB.zu&&!UEB.auf); uebPfeilK(); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
+ if(!dlg) G.auf=false; k.classList.toggle("klein",handy&&dlg&&!G.zu&&!G.auf); uebPfeilK(); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
  document.body.style.setProperty("--uebH",(handy?k.offsetHeight+20:0)+"px");
  if(!z) return uebPfeil(null); z.classList.add("ueb-ziel");
- const neu=UEB.zz!==z; UEB.zz=z; const a=z.getBoundingClientRect(), b=k.getBoundingClientRect();
+ const neu=G.zz!==z; G.zz=z; const a=z.getBoundingClientRect(), b=k.getBoundingClientRect();
  if(neu&&!handy){ const sb=$("#selBar"), ob=(a.top+a.bottom)/2>innerHeight*.5||!!(sb&&sb.offsetParent); k.classList.toggle("oben",ob); } // PC: Seite nur beim Zielwechsel wählen – kein Springen
  if(neu&&!dlg&&!uebFest(z)){ const kopf=($("#app .top")||{offsetHeight:56}).offsetHeight, frei=(handy?b.top:innerHeight)-kopf;
   if(a.top<kopf+50||a.bottom>(handy?b.top:innerHeight)-12) window.scrollBy({top:a.top+a.height/2-(kopf+frei/2),behavior:"smooth"}); } // Ziel einmal in den freien Bereich holen
  uebPfeil(z,neu); }
 // liegt das Ziel in einem festen Bereich (Dialog, Leisten)? Dann scrollt es nicht mit der Seite
-function uebPfeilK(){ const k=$("#uebK"), b=k&&k.querySelector(".ukz:not(.ukx)"); if(b){ const zu=UEB.zu||k.classList.contains("klein"); if(b.textContent!==(zu?"▴":"▾")){ b.textContent=zu?"▴":"▾"; b.setAttribute("aria-label",zu?"aufklappen":"einklappen"); } } }
+function uebPfeilK(){ const k=$("#uebK"), b=k&&k.querySelector(".ukz:not(.ukx)"); if(b){ const zu=FG()&&FG().zu||k.classList.contains("klein"); if(b.textContent!==(zu?"▴":"▾")){ b.textContent=zu?"▴":"▾"; b.setAttribute("aria-label",zu?"aufklappen":"einklappen"); } } }
 function uebFest(z){ for(let e=z;e&&e!==document.body;e=e.parentElement) if(getComputedStyle(e).position==="fixed") return true; return false; }
 // Zeigepfeil: fliegt bei jedem neuen Ziel von der Führungskarte heran und tippt dann immer wieder darauf
 function uebPfeil(z,neu){ let p=$("#uebPfeil");
- if(!z||!UEB){ if(p) p.classList.remove("an"); return; }
+ if(!z||!FG()){ if(p) p.classList.remove("an"); return; }
  if(!p){ p=document.createElement("div"); p.id="uebPfeil"; p.setAttribute("aria-hidden","true");
   p.innerHTML='<svg viewBox="0 0 40 40"><path d="M14 2h12v18h9L20 38 5 20h9z" fill="#e08a1e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'; document.body.append(p); neu=true; }
  const a=z.getBoundingClientRect(), fest=uebFest(z), dx=fest?0:scrollX, dy=fest?0:scrollY;
@@ -1465,7 +1471,7 @@ function uebPfeil(z,neu){ let p=$("#uebPfeil");
  if(!neu) requestAnimationFrame(()=>{ p.style.transition=""; }); }
 function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
 async function uebStart(rolle){ uebTonBereit(); // noch im Klick: iPhone gibt den Ton sonst nicht frei
- if(UEB) await uebEnde(true);
+ if(UEB) await uebEnde(true); if(BEG) begEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
  try{ localStorage.setItem(UEB_K(),"1"); }catch(e){}
  UEB={rolle,ich,ichU,em:SES.email.toLowerCase(),S:uebDaten(rolle!=="intern",SES.email.toLowerCase(),ICH.name),i:0,ok:false};
@@ -1478,7 +1484,7 @@ async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); uebSprich(
  if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
  uebLeeren(); $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); }
  VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne(); liaZu=null; liaSicht(); hinweis("Übung beendet – Sie sind wieder im echten Leitwerk",1); }
-function uebAngebot(){ if(UEB||!ICH||$("#uebK")) return; const adm=ICH.rolle==="admin", ext=EXT(), k=uebKarte(); k.classList.remove("oben","zu");
+function uebAngebot(){ if(FG()||!ICH||$("#uebK")) return; const adm=ICH.rolle==="admin", ext=EXT(), k=uebKarte(); k.classList.remove("oben","zu");
  const R=ext?(KS()?"kaeufer":"hv"):"intern";
  k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A.</b><small>Hilfe & Einstieg</small></div><button type="button" class="ukz" aria-label="schließen">×</button></div>
   <div class="ui">${ext?"<b>Schön, dass Sie da sind!</b><br>Möchten Sie Leitwerk einmal ganz in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Sie können dabei nichts falsch machen – es wird nichts gespeichert und nichts an IGF gesendet."
@@ -1489,6 +1495,46 @@ function uebAngebot(){ if(UEB||!ICH||$("#uebK")) return; const adm=ICH.rolle==="
  const zu=()=>{ try{ localStorage.setItem(UEB_K(),"1"); }catch(e){} k.remove(); liaZu=null; liaSicht(); };
  k.querySelector(".ukz").onclick=zu; $("#uebSp").onclick=()=>{ zu(); hinweis(ext?"Die Übung finden Sie jederzeit bei L.I.A. unten rechts":"Die Übung findest du jederzeit bei L.I.A. unten rechts"); };
  $("#uebJa").onclick=()=>{ const r=adm?$("#uebR").value:R; k.remove(); uebStart(r); }; liaZu=null; liaSicht(); }
+
+/* Begleitung im echten Objekt (FS 21.12.2026): wie die Übung Karte und Pfeil, aber ohne Ton und mit echten Daten.
+   Sie zeigt nur, wohin getippt wird; gespeichert wird ausschließlich durch die Handlung des Nutzers selbst. */
+const BEG_ARTEN={pruefen:"Erledigte Mängel prüfen und bestätigen",melden:"Einen neuen Mangel melden",eingang:"Neue Meldungen erstbewerten"};
+function begArten(){ return [KS()&&"pruefen",EXT()&&"melden",BEW()&&"eingang"].filter(Boolean); }
+const begPost=(p,typ)=>!!BEG&&BEG.log.some(x=>x.p.includes(p)&&(!typ||typ.some(t=>x.b.includes('"typ":"'+t+'"'))));
+const dlgAuf=()=>$("#kdlg").style.display==="flex";
+function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eingang nur intern (du)
+ if(art==="pruefen") A.push(
+  {t:"<b>Prüfung mit Begleitung.</b> Ich zeige Ihnen, wo Sie tippen. Was Sie entscheiden, gilt wirklich – abgeschickt wird aber erst ganz am Ende.<br>Tippen Sie auf <b>„Jetzt prüfen ›“</b>.",ziel:()=>uebTxt("button,a","Jetzt prüfen"),fertig:()=>VIEW.s==="obj"||VIEW.s==="pruef"},
+  {t:"Tippen Sie auf <b>„Einzeln durchgehen ›“</b>. (Sie können Positionen auch in der Liste anhaken und gemeinsam bestätigen.)",ziel:()=>$("#einzB"),fertig:()=>VIEW.s==="pruef"},
+  {t:"Hier stehen die beseitigten Mängel nach Wohnungen. Tippen Sie auf <b>„Prüfung starten ›“</b> bzw. <b>„Prüfung fortsetzen ›“</b>.",ziel:()=>$("#pStart"),fertig:()=>VIEW.s==="pruef"&&VIEW.t==="pos"},
+  {t:"Wählen Sie oben, wie Sie prüfen: <b>„anhand der Fotos“</b> oder <b>„vor Ort“</b>. Vergleichen Sie vorher und nachher und entscheiden Sie: <b>„✓ In Ordnung“</b>, <b>„✕ Nicht in Ordnung“</b> (mit kurzer Begründung) oder <b>„Später“</b>. Gesendet wird noch nichts.",ziel:()=>dlgAuf()?($("#kdTxt")&&!$("#kdTxt").value.trim()?$("#kdTxt"):$("#kdJa")):$(".pweg [data-w].an")?$("#pOk"):$(".pweg [data-w]"),fertig:()=>begPost("kaeufer_pruefung")},
+  {t:"Gehen Sie so alle Positionen durch. Danach tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren alles und senden mit <b>„verbindlich absenden“</b> ab.",ziel:()=>dlgAuf()?$("#kdJa"):$("#frage").style.display==="flex"?$("#frageJa"):$("#pSend:not([disabled])")||$("#pEnde")||$("#pErg"),fertig:()=>begPost("meldungen",["kaeufer_ok","kaeufer_nein"])},
+  {t:"<b>Erledigt.</b> Ihre Rückmeldungen sind bei IGF angekommen. Den Stand jeder Position sehen Sie im Objekt.",ende:1});
+ if(art==="melden") A.push(
+  {t:"<b>Mangel melden mit Begleitung.</b> Ich zeige Ihnen, wo Sie tippen. Die Meldung geht wirklich an IGF.<br>Tippen Sie auf der Übersicht auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",ziel:()=>$("#meldL")||$("#kH"),fertig:()=>VIEW.s==="meld"},
+  {t:"Wählen Sie die <b>Wohnung</b>, tippen Sie die <b>Stelle im Grundriss</b> an, wählen Sie den <b>Raum</b>, beschreiben Sie den Mangel (auch per Mikrofon) und hängen Sie ein <b>Foto</b> an. Dann <b>„Meldung absenden“</b>.",
+   ziel:()=>!$("#mfB")||MF.tab==="m"?$('.mreit [data-tb="n"]'):!$("#mfB").value?$("#mfB"):MF.x==null&&$("#mfPl img")?$("#mfPl img"):$("#mfRa")&&$("#mfRaB")&&!$("#mfRaB").hidden&&!$("#mfRa").value?$("#mfRa"):!$("#mfT").value.trim()?$("#mfT"):!fotosAus("mfF").length?($("#mfFK")||{}).parentElement||null:$("#mfLos"),fertig:()=>begPost("meldungen",["neu"])},
+  {t:"<b>Erledigt.</b> Ihre Meldung ist bei IGF. Unter <b>„Meine Meldungen“</b> sehen Sie Nummer und Stand; Rückfragen von IGF beantworten Sie dort.",ende:1});
+ if(art==="eingang") A.push(
+  {t:"<b>Erstbewertung mit Begleitung.</b> Ich zeige dir, wo du tippst – deine Bewertung gilt wirklich.<br>Tippe auf der Übersicht auf <b>„Eingang / Erstbewertung“</b>.",ziel:()=>$("#eingL")||$("#kH"),fertig:()=>VIEW.s==="eingang"},
+  {t:"Tippe bei einer Meldung auf <b>„Erstbewertung …“</b>. Wähle <b>anerkannt</b>, <b>nicht anerkannt</b> (mit Grund), <b>Fachmann</b> oder <b>Rückfrage</b> und speichere. (Ist die Liste leer, gibt es gerade nichts zu bewerten.)",
+   ziel:()=>dlgAuf()?($('[name="erg"]:checked')?$("#kdJa"):$('[name="erg"]')):$("[data-eb]"),fertig:()=>begPost("rpc/erstbewerten")},
+  {t:"<b>Erledigt.</b> Die Bewertung ist gespeichert. Weitere Meldungen bewertest du genauso.",ende:1});
+ return A; }
+async function begStart(art){ if(UEB) await uebEnde(true); if(BEG) begEnde(true);
+ BEG={art,i:0,log:[],A:begSchritte(art)}; document.body.classList.add("beg");
+ if(VIEW.s!=="start"){ VIEW={s:"start"}; history.pushState(VIEW,""); zeichne(); }
+ uebZeige(); BEG.t=setInterval(uebTakt,400); liaZu=null; liaSicht(); }
+function begEnde(still){ if(!BEG) return; clearInterval(BEG.t); BEG=null;
+ if($("#uebPfeil")) $("#uebPfeil").remove(); document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("beg"); document.body.style.removeProperty("--uebH");
+ if(still) return; liaZu=null; liaSicht(); }
+function begAngebot(){ if(FG()||!ICH) return; if($("#uebK")) $("#uebK").remove(); const ext=EXT(), k=uebKarte(), L=begArten(); k.classList.remove("oben","zu","klein");
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Begleitung</b><small>im echten Objekt</small></div><button type="button" class="ukz" aria-label="schließen">×</button></div>
+  <div class="ui">${ext?"Wobei soll ich Sie begleiten? Ich zeige Ihnen mit einem Pfeil, wo Sie tippen. <b>Was Sie tun, gilt wirklich.</b>":"Wobei soll ich dich begleiten? Ich zeige dir mit einem Pfeil, wo du tippst. <b>Was du tust, gilt wirklich.</b>"}</div>
+  <div class="ub" style="flex-direction:column;align-items:stretch">${L.map(a=>`<button type="button" class="klein" data-beg="${a}">${BEG_ARTEN[a]}</button>`).join("")}</div>`;
+ try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
+ k.querySelector(".ukz").onclick=()=>{ k.remove(); liaZu=null; liaSicht(); };
+ k.querySelectorAll("[data-beg]").forEach(b=>b.onclick=()=>{ k.remove(); begStart(b.dataset.beg); }); liaZu=null; liaSicht(); }
 </script>
 </body>
 </html>
