@@ -218,6 +218,26 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
 .schr .x{background:#f1f2f2;color:#8a8b90;box-shadow:inset 0 0 0 1px #d5d8d8}
 .ergl{background:#eaf4ed;border-left:6px solid #2f6b46;border-radius:6px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:15px}.ergl>div{flex:1;min-width:220px}.ergk{display:flex;gap:6px;flex-wrap:wrap}
 .kwart{background:#fdf1e0;border-left:6px solid #c77a1a;border-radius:6px;padding:20px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 14px;max-width:1200px;cursor:pointer}.kwart b{font-size:27px;font-weight:400;display:block;line-height:1.25}.kwart>div{flex:1;min-width:240px}.kwart button{width:auto}
+.phinw{display:flex;gap:10px;align-items:flex-start;background:#fdf1df;border:2px solid #C67A1E;border-radius:6px;padding:10px 14px;margin:14px 0 10px;font-size:16px;line-height:1.4;color:#5c3608}
+.phinw>span{font-size:22px;line-height:1;color:#C67A1E}
+.pnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pnav button{width:auto;font-size:16px;padding:9px 16px}
+.ewe{margin:16px 0 2px;padding:5px 10px;background:#eef1f4;border-left:4px solid #2F5D8A;font-size:16px;font-weight:bold;color:#24496d}.ewe span{font-weight:normal;font-size:13px;color:#667;margin-left:6px}
+.ez{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #e5e8e8}
+.eth{display:flex;gap:6px;flex:none}.eth figure{margin:0;width:84px;text-align:center}.eth img{width:84px;height:64px;object-fit:cover;border-radius:4px;cursor:zoom-in;background:#e9eaeb;display:block}
+.eth figure.leer span{display:flex;width:84px;height:64px;align-items:center;justify-content:center;background:#f1f2f3;border-radius:4px;font-size:11px;color:#999}
+.eth figcaption{font-size:11px;color:#777}
+.etx{flex:1;min-width:0;font-size:15.5px;line-height:1.35}.etx .mut{font-size:13px}.egr{font-size:13.5px;color:#7a2323;margin-top:2px}
+.ez button{width:auto;flex:none;font-size:15px;padding:7px 14px}
+@media(max-width:640px){.ez{flex-wrap:wrap}.ez button{width:100%}.eth img,.eth figure,.eth figure.leer span{width:72px;height:56px}}
+.plk{width:auto;font-size:15.5px;padding:8px 16px;margin:2px 0 12px}
+.kdfo{display:flex;gap:10px;margin:4px 0 10px}.kdfo figure{margin:0;flex:1;text-align:center}.kdfo img{width:100%;height:150px;object-fit:cover;border-radius:4px;cursor:zoom-in;background:#e9eaeb;display:block}
+.kdfo figure>span{display:flex;height:150px;align-items:center;justify-content:center;background:#f1f2f3;border-radius:4px;color:#999;font-size:13px}.kdfo figcaption{font-size:12px;color:#777}
+#gross,#grossP{z-index:40}
+.schr .d.k{background:#e3ebf3;color:#24496d}.schr .d.g{background:#e4e5e7;color:#33373d}
+.schr .a.g{background:#fff;color:#33373d;box-shadow:inset 0 0 0 2px #4a4f57}.schr .a.k{background:#fdf1df;color:#8a4b0c;box-shadow:inset 0 0 0 2px #C67A1E}
+.schr .d.a.k{background:#2F5D8A;color:#fff;box-shadow:none}
+.appbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 4px;padding:10px 14px;border:2px solid #4a4f57;border-radius:6px;background:#f1f2f3;font-size:14.5px;color:#33373d}
+.btn-app2{display:inline-block;background:#4a4f57;color:#fff!important;text-decoration:none;padding:9px 16px;border-radius:5px;font-size:15px;white-space:nowrap}
 .irrb{background:#fdf1df;border-left:5px solid #C67A1E;padding:8px 12px;margin:10px 0 0;border-radius:0}
 .eing-l.irr{border-left-color:#C67A1E}
 .kwart .gem{display:inline;font-size:16px;font-weight:700;color:#8a4b0c}
@@ -311,7 +331,7 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 body .lia-oberflaeche .lia-ui-ueb{display:block;width:100%;text-align:left;background:#fdf3e6;border:1px solid #e9c48f;border-radius:4px;color:#43444c;padding:10px;margin:0 0 10px;font-size:15px}
 body .lia-oberflaeche .lia-ui-ueb small{display:block;font-size:12.5px;color:#6f7076;margin-top:2px}
 body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
-/* Rollenfarben (FS 21.12.2026): Käuferseite blau · IGF/Vivendi anthrazit · wartet auf Käuferseite orange */
+/* Rollenfarben (FS 21.12.2026): Käuferseite blau · IGF/Verkäufer anthrazit · wartet auf Käuferseite orange */
 .rreihe{display:flex;align-items:stretch}
 .rg{display:flex;flex-direction:column;min-width:0}
 .band{font-size:11px;color:#fff;text-align:center;padding:2px 0;border-radius:4px 4px 0 0;letter-spacing:.3px;white-space:nowrap;overflow:hidden}
@@ -404,7 +424,7 @@ const MNR=n=>n?"M-"+String(n).padStart(3,"0"):"", ROLLE={kaeufer:"Käufer",sv:"S
 // nach Übergabe gemeldet (Migration 28): maengel.lw_nr/lw_von aus der Leitwerk-Meldung
 const lwTag=m=>m&&m.lw_nr?`<span class="tag lw" title="neuer Mangel, gemeldet über Leitwerk">nach Übergabe gemeldet · ${esc(ROLLE[m.lw_von]||"extern")} · ${MNR(m.lw_nr)}</span>`:"";
 const qE=nr=>EXT()?`/rest/v1/rpc/lw_meldungen?p_projekt=${enc(nr)}&`:`/rest/v1/meldungen?projekt=eq.${enc(nr)}&`;
-const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",irrtum:"Irrtum gemeldet",notiz:"Zwischenstand",vermerk:"Vermerk"};
+const TYP={kaeufer_ok:"Käufer angenommen",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",irrtum:"Irrtum gemeldet",notiz:"Zwischenstand",vermerk:"Vermerk"};
 const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
 let EOFF=0, MOFF=0, MNEU=0, KV={}, NWZ=false, EF={st:"offen",p:""};
@@ -510,14 +530,14 @@ const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
 function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
  const t1=g==="er"?`<span class="tag er">${EXT()?"":"erledigt – "}abgenommen IGF</span>`:g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag of">${ab?"erneut offen":"gemeldet – offen"}</span>`;
- const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: bestätigt – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer bestätigt</span>'):'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
+ const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: angenommen – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer angenommen</span>'):'<span class="tag ko">Käufer: Annahme offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
  return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"&&!EXT()?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':"")+lwTag(m); }
 const ZU_T=()=>KS()?"wartet auf Ihre Annahme":"wartet auf Annahme durch Käufer"; // Hausverwaltung sieht die Käufersicht, prüft aber nicht selbst
 const LEG=lw=>(EXT()?`<div class="legende"><i class="zu"></i>${ZU_T()} <i class="arb"></i>bei IGF in Arbeit <i class="ab"></i>abgelehnt <i class="kb"></i>angenommen</div>`:`<div class="legende"><i class="of"></i>offen (IGF) <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF – wartet auf Käufer <i class="kb"></i>vom Käufer angenommen</div>`).replace("</div>",lw?' <i class="lwL"></i>nach Übergabe gemeldet</div>':"</div>");
 // Fortschritt je Position: 4 Schritte
 function schritte(m){ const g=gruppe(m), kg=kGr(m), st=g==="er"?(kg==="ok"?4:3):g==="fr"?2:1;
- const S=[["gemeldet","offen"],["freigemeldet",st>=2&&!m.freimeldung?"nicht erfasst":"vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"bestätigt":"Bestätigung"]];
- return `<div class="schr">${S.map((s,i)=>`<div class="${i===1&&st>=2&&!m.freimeldung?"x":i<st?"d":""} ${i===st||(st===4&&i===3)?"a":""}"><b>${i+1} ${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`; }
+ const S=[["gemeldet","offen"],["freigemeldet",st>=2&&!m.freimeldung?"nicht erfasst":"vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"angenommen":st===3?"wartet auf Annahme":"Annahme"]], R=["k","g","g","k"];
+ return `<div class="schr">${S.map((s,i)=>`<div class="${R[i]} ${i===1&&st>=2&&!m.freimeldung?"x":i<st?"d":""} ${i===st||(st===4&&i===3)?"a":""}"><b>${i+1} ${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`; }
 // Fotos je Position für Liste und Betrachter: vorher (Mangel), Freimeldung (Handy/Büro), nachher (Abnahme-App)
 const fpfad=x=>String(x||"").replace(/^sb:/,"");
 function fotosVon(m){ const o=[], hat=new Set(), add=(a,lbl,k)=>(a||[]).map(fpfad).forEach(p=>{ if(p&&!p.startsWith("data:")&&!p.startsWith("demo:")&&!AUS[p]&&!hat.has(p)){ hat.add(p); o.push({p,lbl,k}); } });
@@ -566,13 +586,14 @@ function startseite(){
  $("#krumen").innerHTML="Übersicht";
  const warte=p=>(M[p.nr]||[]).filter(m=>kGr(m)==="zu").length;
  $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}" ${n?`data-w="${esc(p.nr)}"`:""}><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?"<button>Jetzt prüfen ›</button>":""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
-  const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
+  const VK=p=>(p.verkaeufer||"Verkäufer").replace(/\s+(GmbH|AG|KG|UG|mbH)(\s.*)?$/i,"").toUpperCase();
+ const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
    gr=(r,t,inh,fl)=>`<div class="rg" style="flex:${fl||1}"><div class="band ${r}">${t}</div><div class="rbx">${inh}</div></div>`, bx=(c,n,t)=>`<div class="rz ${c}"><b>${n}</b><span>${t}</span></div>`, PF='<i class="pf">›</i>';
   if(EXT()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const ks=KS(), sie=ks?"SIE":"KÄUFERSEITE";
-   return `${kopf}<div class="rreihe">${gr("k",sie,bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g","IGF / VIVENDI",bx("g",k.arb+k.ab,"in Arbeit"+(k.ab?`<br><small>davon ${k.ab} nach Ablehnung</small>`:""))+`<div class="rz w"><b>${k.zu}</b><span>von IGF abgenommen<br><strong>${ks?"warten auf Ihre Annahme":"warten auf Annahme durch Käufer"}</strong></span>${ks&&k.zu?`<button class="klein jp" data-jp="${esc(p.nr)}">Jetzt prüfen ›</button>`:""}</div>`,2)}${PF}${gr("k",sie,bx("k",k.kb,"angenommen"))}</div>
+   return `${kopf}<div class="rreihe">${gr("k",sie,bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g",`IGF / ${esc(VK(p))}`,bx("g",k.arb+k.ab,"in Arbeit"+(k.ab?`<br><small>davon ${k.ab} nach Ablehnung</small>`:""))+`<div class="rz w"><b>${k.zu}</b><span>von IGF abgenommen<br><strong>${ks?"warten auf Ihre Annahme":"warten auf Annahme durch Käufer"}</strong></span>${ks&&k.zu?`<button class="klein jp" data-jp="${esc(p.nr)}">Jetzt prüfen ›</button>`:""}</div>`,2)}${PF}${gr("k",sie,bx("k",k.kb,"angenommen"))}</div>
    <div class="balken" style="background:#e5e6e8"><i style="width:${w(k.kb)}%;background:#2F5D8A"></i><i style="width:${w(k.zu)}%;background:#C67A1E"></i></div>
    <div class="zusatz">${k.kb} von ${z.n} Positionen abgeschlossen</div></div>`; }
-  return `${kopf}<div class="rreihe">${gr("k","KÄUFERSEITE",bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g","IGF / VIVENDI",bx("g",z.of,"offen")+bx("g2",z.fr,"freigemeldet<br>Handwerker")+`<div class="rz w"><b>${z.er-z.kb}</b><span>abgenommen IGF<br><strong>warten auf Käufer</strong></span></div>`,3)}${PF}${gr("k","KÄUFERSEITE",bx("k",z.kb,"angenommen"))}</div>
+  return `${kopf}<div class="rreihe">${gr("k","KÄUFERSEITE",bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g",`IGF / ${esc(VK(p))}`,bx("g",z.of,"offen")+bx("g2",z.fr,"freigemeldet<br>Handwerker")+`<div class="rz w"><b>${z.er-z.kb}</b><span>abgenommen IGF<br><strong>warten auf Käufer</strong></span></div>`,3)}${PF}${gr("k","KÄUFERSEITE",bx("k",z.kb,"angenommen"))}</div>
    <div class="balken" style="background:#e5e6e8"><i style="width:${w(z.kb)}%;background:#2F5D8A"></i><i style="width:${w(z.er-z.kb)}%;background:#C67A1E"></i><i style="width:${w(z.fr)}%;background:#8a9099"></i></div>
    <div class="zusatz">${[z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
   <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
@@ -618,7 +639,7 @@ async function objekt(){
    <div id="listeTeil">${KL?'<div id="warteK"></div><div class="reiter" id="reiter"></div>':""}<div class="filter">
    <select id="fB"><option value="">alle Bereiche</option>${ber.map(b=>`<option value="${esc(b)}">${esc(bn(b))}</option>`).join("")}</select>
    <select id="fS" ${KL?"hidden":""}><option value="">alle Status</option><option value="of">gemeldet – offen</option><option value="fr">freigemeldet vor Ort</option><option value="er">abgenommen IGF</option>${EXT()?"":'<option value="zt">kein Zutritt</option><option value="of2">Freimeldung ohne Foto</option>'}</select>
-   <select id="fK" ${KL?"hidden":""}><option value="">Käufer: alle</option><option value="zu">Käufer: Bestätigung offen</option><option value="ok">Käufer: bestätigt</option><option value="ab">Käufer: abgelehnt</option><option value="pr">lt. Protokoll erledigt</option></select>
+   <select id="fK" ${KL?"hidden":""}><option value="">Käufer: alle</option><option value="zu">Käufer: Annahme offen</option><option value="ok">Käufer: angenommen</option><option value="ab">Käufer: abgelehnt</option><option value="pr">lt. Protokoll erledigt</option></select>
    <select id="fA" ${KL?"hidden":""}><option value="">Positionen + Checkliste</option><option value="pos">nur Positionen</option><option value="cl">nur Checkliste</option></select>
    ${alle.some(m=>m.lw_nr)?'<select id="fN"><option value="">alle Herkünfte</option><option value="lw">nur nach Übergabe gemeldet</option></select>':""}
    <select id="fG"><option value="">alle Gewerke</option>${gew.map(g=>`<option>${esc(g)}</option>`).join("")}</select>
@@ -798,8 +819,10 @@ async function kaeuferSpeichern(p,L,typ,v){
  LETZT={p:p.nr,refs:L.map(m=>m.ref),ok:typ==="kaeufer_ok"?L.length:0,nein:typ==="kaeufer_ok"?0:L.length,zeit:Date.now()}; }
 async function kaeuferEinzeln(p,m,typ,neu){
  const nein=typ==="kaeufer_nein", d=$("#kdlg"); if(nein) d.dataset.pflicht="Bitte den Grund der Ablehnung angeben."; else if(!ADM()) d.dataset.weg="1";
- const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Mängelbeseitigung annehmen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">${ANN_TXT(1)}${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld([m])}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:nurOrt(m)?BT_OK.slice(1):BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Ablehnen":"Verbindlich annehmen");
+ const pr=kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Mängelbeseitigung annehmen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${((f,v,n)=>`<div class="kdfo">${[[v,"vorher"],[n,"nachher"]].map(([x,l])=>`<figure>${x?`<img data-p="${esc(x.p)}" alt="${l}">`:`<span>kein Foto</span>`}<figcaption>${l}</figcaption></figure>`).join("")}</div>`)(fotosVon(m),fotosVon(m).find(x=>!x.k),fotosVon(m).filter(x=>x.k).pop())}${nein?"":`<p class="mut">${ANN_TXT(1)}${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld([m])}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:nurOrt(m)?BT_OK.slice(1):BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,ADM()?(nein?"Ablehnen":"Verbindlich annehmen"):(nein?"Ablehnung merken":"Annahme merken")); fuelleBilder($("#kdlg")); const v=await pr;
  if(!v) return;
+ if(!ADM()){ try{ if(ENTW_P!==p.nr) await ladeEntwurf(p.nr); const fo=v.fotos.length?await fotosHoch(p.nr,v.fotos,"lw_e"):[]; await entwurfSpeichern(p.nr,m.ref,{ergebnis:nein?"nein":"ok",weg:v.weg,grund:v.txt,fotos:fo}); hinweis("Gemerkt – noch nicht gesendet. Absenden über „Ergebnis ansehen und absenden“."); neu(); }
+  catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gemerkt: "+fehlerTxt(e)); } return; }
  try{ await kaeuferSpeichern(p,[m],typ,v); neu(); }
  catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gespeichert: "+fehlerTxt(e)); neu(); } }
 const PROT_TXT="lt. unterschriebenem Abnahmeprotokoll vom 12.11.2026 (Fassung 16.11.2026; unterschrieben Käufer, Verkäufer, SV des Käufers, Fachbauleitung IGF) ";
@@ -849,9 +872,9 @@ document.addEventListener("click",e=>{ if(e.target.id==="bkUe"){ const b=e.targe
 
 /* ---------- Geführte Käufer-Prüfung (Migration 24, FS 17.12.) ---------- */
 // Zwischenstand je Position in der DB (nur für den Prüfenden lesbar), verbindlich erst mit dem Absenden.
-let ENTW={}, PWEG=null;
+let ENTW={}, PWEG=null, ENTW_P=null;
 const ENTW_TXT={ok:"in Ordnung",nein:"nicht in Ordnung",spaeter:"später entscheiden"};
-async function ladeEntwurf(nr){ ENTW={}; (await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(nr)}&select=ref,ergebnis,weg,grund,fotos,geaendert`)).forEach(x=>ENTW[x.ref]=x); }
+async function ladeEntwurf(nr){ ENTW={}; ENTW_P=nr; (await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(nr)}&select=ref,ergebnis,weg,grund,fotos,geaendert`)).forEach(x=>ENTW[x.ref]=x); }
 async function entwurfSpeichern(nr,ref,o){ const r={email:SES.email.toLowerCase(),projekt:nr,ref,ergebnis:o.ergebnis,weg:o.weg||null,grund:o.grund||null,fotos:o.fotos||[],geaendert:new Date().toISOString()};
  await api("/rest/v1/kaeufer_pruefung?on_conflict=email,projekt,ref",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([r])}); ENTW[ref]=r; }
 async function entwurfWeg(nr,refs){ for(let i=0;i<refs.length;i+=40) await api(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(nr)}&ref=in.(${enc(refs.slice(i,i+40).map(r=>`"${r}"`).join(","))})`,{method:"DELETE",headers:{Prefer:"return=minimal"}}); refs.forEach(r=>delete ENTW[r]); }
@@ -866,11 +889,11 @@ async function pruefSeite(){
  $("#kH").onclick=()=>geh({s:"start"}); $("#kO").onclick=()=>geh({s:"obj",p:p.nr,f:{k:"zu"}}); if($("#kP")) $("#kP").onclick=()=>geh({s:"pruef",p:p.nr});
  if(VIEW.t==="ende") return pruefEnde(p,L,bn); if(VIEW.t==="pos"&&L.length) return pruefPos(p,L,bn);
  const fertig=m=>ENTW[m.ref]&&ENTW[m.ref].ergebnis!=="spaeter", ber=[...new Set(alle.map(m=>m.bereich))], n=alle.filter(fertig).length;
- el.innerHTML=`<div class="pr">${ergLeiste(p)}${n?`<div class="pnoch"><span><b>${n} ${n===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet.</b> Wirksam erst mit „absenden“.</span><button class="klein" id="pEnde0">Ergebnis ansehen und absenden ›</button></div>`:""}<h2>${alle.length?`${alle.length} ${alle.length===1?"beseitigter Mangel wartet":"beseitigte Mängel warten"} auf Ihre Prüfung`:"Zurzeit wartet nichts auf Ihre Prüfung"}</h2>
+ el.innerHTML=`<div class="pr">${ergLeiste(p)}${n?`<div class="pnoch"><span><b>${n} ${n===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet.</b> Wirksam erst mit „absenden“.</span><button class="klein" id="pEnde0">Ergebnis ansehen und absenden ›</button></div>`:""}<h2>${alle.length?`${alle.length} ${alle.length===1?"beseitigter Mangel wartet":"beseitigte Mängel warten"} auf Ihre Prüfung`:"Zurzeit wartet nichts auf Ihre Prüfung"}</h2><button type="button" class="zweit plk" id="pListe">Alle Positionen mit Plan und Filtern ansehen ›</button>
   ${alle.length?`<p class="mut">Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln. Sie können jederzeit unterbrechen und auf jedem Gerät weitermachen. IGF sieht Ihre Angaben erst nach dem Absenden.</p>
-  <div class="pkarte"><div class="pkopf"><span>Nach Wohnungen prüfen</span>${n?`<button class="klein zweit" id="pEnde">Ergebnis ansehen und absenden (${n})</button>`:""}<button class="klein" id="pStart">${n?"Prüfung fortsetzen ›":"Prüfung starten ›"}</button></div>
+  <div class="pkarte"><div class="pkopf"><span>Nach Wohnungen prüfen</span><button class="klein" id="pStart">${n?"Prüfung fortsetzen ›":"Prüfung starten ›"}</button></div>
   ${ber.map(b=>{ const a=alle.filter(m=>m.bereich===b), f=a.filter(fertig).length; return `<div class="pwe"><span>${esc(bn(b))}</span><div class="pbar"><i style="width:${f/a.length*100}%"></i></div><span class="mut">${f} von ${a.length} entschieden</span><button class="klein zweit" data-b="${esc(b)}">${f===a.length?"Ansehen":f?"Fortsetzen":"Prüfen"}</button></div>`; }).join("")}</div>`:""}
-  <p><a class="lk" id="pListe">Alle Positionen mit Plan und Filtern ansehen ›</a></p></div>`;
+</div>`;
  ergAn(p,()=>pruefSeite());
  if($("#pStart")) $("#pStart").onclick=()=>geh({s:"pruef",p:p.nr,t:"pos"}); if($("#pEnde")) $("#pEnde").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"}); if($("#pEnde0")) $("#pEnde0").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"});
  el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>geh({s:"pruef",p:p.nr,b:b.dataset.b,t:alle.filter(m=>m.bereich===b.dataset.b).every(fertig)?"ende":"pos"})); $("#pListe").onclick=()=>geh({s:"obj",p:p.nr,f:{k:"zu"}}); }
@@ -888,7 +911,8 @@ function pruefPos(p,L,bn){
   ${e?`<div class="pstand ${e.ergebnis}">Ihre Angabe bisher: <b>${ENTW_TXT[e.ergebnis]}</b>${e.grund?" · "+esc(e.grund):""} (noch nicht gesendet)</div>`:""}
   <div class="pweg">Wie prüfen Sie? ${nurO?"":'<button type="button" data-w="foto">anhand der Fotos</button>'}<button type="button" data-w="vor_ort">vor Ort</button><span class="mut">${nurO?NUR_ORT:"gilt, bis Sie es ändern"}</span></div><div class="meldung" id="pF"></div>
   <div class="pkn"><button class="gruen" id="pOk">✓ In Ordnung</button><button class="rot" id="pNein">✕ Nicht in Ordnung</button><button class="zweit" id="pSpaet">Später entscheiden</button></div>
-  <p class="mut mitte">${i?'<a class="lk" id="pZur">‹ zurück zum vorigen Mangel</a> · ':""}<a class="lk" id="pErg">zum Ergebnis</a> · Gesendet wird erst am Ende, bis dahin können Sie alles ändern.</p></div>`;
+  <div class="phinw"><span>ⓘ</span><div><b>Ihre Entscheidung wird nur gemerkt.</b> An IGF gesendet wird erst am Ende mit „Ergebnis absenden“. Bis dahin können Sie alles ändern.</div></div>
+  <div class="pnav">${i?'<button type="button" class="zweit" id="pZur">‹ voriger Mangel</button>':""}<button type="button" class="zweit" id="pErg">Ergebnis ansehen und absenden ›</button></div></div>`;
  fuelleBilder(el,true); el.querySelectorAll("[data-i]").forEach(x=>x.onclick=()=>betrachter([m],0,+x.dataset.i,{kopf:y=>`${bn(y.bereich)} · ${y.art==="cl"?"CL":"Pos."} ${y.nr}`}));
  const weg=()=>el.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("an",b.dataset.w===W)); weg();
  el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ W=b.dataset.w; if(!nurO) PWEG=W; $("#pF").textContent=""; weg(); });
@@ -903,16 +927,18 @@ function pruefPos(p,L,bn){
  $("#pErg").onclick=()=>geh({...VIEW,t:"ende",r:null}); if($("#pErg2")) $("#pErg2").onclick=$("#pErg").onclick; $("#pAus").onclick=()=>geh({s:"pruef",p:p.nr}); }
 function pruefEnde(p,L,bn){
  const g={ok:[],nein:[],spaeter:[],"":[]}; L.forEach(m=>g[(ENTW[m.ref]||{}).ergebnis||""].push(m)); const n=g.ok.length+g.nein.length, el=$("#inh");
- const z=(m,t)=>`<div class="pz"><span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${ENTW[m.ref]&&ENTW[m.ref].grund?`<br><span class="mut">Grund: ${esc(ENTW[m.ref].grund)}${(ENTW[m.ref].fotos||[]).length?` · ${ENTW[m.ref].fotos.length} Foto(s)`:""}</span>`:""}</span><a class="lk" data-r="${esc(m.ref)}">${t}</a></div>`;
+ const z=(m,t)=>{ const e=ENTW[m.ref]||{}, f=fotosVon(m), v=f.find(x=>!x.k), nh=f.filter(x=>x.k).pop(), th=(x,l)=>x?`<figure><img data-p="${esc(x.p)}" alt="${l}"><figcaption>${l}</figcaption></figure>`:`<figure class="leer"><span>kein Foto</span><figcaption>${l}</figcaption></figure>`;
+  return `<div class="ez"><div class="eth">${th(v,"vorher")}${th(nh,"nachher")}</div><div class="etx"><b>${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</b> · ${esc(m.text)}<div class="mut">${esc([m.raum,m.gewerk].filter(Boolean).join(" · "))}</div>${e.grund?`<div class="egr">Grund: ${esc(e.grund)}${(e.fotos||[]).length?` · ${e.fotos.length} Foto(s)`:""}</div>`:""}</div><button type="button" class="zweit klein" data-r="${esc(m.ref)}">${t}</button></div>`; };
+ const we=(A,t)=>{ const o=[]; A.forEach(m=>{ let x=o.find(y=>y.b===m.bereich); if(!x) o.push(x={b:m.bereich,a:[]}); x.a.push(m); }); return o.map(x=>`<div class="ewe">${esc(bn(x.b))} <span>${x.a.length} ${x.a.length===1?"Position":"Positionen"}</span></div>${x.a.map(m=>z(m,t)).join("")}`).join(""); };
  const oN=g.ok.filter(m=>!fotosVon(m).some(x=>x.k)).length;
  el.innerHTML=`<div class="pr"><h2>${VIEW.b?esc(bn(VIEW.b))+": ":""}Ihr Ergebnis</h2><p class="mut">Bitte kontrollieren und absenden.</p>
   <div class="pzahl"><div><b style="color:#2f6b46">${g.ok.length}</b>in Ordnung</div><div><b style="color:#9B2C2C">${g.nein.length}</b>nicht in Ordnung</div><div><b>${g.spaeter.length}</b>später entscheiden</div>${g[""].length?`<div><b>${g[""].length}</b>noch nicht geprüft</div>`:""}</div>
-  <div class="pkarte">${g.nein.length?`<h3>Nicht in Ordnung – geht zurück an IGF</h3>${g.nein.map(m=>z(m,"ändern")).join("")}`:""}
-   ${g.ok.length?`<details ${g.nein.length?"":"open"}><summary>${g.ok.length} ${g.ok.length===1?"Position":"Positionen"} in Ordnung${oN?`, davon ${oN} ohne Nachher-Foto`:""}</summary>${g.ok.map(m=>z(m,"ändern")).join("")}</details>`:""}
-   ${g.spaeter.length?`<h3>Später – bleibt offen</h3>${g.spaeter.map(m=>z(m,"jetzt prüfen")).join("")}`:""}
+  <div class="pkarte">${g.nein.length?`<h3>Nicht in Ordnung – geht zurück an IGF</h3>${we(g.nein,"ändern ›")}`:""}
+   ${g.ok.length?`<details ${g.nein.length?"":"open"}><summary>${g.ok.length} ${g.ok.length===1?"Position":"Positionen"} in Ordnung${oN?`, davon ${oN} ohne Nachher-Foto`:""}</summary>${we(g.ok,"ändern ›")}</details>`:""}
+   ${g.spaeter.length?`<h3>Später – bleibt offen</h3>${we(g.spaeter,"jetzt prüfen ›")}`:""}
    ${g[""].length?`<div class="pz"><span>${g[""].length} noch nicht geprüft – bleibt offen</span><a class="lk" id="pRest">weiter prüfen</a></div>`:""}</div>
   <div class="psend"><button class="gruen" id="pSend" ${n?"":"disabled"}>${n} ${n===1?"Ergebnis":"Ergebnisse"} absenden</button><span class="mut">${g.ok.length?ANN_TXT(g.ok.length)+" ":""}${FRIST_TXT}</span></div><div class="meldung" id="pF"></div></div>`;
- el.querySelectorAll("[data-r]").forEach(a=>a.onclick=()=>geh({...VIEW,t:"pos",r:a.dataset.r})); if($("#pRest")) $("#pRest").onclick=()=>geh({...VIEW,t:"pos",r:null});
+ el.querySelectorAll("[data-r]").forEach(a=>a.onclick=()=>geh({...VIEW,t:"pos",r:a.dataset.r})); fuelleBilder(el); if($("#pRest")) $("#pRest").onclick=()=>geh({...VIEW,t:"pos",r:null});
  $("#pSend").onclick=async()=>{ if(g.ok.length>1&&!await sicherGruppe(g.ok)) return; const b=$("#pSend"); b.disabled=true; b.textContent="Wird gesendet …"; const sid=uuid(), w=[...g.ok,...g.nein];
   const rows=w.map(m=>{ const e=ENTW[m.ref]; return {client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ:e.ergebnis==="ok"?"kaeufer_ok":"kaeufer_nein",herkunft:"leitwerk",sammel:w.length>1?sid:null,meldeweg:e.ergebnis==="ok"?e.weg:null,bemerkung:e.grund||null,fotos:e.fotos||[]}; });
   try{ await melden(rows); }catch(x){ if(x.weg) return abmelden(x.message,false); await ladeObjekt(p.nr).catch(()=>{}); await pruefSeite(); if($("#pF")) $("#pF").textContent="Nicht gesendet, es wurde nichts gespeichert: "+fehlerTxt(x); return; }
@@ -935,11 +961,11 @@ async function detail(p,bs,neu){
   const sb=m.status_basis||"offen", notiz=m.art==="cl"?d.bem:d.erlBem, kv=kvOf(m), ub=sb!=="offen"||d.erlDat?`<div class="verl ub"><div class="kopf2"><b>Stand aus der Abnahme-App übernommen</b> · <span class="mut">IGF</span></div>
    <div>${sb!=="offen"?`Status dort: <b>${esc(sb)}</b>`:"Status dort: offen"}${d.erlDat?` · erledigt am ${esc(d.erlDat)}`:""}</div>
    <div class="mut">${EXT()?"":sb!=="offen"?"Abgenommen bzw. erledigt vor Einführung der Meldungen; wer es dort eingetragen hat, ist in der Abnahme-App nicht festgehalten.":"Erledigt-Vermerk aus der Abnahme-App."}</div></div>`:"";
-  const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"bestätigt":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut zu bestätigen":"Bestätigung offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
-    ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${irr?"":kg==="ok"&&kv.typ==="kaeufer_ok"&&!ADM()?"":fristTxt(m)}</span></div>`:""}${irrBox}</div>`:"";
+  const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"angenommen":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut anzunehmen":"Annahme offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
+    ${KS()&&OK.includes(m.status)&&kg!=="ok"?'<div id="ewBox"></div>':""}${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">${ADM()?"Bestätigen …":"Annehmen …"}</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${irr?"":kg==="ok"&&kv.typ==="kaeufer_ok"&&!ADM()?"":fristTxt(m)}</span></div>`:""}${irrBox}</div>`:"";
   const bl=["admin","bauleitung"].includes(ICH.rolle), bem=`${m.bem_kaeufer?`<div class="box2"><b>Bemerkung${EXT()?" IGF":" (für Käufer sichtbar)"}:</b> ${esc(m.bem_kaeufer)}</div>`:""}${!EXT()&&notiz?`<div class="box2" style="border-left:3px solid #c9a227"><b>Interne Notiz (nur IGF):</b> ${esc(notiz)}</div>`:""}${bl?`<div class="kn"><button class="klein zweit" id="bkB">${m.bem_kaeufer?"Bemerkung für Käufer ändern …":"Bemerkung für Käufer …"}</button></div>`:""}`;
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
-   <div>${tag(m)}</div>${schritte(m)}<div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
+   <div>${tag(m)}</div>${schritte(m)}${bl&&!UEB&&["of","fr"].includes(gruppe(m))?`<div class="appbox"><div><b>Nächster Schritt: ${gruppe(m)==="fr"?"abnehmen":"freimelden bzw. abnehmen"}</b><br>Das erfolgt in der Abnahme-App – dort ${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)} öffnen.</div><a class="btn-app2" href="app.html?p=${encodeURIComponent(m.projekt)}" target="_blank" rel="noopener">In der Abnahme-App bearbeiten ›</a></div>`:""}<div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
    ${kbox}${!m.protokoll&&ICH.rolle==="admin"&&OK.includes(m.status)?`<div class="kn"><button class="klein zweit" id="kProt">lt. Protokoll kennzeichnen …</button></div>`:""}${m.protokoll?`<div class="box"><b>lt. unterschriebenem Abnahmeprotokoll erledigt:</b> ${esc(m.protokoll)}<div class="mut">Hinweis: keine Käuferbestätigung, nur Kennzeichnung.</div></div>`:""}
    ${bem}${m.stand?`<div class="box"><b>Stand IGF:</b> ${esc(m.stand)}</div>`:""}
    ${EXTERN.includes(ICH.rolle)?(m.freimeldung?`<div class="mut">Freimeldung: ${esc(kurzFm(m.freimeldung))}</div>`:""):`${m.freimeldung?`<div class="mut">Freimeldung: ${esc(m.freimeldung)}</div>`:""}${m.termin?`<div class="mut">Termin: ${esc(m.termin)}</div>`:""}${m.zutritt?`<div class="mut" style="color:#9B2C2C">${esc(m.zutritt)}</div>`:""}`}
@@ -966,7 +992,9 @@ async function detail(p,bs,neu){
   if(el._bvH) el.removeEventListener("click",el._bvH,true); el._bvH=e=>{ const i=e.target.closest(".thumbs img[data-p]"); if(!i) return; const k=fotosVon(L1[0]).findIndex(x=>x.p===i.dataset.p); if(k<0) return;
    e.stopPropagation(); e.preventDefault(); betrachter(L1,0,k,{kopf:x=>`${x.bereich_name||x.bereich} · ${x.art==="cl"?"CL":"Pos."} ${x.nr}`}); }; el.addEventListener("click",el._bvH,true);
   const kp=$("#kProt"); if(kp) kp.onclick=()=>protokollKennz(p,m,neu);
-  const ko=$("#kOk"), kn=$("#kNein"); if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
+  const ko=$("#kOk"), kn=$("#kNein"); if($("#ewBox")) (async()=>{ try{ if(ENTW_P!==p.nr) await ladeEntwurf(p.nr); const e=ENTW[m.ref], b=$("#ewBox"); if(!b||!e||!["ok","nein"].includes(e.ergebnis)) return; const n=Object.values(ENTW).filter(x=>["ok","nein"].includes(x.ergebnis)).length;
+   b.innerHTML=`<div class="pnoch"><span><b>Gemerkt: ${ENTW_TXT[e.ergebnis]} – noch nicht an IGF gesendet.</b> ${n>1?`Insgesamt ${n} Entscheidungen gemerkt. `:""}Wirksam erst mit „absenden“.</span><button class="klein" id="ewErg">Ergebnis ansehen und absenden ›</button></div>`; $("#ewErg").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"}); }catch(x){} })();
+  if(ko) ko.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_ok",neu); if(kn) kn.onclick=()=>kaeuferEinzeln(p,m,"kaeufer_nein",neu);
  }catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler: ${esc(e.message)}</p>`; } }
 
 /* ---------- Nutzer und Objekte (nur Admin, Migration 20) ---------- */
@@ -1528,7 +1556,7 @@ function uebPfeil(z,neu){ let p=$("#uebPfeil");
  else if(p.style.transform!==pos) p.style.transition="none"; // gleiches Ziel: ohne Nachziehen setzen
  p.className="an "+r; if(p.style.transform!==pos) p.style.transform=pos;
  if(!neu) requestAnimationFrame(()=>{ p.style.transition=""; }); }
-function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
+function uebLeeren(){ P=[]; M={}; BER={}; GES={}; FREI={}; KV={}; AUS={}; ENTW={}; ENTW_P=null; LETZT=null; AUSW=false; SEL=new Set(); MF={p:""}; EF.p=""; Object.values(URLS).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URLS={}; }
 async function uebStart(rolle){ uebTonBereit(); // noch im Klick: iPhone gibt den Ton sonst nicht frei
  if(UEB) await uebEnde(true); if(BEG) begEnde(true);
  const ich=ICH, ichU={...ICH,rolle:rolle==="intern"?ICH.rolle:rolle,leitwerk_frei:true,erstbewertung:rolle==="intern"?(ICH.erstbewertung||ICH.rolle==="admin"):false};
