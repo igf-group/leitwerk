@@ -186,7 +186,7 @@ function itemElAb(it){
     <div class="vorn"><div><h4>Foto Abnahme (vorher)</h4><div class="thumbs" data-t="v"></div></div>
      <div class="nach"><h4>Foto nach Beseitigung</h4><div class="thumbs" data-t="n"></div>
       <div class="row"><button class="btn pri" data-a="cam">Foto nachher</button><button class="btn" data-a="file">aus Datei</button></div></div></div>
-    <span class="lab" style="margin-top:6px">Bemerkung zur Beseitigung<button type="button" class="mic" data-mic>Sprechen</button></span><textarea data-k="erlBem" placeholder="z. B. nachgespachtelt und gestrichen">${esc(it.erlBem)}</textarea>
+    <span class="lab" style="margin-top:6px">${CFG.online?"Interne Notiz (nur IGF)":"Bemerkung zur Beseitigung"}<button type="button" class="mic" data-mic>Sprechen</button></span><textarea data-k="erlBem" placeholder="z. B. nachgespachtelt und gestrichen">${esc(it.erlBem)}</textarea>${bkHtml(it.id)}
     <div class="row">${it.done?`<span class="done-line">✓ erledigt am ${esc(it.erlDat||"")}</span><button class="btn" data-a="reopen">wieder öffnen</button>`:`<button class="btn bigok" data-a="ok">✓ Als erledigt markieren</button>`}<button class="btn" data-a="next">Nächste offene ›</button>${isOL(it)?`<button class="btn" data-a="vo">im Plan verorten</button>`:""}</div>
   </div>`;
   { const vo=d.querySelector('[data-a="vo"]'); if(vo) vo.onclick=e=>{ e.preventDefault(); PLM={t:"vo",id:it.id,k:cur}; render(); select(it.id); toast("Jetzt die Stelle im Grundriss antippen"); }; }
@@ -472,6 +472,10 @@ const fpPh=p=>String(p).length+":"+String(p).slice(-64);
 function pUnion(a,b){ const out=(a||[]).slice(), has=new Set(out.map(fpPh)); (b||[]).forEach(p=>{ const f=fpPh(p); if(!has.has(f)){ has.add(f); out.push(p); } }); return out; }
 function sameObj(a,b){ return sigOf(a,["mod"])===sigOf(b,["mod"]); }
 function takeAll(l,r,keep){ const kv={}; (keep||[]).forEach(k=>kv[k]=l[k]); Object.keys(l).forEach(k=>delete l[k]); Object.assign(l,clone(r)); (keep||[]).forEach(k=>{ if(kv[k]!==undefined) l[k]=kv[k]; }); }
+// Bemerkung für den Käufer (FS 17.12.2026, Punkt 21): Protokolle drucken online nur den in Leitwerk freigegebenen Text (maengel.bem_kaeufer);
+// erlBem/bem ist die interne Notiz (Zwischenstände, Vermerke) und steht nie im Protokoll. Offline-Apps ohne Datenbank unverändert.
+const bemK=(ref,alt)=>CFG.online?((window.BK&&window.BK[ref])||""):(alt||"");
+const bkHtml=ref=>CFG.online?`<div class="bkz" style="font-size:.85em;color:#556;margin:2px 0 8px">${bemK(ref)?`<b>Für den Käufer sichtbar:</b> ${esc(bemK(ref)).replace(/\n/g,"<br>")}`:"Für den Käufer ist keine Bemerkung freigegeben (Freigabe in Leitwerk)."}</div>`:"";
 function txtMerge(a,b,lab){ a=a||""; b=b||""; if(!b||a.includes(b)) return a; if(!a||b.includes(a)) return b; return a+"\n["+lab+"] "+b; }
 function mergeItems(L,R,st,ren,lab,photoKeys){ const byId=new Map(L.map(i=>[i.id,i])); const nos=new Set(L.map(i=>+i.no)); let mx=Math.max(0,...L.map(i=>+i.no||0),...(R||[]).map(i=>+i.no||0));
   const n0=L.length; (R||[]).forEach(r=>{ const l=byId.get(r.id);
@@ -742,7 +746,7 @@ async function buildMP(o){
       <div class="mpp"><div class="rpplan"><img src="${planS}">${rms}${pins}</div></div></div>`;
     let rows=""; for(const i of its){ const v=(i.photos||[]), na=(i.photosNach||[]); const vb=await mpBilder(v.slice(0,fo),420,0.5), nb=await mpBilder(na.slice(0,fo),420,0.5);
       const zus=[i.zt?"kein Zutritt: "+i.zt:"",i.tm?"Termin: "+i.tm:""].filter(Boolean).map(x=>`<br><small>${esc(x)}</small>`).join("");
-      rows+=`<tr class="${mpSt(i)}"><td><span class="mpn ${mpSt(i)}">${i.no}</span></td><td>${esc(roomLabel(i,k))}${HATL()?`<br><small style="color:#556">${esc(herkTxt(i))}</small>`:""}</td><td>${esc(i.text).replace(/\n/g,"<br>")}${i.erlBem?`<div class="mpb"><b>Beseitigung:</b> ${esc(i.erlBem).replace(/\n/g,"<br>")}</div>`:""}</td><td>${esc(i.gewerk||"–")}</td><td>${esc(i.bis||"")}</td><td>${stTxt(i)}${zus}</td>
+      rows+=`<tr class="${mpSt(i)}"><td><span class="mpn ${mpSt(i)}">${i.no}</span></td><td>${esc(roomLabel(i,k))}${HATL()?`<br><small style="color:#556">${esc(herkTxt(i))}</small>`:""}</td><td>${esc(i.text).replace(/\n/g,"<br>")}${bemK(i.id,i.erlBem)?`<div class="mpb"><b>Beseitigung:</b> ${esc(bemK(i.id,i.erlBem)).replace(/\n/g,"<br>")}</div>`:""}</td><td>${esc(i.gewerk||"–")}</td><td>${esc(i.bis||"")}</td><td>${stTxt(i)}${zus}</td>
         <td class="mpph">${vb.map(p=>`<img src="${p}">`).join("")}${v.length>vb.length?`<small>${vb.length?"+"+(v.length-vb.length)+" weitere":v.length+" Foto(s)"}</small>`:""}${v.length?"":"<small>–</small>"}</td><td class="mpph">${nb.map(p=>`<img src="${p}">`).join("")}${na.length>nb.length?`<small>${nb.length?"+"+(na.length-nb.length)+" weitere":na.length+" Foto(s)"}</small>`:""}${na.length?"":"<small>–</small>"}</td></tr>`; }
     h+=`<div class="rp mp">${kopf(titel(k))}<h4>Positionen (${n})</h4><table class="mpt"><colgroup><col style="width:9mm"><col style="width:27mm"><col style="width:64mm"><col style="width:24mm"><col style="width:20mm"><col style="width:25mm"><col style="width:55mm"><col style="width:55mm"></colgroup>
       <thead><tr><th>Nr.</th><th>Raum</th><th>Mangel / Restarbeit</th><th>Gewerk</th><th>bis</th><th>Status</th><th>Fotos vorher</th><th>Fotos nachher</th></tr></thead><tbody>${rows}</tbody></table>${mpBemH(k)}${vmHtml(k)}</div>`+await anh(k,its); }
@@ -751,7 +755,7 @@ async function buildMP(o){
       const cls=erl?"ok":(st==="Restarbeit"||x.fm?"fm":"of"); const vb=await mpBilder((c.bilder||[]).slice(0,fo).map(b=>GUT[b]),420,0.5), nb=await mpBilder((x.photos||[]).slice(0,fo),420,0.5);
       rows+=`<tr class="${cls}"><td><span class="mpg ${cls}"><small>Gutachten ${esc(sv)}</small><br>Pos. ${esc(c.nr)}</span></td><td><b>${esc(c.ti)}</b>${c.z?`<br><small class="mpm">Ziff. ${esc(c.z)}</small>`:""}${c.stand?`<br><small class="mpm">Stand IGF: ${esc(c.stand)}</small>`:""}</td>
         <td class="mpph">${vb.map(p=>`<img src="${p}">`).join("")}</td><td class="mpph">${nb.map(p=>`<img src="${p}">`).join("")}${(x.photos||[]).length>nb.length?`<small>+${(x.photos||[]).length-nb.length} weitere</small>`:""}</td>
-        <td><b>${esc(st?clStLabel(st):"offen")}</b>${x.fm?`<br><small>freigemeldet ${esc(x.fm.dat||"")}</small>`:""}${x.bis?"<br>bis "+esc(x.bis):""}${x.bem?"<br>"+esc(x.bem).replace(/\n/g,"<br>"):""}</td></tr>`; }
+        <td><b>${esc(st?clStLabel(st):"offen")}</b>${x.fm?`<br><small>freigemeldet ${esc(x.fm.dat||"")}</small>`:""}${x.bis?"<br>bis "+esc(x.bis):""}${bemK("cl:"+c.nr,x.bem)?"<br>"+esc(bemK("cl:"+c.nr,x.bem)).replace(/\n/g,"<br>"):""}</td></tr>`; }
     if(clN){ toc.push(`<tr><td>${esc(clTitle())}</td><td class="r">${clN}</td><td class="r">${clOf}</td></tr>`);
       h+=`<div class="rp mp">${kopf(esc(clTitle()))}<table class="mpt"><colgroup><col style="width:30mm"><col style="width:62mm"><col style="width:55mm"><col style="width:55mm"><col style="width:75mm"></colgroup><thead><tr><th>Pos.</th><th>Punkt</th><th>Foto vorher (Gutachten)</th><th>Foto nachher</th><th>Ergebnis / Bemerkung</th></tr></thead><tbody>${rows}</tbody></table>
       ${mpClOhne()?`<p>${esc(mpClOhne())}</p>`:""}${S.cl.bem?`<p><b>Weitere Feststellungen:</b> ${esc(S.cl.bem).replace(/\n/g,"<br>")}</p>`:""}</div>`; } }
@@ -919,7 +923,7 @@ async function mpPdf(o){
       const st=i.done?[{s:"erledigt",bold:true},...(i.erlDat?[{s:"am "+i.erlDat}]:[])]:i.fm?[{s:"freigemeldet",bold:true},...(i.fm.dat?[{s:i.fm.dat}]:[]),...(i.fm.von?[{s:i.fm.von,size:7}]:[]),{s:"Abnahme offen",size:7}]:[{s:"offen",bold:true},...(isOver(i)?[{s:"überfällig",bold:true,color:"#c0392b"}]:[])];
       if(i.zt) st.push({s:"kein Zutritt: "+i.zt,size:7}); if(i.tm) st.push({s:"Termin: "+i.tm,size:7});
       const mo=(L,b)=>L.length>b.length?(b.length?`+${L.length-b.length} weitere`:`${L.length} Foto(s)`):"";
-      rows.push({bg:FARBE[cls],cells:[{badge:i.no,cls},[{s:roomLabel(i,k)},...(HATL()?[{s:herkTxt(i),size:7,color:"#556"}]:[])],[{s:i.text||""},...(i.erlBem?[{s:"Beseitigung: "+i.erlBem,size:7.5,color:"#2e6b30"}]:[])],[{s:i.gewerk||"–"}],[{s:i.bis||""}],st,{imgs:vb,more:mo(v,vb)},{imgs:nb,more:mo(na,nb)},...(gw?[null]:[])]}); } return rows; };
+      rows.push({bg:FARBE[cls],cells:[{badge:i.no,cls},[{s:roomLabel(i,k)},...(HATL()?[{s:herkTxt(i),size:7,color:"#556"}]:[])],[{s:i.text||""},...(bemK(i.id,i.erlBem)?[{s:"Beseitigung: "+bemK(i.id,i.erlBem),size:7.5,color:"#2e6b30"}]:[])],[{s:i.gewerk||"–"}],[{s:i.bis||""}],st,{imgs:vb,more:mo(v,vb)},{imgs:nb,more:mo(na,nb)},...(gw?[null]:[])]}); } return rows; };
     if(gw){ kopf(kt(k)); D.text(M,y+8,`${n} Position${n===1?"":"en"} · offen ${of}${fm?" · freigemeldet "+fm:""} · erledigt ${ok}${bzLabel(k)?" · "+bzLabel(k):""} · Pin rot = offen, gelb = freigemeldet, grün = erledigt${its.some(isOL)?" · Pin „Liste“ = Positionen ohne Ort":""}`,8,{color:"#444444"}); y+=mm(4.5);
       y=await pinPlan(y,mm(78))+mm(3); if(UNT-y<mm(35)) kopf(kt(k));
       tabelle([{t:"Nr.",w:9},{t:"Raum",w:23},{t:"Mangel / Restarbeit",w:56},{t:"Gewerk",w:22},{t:"bis",w:18},{t:"Status",w:22},{t:"Fotos vorher",w:54},{t:"Fotos nachher",w:54},{t:"erledigt am",w:20}],await zeilen(),()=>kopf(kt(k)),true); vmPdf(k,()=>kopf(kt(k))); continue; }
@@ -933,7 +937,7 @@ async function mpPdf(o){
   if(clRows.length){ kopf(clTitle()); const rows=[];
     for(const [c,x,st,erl] of clRows){ const cls=erl?"ok":(st==="Restarbeit"||x.fm?"fm":"of"), vb=await mpBilder((c.bilder||[]).slice(0,fo).map(b=>GUT[b]),420,0.5), ph=x.photos||[], nb=await mpBilder(ph.slice(0,fo),420,0.5);
       rows.push({bg:FARBE[cls],cells:[{tag:["Gutachten "+sv,"Pos. "+c.nr],col:{ok:"#2e7d4f",fm:"#b8860b",of:"#1f5fa8"}[cls]},[{s:c.ti,bold:true},...(c.z?[{s:"Ziff. "+c.z,size:7,color:"#777777"}]:[]),...(c.stand?[{s:"Stand IGF: "+c.stand,size:7,color:"#777777"}]:[])],
-        {imgs:vb,more:""},{imgs:nb,more:ph.length>nb.length?`+${ph.length-nb.length} weitere`:""},[{s:st?clStLabel(st):"offen",bold:true},...(x.fm?[{s:"freigemeldet "+(x.fm.dat||""),size:7}]:[]),...(x.bis?[{s:"bis "+x.bis}]:[]),...(x.bem?[{s:x.bem}]:[])]]}); }
+        {imgs:vb,more:""},{imgs:nb,more:ph.length>nb.length?`+${ph.length-nb.length} weitere`:""},[{s:st?clStLabel(st):"offen",bold:true},...(x.fm?[{s:"freigemeldet "+(x.fm.dat||""),size:7}]:[]),...(x.bis?[{s:"bis "+x.bis}]:[]),...(bemK("cl:"+c.nr,x.bem)?[{s:bemK("cl:"+c.nr,x.bem)}]:[])]]}); }
     tabelle([{t:"Pos.",w:30},{t:"Punkt",w:62},{t:"Foto vorher (Gutachten)",w:55},{t:"Foto nachher",w:55},{t:"Ergebnis / Bemerkung",w:75}],rows,()=>kopf(clTitle()),true); absatz(mpClOhne(),8.5,()=>kopf(clTitle())); absatz(S.cl.bem?"Weitere Feststellungen: "+S.cl.bem:"",8.5,()=>kopf(clTitle())); }
   // ---- Abschluss
   if(gw){ const at=`Rückmeldung – Gewerk ${gwT}`; kopf(at); D.text(M,y+9,`Stand der Liste: ${heute} · Abnahme vom ${S.datum}`,9); y+=mm(6);
@@ -985,7 +989,7 @@ async function gwPdf(){ const L=alFilter(); if(!L.length){ toast("Keine Position
       const planS=await small(PLANS[k].src,1300,0.6);
       const pins=its.filter(i=>!isOL(i)).map(i=>`<div class="pin${i.done?" done":""}" style="left:${i.x*100}%;top:${i.y*100}%">${i.no}</div>`).join("")+olPinHtml(k,its);
       const rms=(ROOMS[k]||[]).map(r=>`<div class="room" style="left:${r.x*100}%;top:${r.y*100}%;${r.a?"background:#6b4fa0":""}">${rp(k)}${r.n}</div>`).join("");
-      const rows=its.map(i=>`<tr><td><b>${i.no}</b></td><td>${esc(roomLabel(i,k))}</td><td>${esc(i.text).replace(/\n/g,"<br>")}${i.erlBem?"<br><i>Beseitigung: "+esc(i.erlBem)+"</i>":""}</td><td>${esc(i.bis)}</td><td>${i.done?"erledigt"+(i.erlDat?"<br>"+esc(i.erlDat):""):(isOver(i)?"überfällig":"offen")}</td><td>${(i.photos||[]).length}/${(i.photosNach||[]).length}</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td></tr>`).join("");
+      const rows=its.map(i=>`<tr><td><b>${i.no}</b></td><td>${esc(roomLabel(i,k))}</td><td>${esc(i.text).replace(/\n/g,"<br>")}${bemK(i.id,i.erlBem)?"<br><i>Beseitigung: "+esc(bemK(i.id,i.erlBem))+"</i>":""}</td><td>${esc(i.bis)}</td><td>${i.done?"erledigt"+(i.erlDat?"<br>"+esc(i.erlDat):""):(isOver(i)?"überfällig":"offen")}</td><td>${(i.photos||[]).length}/${(i.photosNach||[]).length}</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td></tr>`).join("");
       let figs=""; for(const i of its){ const v=[],n=[]; for(const p of (i.photos||[])) v.push(await small(p,900,0.55)); for(const p of (i.photosNach||[])) n.push(await small(p,900,0.55));
         figs+=v.map((p,j)=>`<figure><img src="${p}"><figcaption><b>Pos. ${i.no}</b> Foto ${j+1}/${v.length} vorher · ${esc(roomLabel(i,k))} · ${esc((i.text||"").slice(0,70))}</figcaption></figure>`).join("")
             +n.map((p,j)=>`<figure class="n"><img src="${p}"><figcaption><b>Pos. ${i.no}</b> nachher ${j+1}/${n.length}${i.erlDat?" ("+esc(i.erlDat)+")":""}</figcaption></figure>`).join(""); }
@@ -1018,7 +1022,7 @@ function renderCL(){ const L=$("#clList"); L.innerHTML="";
       <div class="vor">${vor}</div>
       <div><div class="stb">${CL_ST.map(([s,l])=>`<button type="button" data-s="${s}" class="${o.st===s?"on":""}">${l}</button>`).join("")}</div>
       <label>erledigt bis<input type="date" data-k="bis" value="${iso(o.bis)}"></label>
-      <span class="lab">Bemerkung<button type="button" class="mic">Sprechen</button></span><textarea data-k="bem" rows="2">${esc(o.bem)}</textarea>
+      <span class="lab">${CFG.online?"Interne Notiz (nur IGF)":"Bemerkung"}<button type="button" class="mic">Sprechen</button></span><textarea data-k="bem" rows="2">${esc(o.bem)}</textarea>${bkHtml("cl:"+c.nr)}
       <div class="thumbs"></div>
       <div class="row"><button class="btn pri" data-a="cam">Foto nachher aufnehmen</button><button class="btn" data-a="file">Foto aus Datei</button></div></div></div>`;
     d.querySelectorAll(".stb button").forEach(b=>b.onclick=()=>{ const setz=()=>{ o.st=(o.st===b.dataset.s)?"":b.dataset.s; save(); renderCL(); tabs(); };
@@ -1457,10 +1461,11 @@ const ON=(()=>{
 
   async function holen(voll){ if(!SB.ses()||aus||holen.busy) return; holen.busy=true; try{ await holen2(voll); } finally{ holen.busy=false; } }
   async function holen2(voll){ if(!(await sitzungOk())){ anzeigen(); return; }
+    if(!meta.bk){ meta.bk={}; voll=true; } window.BK=meta.bk;   // freigegebene Bemerkungen für den Käufer (nur Anzeige und Protokoll)
     const ab=(!voll&&meta.seit)?`&aktualisiert=gt.${enc(new Date(new Date(meta.seit).getTime()-30000).toISOString())}`:"";
     const r1=await api("GET",`/rest/v1/maengel?projekt=eq.${enc(NR)}&select=*&order=aktualisiert.asc${ab}`), r2=await api("GET",`/rest/v1/app_stand?projekt=eq.${enc(NR)}&select=*${ab}`);
     if(!r1.ok||!r2.ok) throw fail(r1.ok?r2:r1,"Laden");
-    let n=0, seit=meta.seit; for(const r of [...r2.j,...r1.j]){ if(anwenden(r)) n++; if(!seit||r.aktualisiert>seit) seit=r.aktualisiert; }
+    let n=0, seit=meta.seit; for(const r of [...r2.j,...r1.j]){ if(r.ref!==undefined&&(r.bem_kaeufer||"")!==(meta.bk[r.ref]||"")){ if(r.bem_kaeufer) meta.bk[r.ref]=r.bem_kaeufer; else delete meta.bk[r.ref]; n++; } if(anwenden(r)) n++; if(!seit||r.aktualisiert>seit) seit=r.aktualisiert; }
     meta.seit=seit;
     if(voll||Date.now()-(holen.ref||0)>60000){ holen.ref=Date.now();   // auf anderen Geräten gelöschte Positionen
       const rr=await api("GET",`/rest/v1/maengel?projekt=eq.${enc(NR)}&art=eq.pos&select=ref`); if(rr.ok){ const da=new Set(rr.j.map(x=>x.ref));
@@ -1685,7 +1690,7 @@ const ON=(()=>{
     ["#kkFZ","#kkFA","#kkFS"].forEach(s=>$(s).onchange=kkAZeigen); $("#kkCsv").onclick=kkCsv; $("#kkAZu").onclick=()=>$("#dlgKKA").close();
     kkLeiste(); }
 
-  async function start(){ meta=Object.assign(meta,await dbGet("onmeta")||{}); Q=await dbGet("onq")||[]; try{ nutzer=JSON.parse(localStorage.getItem("igfon_nutzer")||"null"); }catch(e){}
+  async function start(){ meta=Object.assign(meta,await dbGet("onmeta")||{}); window.BK=meta.bk||{}; Q=await dbGet("onq")||[]; try{ nutzer=JSON.parse(localStorage.getItem("igfon_nutzer")||"null"); }catch(e){}
     const css=document.createElement("style"); css.textContent=".on-st{font-size:14px;font-weight:600}.on-st.ok{background:#e8f5e9;color:#1b5e20;border-color:#2e7d32}.on-st.warn{background:#f6c343;color:#222}.on-st.err{background:#c0392b;color:#fff}"; document.head.appendChild(css);
     document.body.insertAdjacentHTML("beforeend",`<dialog id="dlgOn"><div class="in" style="min-width:min(440px,90vw)"><p><b>Anmeldung ${esc(NR)}</b><br><small>Gemeinsamer Stand aus der Datenbank. Ohne Netz arbeitest du weiter; gespeichert wird, sobald wieder Verbindung besteht.</small></p>
       <div id="onFelder"><label>E-Mail<input id="onMail" type="email" style="width:100%"></label><label>Passwort<input id="onPw" type="password" style="width:100%"></label></div><p id="onDlgSt" style="font-size:13px;color:var(--mut)"></p>
