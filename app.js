@@ -1744,5 +1744,9 @@ $("#mAbn").onclick=()=>modeWahl("abn"); $("#mAb").onclick=()=>modeWahl("ab"); $(
 $("#fSt").onchange=e=>{FST=e.target.value; render();}; $("#fGw").onchange=e=>{FGW=e.target.value; render();};
 $("#bNext").onclick=()=>nextOpen(selId||"");
 ["aSt","aGw","aBe"].forEach(id=>$("#"+id).onchange=renderAL); $("#bGwPdf").onclick=gwPdf;
-(async()=>{ await openDB(); S=await dbGet("state")||fresh(); init2(); if(!idb) toast("Achtung: Browser-Speicher nicht verfügbar – regelmäßig Sicherung speichern"); })();
+/* Sprung aus Leitwerk direkt in einen Mangel (app.html?p=…&r=<ref>): Mängelabarbeitung, Bereich öffnen, Position markieren */
+function springeZu(ref){ if(ref.startsWith("cl:")){ showCL(); return; } let n=0; const t=setInterval(()=>{ const f=findItem(ref); n++;
+  if(f){ clearInterval(t); if(MODE!=="ab") setMode("ab"); FST=f.it.done?"":"o"; FGW=""; try{ $("#fSt").value=FST; $("#fGw").value=""; }catch(e){} cur=f.k; selId=ref; showMain(); render(); setTimeout(()=>{ select(ref); const e=$("#it_"+ref); if(e){ e.scrollIntoView({block:"center"}); e.classList.add("lwSprung"); setTimeout(()=>e.classList.remove("lwSprung"),4000); } },120); toast(`${TABN(f.k)} · Pos. ${f.it.no} geöffnet`); }
+  else if(n>=60){ clearInterval(t); toast("Position nicht gefunden – bitte in der Liste suchen"); } },300); }
+(async()=>{ await openDB(); S=await dbGet("state")||fresh(); init2(); if(window.LW&&LW.REF) springeZu(LW.REF); if(!idb) toast("Achtung: Browser-Speicher nicht verfügbar – regelmäßig Sicherung speichern"); })();
 window.addEventListener("beforeunload",()=>{ stampMods(); if(idb) dbPut("state",S); });

@@ -7,7 +7,7 @@ const SB="https://nsmpdpvlrgkmjjpxvwlw.supabase.co";
 const KEY="sb_publishable_7t4LreFuSLby4nNzJe_kEQ_tArlNadD";
 const SK="igfsb_ses";   // gemeinsame Sitzung von Leitwerk-Übersicht und App (gleiche Adresse)
 const enc=encodeURIComponent;
-const P=new URLSearchParams(location.search).get("p")||"";
+const P=new URLSearchParams(location.search).get("p")||"", REF=new URLSearchParams(location.search).get("r")||"";   // r: Position, in die gesprungen wird (aus Leitwerk)
 const box=document.createElement("div");
 box.id="lwLaden"; box.innerHTML='<div><b>IGF Leitwerk</b><br><span id="lwLadenTxt">Objekt wird geladen …</span></div>';
 document.body.appendChild(box);
@@ -47,7 +47,7 @@ async function bildData(pfad){ const t=await token(); const r=await fetch(SB+"/s
   const cfg=Object.assign({},od.cfg);
   cfg.app=Object.assign({},cfg.app||{},{version:ver,stand:new Date(od.aktualisiert).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(",","")});
   cfg.online=true; cfg.leitwerk=true; cfg.sync={url:SB,key:KEY}; cfg.speicherName=(cfg.speicherName||("igf"+P.replace(/\W/g,"")))+"lw";
-  window.LW={CFG:cfg,PLANS,ROOMS:od.rooms||{},FLOORS,CHECK:od.check||[],GUT,GUTPFAD,NUTZER:nu};
+  window.LW={REF,CFG:cfg,PLANS,ROOMS:od.rooms||{},FLOORS,CHECK:od.check||[],GUT,GUTPFAD,NUTZER:nu};
   // Anmeldung an die App übergeben (gleiche Sitzung, keine zweite Anmeldung)
   localStorage.setItem("igfsb_mail",SES.email);
   localStorage.setItem("igfon_nutzer",JSON.stringify({name:nu.name,kuerzel:nu.kuerzel,rolle:nu.rolle}));
