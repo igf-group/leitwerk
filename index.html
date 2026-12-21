@@ -50,6 +50,12 @@ button.zweit{background:#fff;color:var(--anth);border:1px solid var(--g3)}
 .zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zahl{background:var(--hell);border-radius:4px;padding:6px 4px;text-align:center}.zahl b{display:block;font-size:19px;font-weight:normal}.zahl span{font-size:11px;color:var(--g2)}
 .zahl.of b{color:#9B2C2C}.zahl.fr b{color:#2F5D8A}.zahl.er b{color:#4F7A5A}
 .balken{height:6px;border-radius:3px;background:#f3e3e3;overflow:hidden;margin-top:10px;display:flex}.balken i{display:block;height:100%}
+.zahlen.pz{display:flex;gap:0;align-items:stretch}
+.zahlen.pz .zahl{flex:1;min-width:0}
+.zahlen.pz .zahl span{display:block;line-height:1.25}
+.pf{align-self:center;font-style:normal;color:var(--g2);padding:0 2px;font-size:18px}
+.kacheln:not(.kk){grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.zahl.kb b{color:#1f5b3a}
 .zusatz{font-size:12px;color:var(--g2);margin-top:8px}
 .links2{margin-top:26px;font-size:13px;color:var(--g2)}.links2 a{color:var(--anth);margin-right:16px}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.filter select,.filter input{width:auto;margin:0;padding:7px 9px;font-size:14px}.filter input{flex:1;min-width:160px}
@@ -212,6 +218,9 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
 .schr .x{background:#f1f2f2;color:#8a8b90;box-shadow:inset 0 0 0 1px #d5d8d8}
 .ergl{background:#eaf4ed;border-left:6px solid #2f6b46;border-radius:6px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:15px}.ergl>div{flex:1;min-width:220px}.ergk{display:flex;gap:6px;flex-wrap:wrap}
 .kwart{background:#fdf1e0;border-left:6px solid #c77a1a;border-radius:6px;padding:20px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 14px;max-width:1200px;cursor:pointer}.kwart b{font-size:27px;font-weight:400;display:block;line-height:1.25}.kwart>div{flex:1;min-width:240px}.kwart button{width:auto}
+.irrb{background:#fdf1df;border-left:5px solid #C67A1E;padding:8px 12px;margin:10px 0 0;border-radius:0}
+.eing-l.irr{border-left-color:#C67A1E}
+.kwart .gem{display:inline;font-size:16px;font-weight:700;color:#8a4b0c}
 .kwart.leer{background:#eaf4ed;border-left-color:#2f6b46;cursor:default}.kwart.klein2{padding:13px 18px;cursor:default}.kwart.klein2 b{font-size:20px}
 .reiter{display:flex;flex-wrap:wrap;border-bottom:2px solid #43444C;margin-bottom:10px}.reiter button{width:auto;background:transparent;color:var(--g2);border-radius:6px 6px 0 0;padding:10px 13px;font-size:15px;letter-spacing:0}.reiter button:hover{background:var(--hell)}.reiter button i{font-style:normal;border-radius:12px;padding:1px 9px;margin-left:6px;background:#e3e6e6;color:#43444C;font-size:14px}.reiter .akt{background:#43444C;color:#fff}.reiter .akt:hover{background:#43444C}.reiter .akt i.w{background:#f0a13a}
 .kl .liste{max-height:none;overflow:visible}.kl .grp{top:60px}.kl .eintrag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}.kl .eintrag.mk{grid-template-columns:34px minmax(0,1fr) auto}.kl .eintrag.sel{background:#e5f0e8}
@@ -302,6 +311,27 @@ body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;point
 body .lia-oberflaeche .lia-ui-ueb{display:block;width:100%;text-align:left;background:#fdf3e6;border:1px solid #e9c48f;border-radius:4px;color:#43444c;padding:10px;margin:0 0 10px;font-size:15px}
 body .lia-oberflaeche .lia-ui-ueb small{display:block;font-size:12.5px;color:#6f7076;margin-top:2px}
 body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
+/* Rollenfarben (FS 21.12.2026): Käuferseite blau · IGF/Vivendi anthrazit · wartet auf Käuferseite orange */
+.rreihe{display:flex;align-items:stretch}
+.rg{display:flex;flex-direction:column;min-width:0}
+.band{font-size:11px;color:#fff;text-align:center;padding:2px 0;border-radius:4px 4px 0 0;letter-spacing:.3px;white-space:nowrap;overflow:hidden}
+.band.k{background:#2F5D8A}.band.g{background:#4a4f57}
+.rbx{display:flex;gap:3px;flex:1}
+.rz{flex:1;min-width:0;background:#f1f2f3;text-align:center;padding:6px 3px;border:2px solid #4a4f57;border-top:0;border-radius:0 0 4px 4px}
+.rz b{display:block;font-size:21px;font-weight:normal;color:#4a4f57}.rz span{display:block;font-size:11.5px;color:#555;line-height:1.3}
+.rz.k{border-color:#2F5D8A}.rz.k b{color:#2F5D8A}.rz.g2 b{color:#6b7078}
+.rz.w{background:#fdf1df;border-color:#C67A1E}.rz.w b{color:#B8650F}.rz.w strong{color:#8a4b0c;font-weight:bold}
+.rz small{font-size:11px;color:#777}
+.rz .jp{margin-top:6px;width:auto;padding:4px 10px;background:#C67A1E;border-color:#C67A1E}
+.rreihe .pf{align-self:center;padding:14px 3px 0}
+.kacheln:not(.kk){grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.fl.of{border-color:#4a4f57;background:rgba(74,79,87,.12)} .fl.fr{border-color:#8a9099;background:rgba(138,144,153,.14)}
+.fl.er,.fl.zu{border-color:#C67A1E;background:rgba(198,122,30,.18)} .fl.kb{border-color:#2F5D8A;background:rgba(47,93,138,.18)} .fl.arb{border-color:#4a4f57;background:rgba(74,79,87,.12)}
+.pin2{background:#4a4f57} .pin2.fr{background:#8a9099} .pin2.er,.pin2.zu{background:#C67A1E} .pin2.kb{background:#2F5D8A} .pin2.arb{background:#4a4f57}
+.legende i.of,.legende i.arb{background:#4a4f57} .legende i.fr{background:#8a9099} .legende i.er,.legende i.zu{background:#C67A1E} .legende i.kb{background:#2F5D8A}
+.tag.of{background:#e4e5e7;color:#33373d} .tag.fr{background:#eceef0;color:#4a4f57} .tag.er{background:#fdf1df;color:#8a4b0c} .tag.kb{background:#2F5D8A;color:#fff}
+.kbox.ok{border-left-color:#2F5D8A;background:#eef3f8} .kbox.zu{border-left-color:#C67A1E}
+.reiter .akt i.w{background:#C67A1E}
 </style>
 <link rel="stylesheet" href="lia/lia-sphaere.css?v=1">
 <link rel="stylesheet" href="lia/lia-oberflaeche.css?v=1">
@@ -374,7 +404,7 @@ const MNR=n=>n?"M-"+String(n).padStart(3,"0"):"", ROLLE={kaeufer:"Käufer",sv:"S
 // nach Übergabe gemeldet (Migration 28): maengel.lw_nr/lw_von aus der Leitwerk-Meldung
 const lwTag=m=>m&&m.lw_nr?`<span class="tag lw" title="neuer Mangel, gemeldet über Leitwerk">nach Übergabe gemeldet · ${esc(ROLLE[m.lw_von]||"extern")} · ${MNR(m.lw_nr)}</span>`:"";
 const qE=nr=>EXT()?`/rest/v1/rpc/lw_meldungen?p_projekt=${enc(nr)}&`:`/rest/v1/meldungen?projekt=eq.${enc(nr)}&`;
-const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",notiz:"Zwischenstand",vermerk:"Vermerk"};
+const TYP={kaeufer_ok:"Käufer bestätigt",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",irrtum:"Irrtum gemeldet",notiz:"Zwischenstand",vermerk:"Vermerk"};
 const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
 let EOFF=0, MOFF=0, MNEU=0, KV={}, NWZ=false, EF={st:"offen",p:""};
@@ -479,10 +509,11 @@ const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 // Schilder (FS 16.12.): 1 = Stand IGF (gemeldet → freigemeldet vor Ort → abgenommen IGF), 2 = Stand Käufer
 const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
 function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
- const t1=g==="er"?`<span class="tag er">${KS()?"":"erledigt – "}abgenommen IGF</span>`:g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag">${ab?"erneut offen":"gemeldet – offen"}</span>`;
+ const t1=g==="er"?`<span class="tag er">${EXT()?"":"erledigt – "}abgenommen IGF</span>`:g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag of">${ab?"erneut offen":"gemeldet – offen"}</span>`;
  const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: bestätigt – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer bestätigt</span>'):'<span class="tag ko">Käufer: Bestätigung offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
  return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"&&!EXT()?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':"")+lwTag(m); }
-const LEG=lw=>(KS()?`<div class="legende"><i class="zu"></i>zu prüfen <i class="arb"></i>bei IGF in Arbeit <i class="ab"></i>abgelehnt <i class="kb"></i>bestätigt</div>`:`<div class="legende"><i class="of"></i>gemeldet – offen <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF <i class="kb"></i>vom Käufer bestätigt</div>`).replace("</div>",lw?' <i class="lwL"></i>nach Übergabe gemeldet</div>':"</div>");
+const ZU_T=()=>KS()?"wartet auf Ihre Annahme":"wartet auf Annahme durch Käufer"; // Hausverwaltung sieht die Käufersicht, prüft aber nicht selbst
+const LEG=lw=>(EXT()?`<div class="legende"><i class="zu"></i>${ZU_T()} <i class="arb"></i>bei IGF in Arbeit <i class="ab"></i>abgelehnt <i class="kb"></i>angenommen</div>`:`<div class="legende"><i class="of"></i>offen (IGF) <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF – wartet auf Käufer <i class="kb"></i>vom Käufer angenommen</div>`).replace("</div>",lw?' <i class="lwL"></i>nach Übergabe gemeldet</div>':"</div>");
 // Fortschritt je Position: 4 Schritte
 function schritte(m){ const g=gruppe(m), kg=kGr(m), st=g==="er"?(kg==="ok"?4:3):g==="fr"?2:1;
  const S=[["gemeldet","offen"],["freigemeldet",st>=2&&!m.freimeldung?"nicht erfasst":"vor Ort"],["abgenommen","IGF"],["Käufer",kg==="ok"?"bestätigt":"Bestätigung"]];
@@ -534,19 +565,27 @@ function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEa
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
  const warte=p=>(M[p.nr]||[]).filter(m=>kGr(m)==="zu").length;
- $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}" ${n?`data-w="${esc(p.nr)}"`:""}><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Bestätigung`:"Zurzeit nichts zu bestätigen"}</b>${esc(p.nr)} ${esc(p.name)}</div>${n?"<button>Jetzt prüfen ›</button>":""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${KS()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
-  if(KS()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const von=ICH.rolle==="kaeufer"?"von Ihnen":"vom Käufer";
-   return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
-   <div class="zahlen kz"><div class="zahl su"><b>${z.n}</b><span>Positionen insgesamt</span></div><div class="zahl zu"><b>${k.zu}</b><span>${von} zu prüfen</span></div><div class="zahl"><b>${k.arb}</b><span>bei IGF in Arbeit</span></div><div class="zahl ab"><b>${k.ab}</b><span>${von} abgelehnt</span></div><div class="zahl kb"><b>${k.kb}</b><span>${von} bestätigt</span></div></div>
-   <div class="balken" style="background:#d5d7d9"><i style="width:${w(k.kb)}%;background:#1f5b3a"></i><i style="width:${w(k.zu)}%;background:#e8a54b"></i><i style="width:${w(k.ab)}%;background:#9B2C2C"></i></div>
+ $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}" ${n?`data-w="${esc(p.nr)}"`:""}><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?"<button>Jetzt prüfen ›</button>":""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+  const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
+   gr=(r,t,inh,fl)=>`<div class="rg" style="flex:${fl||1}"><div class="band ${r}">${t}</div><div class="rbx">${inh}</div></div>`, bx=(c,n,t)=>`<div class="rz ${c}"><b>${n}</b><span>${t}</span></div>`, PF='<i class="pf">›</i>';
+  if(EXT()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const ks=KS(), sie=ks?"SIE":"KÄUFERSEITE";
+   return `${kopf}<div class="rreihe">${gr("k",sie,bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g","IGF / VIVENDI",bx("g",k.arb+k.ab,"in Arbeit"+(k.ab?`<br><small>davon ${k.ab} nach Ablehnung</small>`:""))+`<div class="rz w"><b>${k.zu}</b><span>von IGF abgenommen<br><strong>${ks?"warten auf Ihre Annahme":"warten auf Annahme durch Käufer"}</strong></span>${ks&&k.zu?`<button class="klein jp" data-jp="${esc(p.nr)}">Jetzt prüfen ›</button>`:""}</div>`,2)}${PF}${gr("k",sie,bx("k",k.kb,"angenommen"))}</div>
+   <div class="balken" style="background:#e5e6e8"><i style="width:${w(k.kb)}%;background:#2F5D8A"></i><i style="width:${w(k.zu)}%;background:#C67A1E"></i></div>
    <div class="zusatz">${k.kb} von ${z.n} Positionen abgeschlossen</div></div>`; }
-  return `<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc(p.ort||"")}</div>
-   <div class="zahlen"><div class="zahl"><b>${z.n}</b><span>Positionen</span></div><div class="zahl of"><b>${z.of}</b><span>offen</span></div><div class="zahl fr"><b>${z.fr}</b><span>freigemeldet</span></div><div class="zahl er"><b>${z.er}</b><span>abgenommen</span></div></div>
-   <div class="balken"><i style="width:${w(z.er)}%;background:#4F7A5A"></i><i style="width:${w(z.fr)}%;background:#6f97bf"></i></div>
-   <div class="zusatz">${[z.er?`Käufer bestätigt: ${z.kb} von ${z.er}`:"",z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
+  return `${kopf}<div class="rreihe">${gr("k","KÄUFERSEITE",bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g","IGF / VIVENDI",bx("g",z.of,"offen")+bx("g2",z.fr,"freigemeldet<br>Handwerker")+`<div class="rz w"><b>${z.er-z.kb}</b><span>abgenommen IGF<br><strong>warten auf Käufer</strong></span></div>`,3)}${PF}${gr("k","KÄUFERSEITE",bx("k",z.kb,"angenommen"))}</div>
+   <div class="balken" style="background:#e5e6e8"><i style="width:${w(z.kb)}%;background:#2F5D8A"></i><i style="width:${w(z.er-z.kb)}%;background:#C67A1E"></i><i style="width:${w(z.fr)}%;background:#8a9099"></i></div>
+   <div class="zusatz">${[z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div></div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
   <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
  $("#inh").querySelectorAll("[data-w]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.w,f:{k:"zu"}}));
+ $("#inh").querySelectorAll("[data-jp]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"pruef",p:k.dataset.jp}); });
+ $("#inh").querySelectorAll(".neuM").forEach(async x=>{ try{ const n=(await J(qE(x.dataset.n)+"typ=eq.neu&status=eq.pruefung&select=id")).length; if(n) x.innerHTML=`<br>davon ${n} neu, in Prüfung`; }catch(e){} });
+ if(ADM()&&$("#irrL")) (async()=>{ try{ const I=await J("/rest/v1/meldungen?typ=eq.irrtum&wirkung=eq.gueltig&select=id,projekt,ref,bezug,bemerkung,erstellt&order=erstellt.asc"); if(!I.length) return; // Migration 29
+  const Z=await J(`/rest/v1/meldungen?id=in.(${I.map(x=>x.bezug).join(",")})&select=id,wirkung`), g=new Set(Z.filter(z=>z.wirkung==="gueltig").map(z=>z.id)), O=I.filter(x=>g.has(x.bezug)); if(!O.length||!$("#irrL")) return;
+  $("#irrL").innerHTML=O.map(x=>`<div class="eing-l irr" data-ip="${esc(x.projekt)}" data-ir="${esc(x.ref)}">Irrtum gemeldet – <b>${esc(x.projekt)} · ${esc(x.ref)}</b> · ${esc(STAMP(x.erstellt))}${x.bemerkung?`: ${esc(x.bemerkung)}`:""}</div>`).join("");
+  $("#irrL").querySelectorAll("[data-ip]").forEach(d=>d.onclick=()=>geh({s:"obj",p:d.dataset.ip,r:d.dataset.ir,f:{k:"alle"}})); }catch(e){} })();
+ if(KS()) $("#inh").querySelectorAll("[data-g]").forEach(async x=>{ try{ const g=(await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(x.dataset.g)}&select=ergebnis`)).filter(e=>e.ergebnis!=="spaeter").length; // gemerkte Zwischenstände
+  if(g) x.innerHTML=`<br><b class="gem">${g} ${g===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet</b>`; }catch(e){} });
  $("#neu").onclick=async()=>{ if(await pruefen()) start(); };
  const nl=$("#nuL"); if(nl) nl.onclick=()=>geh({s:"nutzer"});
  const el2=$("#eingL"); if(el2) el2.onclick=()=>geh({s:"eingang"}); const ml=$("#meldL"); if(ml) ml.onclick=()=>geh({s:"meld"});
@@ -564,7 +603,7 @@ const darfK=()=>ICH&&["admin","kaeufer","sv"].includes(ICH.rolle);
 const fuerK=m=>/für den Käufer erfasst durch IGF/.test(m.kaeufer||"");
 // Sicht Käufer/SV (FS 17.12.): was ist von mir zu tun? zu = zu prüfen, ab = abgelehnt, arb = bei IGF in Arbeit, kb = bestätigt
 const kStand=m=>({zu:"zu",ab:"ab",ok:"kb"})[kGr(m)]||"arb";
-function farbe(a){ if(!a.length) return "leer"; if(KS()) return ["zu","ab","arb","kb"].find(x=>a.some(m=>kStand(m)===x)); if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
+function farbe(a){ if(!a.length) return "leer"; if(EXT()) return ["zu","ab","arb","kb"].find(x=>a.some(m=>kStand(m)===x)); if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" ${UEB?"hidden":""} href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
@@ -573,7 +612,7 @@ async function objekt(){
  const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; };
  const ber=[...new Set(alle.map(m=>m.bereich))].sort((a,b)=>ordB(a)-ordB(b));
  const gew=[...new Set(alle.map(m=>m.gewerk).filter(Boolean))].sort();
- const KL=KS(); if(KL&&!(VIEW.f||{}).k){ VIEW={...VIEW,f:{...(VIEW.f||{}),k:alle.some(m=>kGr(m)==="zu")?"zu":"alle"}}; history.replaceState(VIEW,""); }
+ const KL=EXT(); if(KL&&!(VIEW.f||{}).k){ VIEW={...VIEW,f:{...(VIEW.f||{}),k:KS()&&alle.some(m=>kGr(m)==="zu")?"zu":"alle"}}; history.replaceState(VIEW,""); }
  $("#inh").innerHTML=`<div class="obj ${KL?"kl":""} ${VIEW.r?"det-offen":""}"><div class="planfeld" id="planfeld"></div><div class="rechts2"><div id="ergP"></div>
    ${laeuft.length?`<div class="mut" style="margin-bottom:8px">Käufer-Prüfung läuft: ${laeuft.map(x=>`${esc(x.name)} (zuletzt ${STAMP(x.zuletzt)})`).join(", ")}. Die Angaben sind erst nach dem Absenden sichtbar.</div>`:""}
    <div id="listeTeil">${KL?'<div id="warteK"></div><div class="reiter" id="reiter"></div>':""}<div class="filter">
@@ -604,7 +643,7 @@ async function objekt(){
  function waehle(ref){ if(!VIEW.r) NAV=sichtbar().map(x=>x.ref); VIEW={...VIEW,r:ref}; history.pushState(VIEW,""); const m=alle.find(x=>x.ref===ref);
   if(m&&(VIEW.f||{}).b!==m.bereich&&m.x!=null){ if(VIEW.b0===undefined) VIEW.b0=(VIEW.f||{}).b||""; VIEW.f={...(VIEW.f||{}),b:m.bereich}; $("#fB").value=m.bereich; history.replaceState(VIEW,""); }
   $(".obj").classList.add("det-offen"); leiste(); liste(); plan(); detail(p,bs,()=>{ objektNeu(p); }); }
- function umschalten(ref){ const m=alle.find(x=>x.ref===ref); if(!m) return;
+ function umschalten(ref){ const m=alle.find(x=>x.ref===ref); if(!m||!darfK()) return;
   if(kGr(m)!=="zu"){ hinweis(OK.includes(m.status)?"Diese Position ist bereits bestätigt.":"Nur Positionen, die IGF abgenommen hat, können bestätigt werden."); return; }
   SEL.has(ref)?SEL.delete(ref):SEL.add(ref); liste(); markPins(); }
  function markPins(){ document.querySelectorAll("#planfeld .pin2").forEach(e=>e.classList.toggle("sel",SEL.has(e.dataset.r))); }
@@ -616,11 +655,11 @@ async function objekt(){
    if(await gruppenFreigabe(p,w,bn,nein)){ SEL.clear(); AUSW=false; objekt(); } };
   $("#sbOk").onclick=los(false); $("#sbNein").onclick=los(true); }
  function reiter(){ if(!KL) return; const L=sichtbar(true), k=(VIEW.f||{}).k, n=c=>L.filter(m=>c==="alle"||(c==="arb"?kGr(m)==="":kGr(m)===c)).length, g=alle.filter(m=>kGr(m)==="zu").length;
-  $("#warteK").innerHTML=g?`<div class="kwart klein2"><div><b>${g} ${g===1?"Position wartet":"Positionen warten"} auf Ihre Bestätigung</b>Unten anhaken und gemeinsam bestätigen oder ablehnen.</div><button class="klein" id="einzB">Einzeln durchgehen ›</button></div>`:"";
+  $("#warteK").innerHTML=g&&darfK()?`<div class="kwart klein2"><div><b>${g} ${g===1?"Position wartet":"Positionen warten"} auf Ihre Annahme</b>Unten anhaken und gemeinsam bestätigen oder ablehnen.</div><button class="klein" id="einzB">Einzeln durchgehen ›</button></div>`:"";
   if($("#einzB")) $("#einzB").onclick=()=>geh({s:"pruef",p:p.nr});
-  $("#reiter").innerHTML=[["zu","Zu prüfen"],["ok","Bestätigt"],["ab","Abgelehnt"],["arb","Bei IGF in Arbeit"],["alle","Alle"]].map(([c,t])=>`<button type="button" class="${k===c?"akt":""}" data-k="${c}">${t}<i class="${c==="zu"?"w":""}">${n(c)}</i></button>`).join("");
+  $("#reiter").innerHTML=[["zu",KS()?"Zu prüfen":"Prüfung durch Käufer"],["ok","Bestätigt"],["ab","Abgelehnt"],["arb","Bei IGF in Arbeit"],["alle","Alle"]].map(([c,t])=>`<button type="button" class="${k===c?"akt":""}" data-k="${c}">${t}<i class="${c==="zu"?"w":""}">${n(c)}</i></button>`).join("");
   $("#reiter").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>setF("k",b.dataset.k)); }
- function liste(){ reiter(); let a=sichtbar(); const voll=a.length, MK=KL&&(VIEW.f||{}).k==="zu";
+ function liste(){ reiter(); let a=sichtbar(); const voll=a.length, MK=KL&&darfK()&&(VIEW.f||{}).k==="zu";
   $("#anz").textContent=`${a.length} von ${alle.length} Einträgen`;
   const zuA=a.filter(m=>kGr(m)==="zu"), aw=$("#auswK"), alleAn=zuA.length>0&&zuA.every(m=>SEL.has(m.ref)); if(AUSW&&!NWZ) a=zuA;
   aw.innerHTML=!darfK()?"":KL?(MK&&zuA.length?`<a class="lk" id="kAlle">${alleAn?"alle abwählen":`alle ${zuA.length} anhaken`}</a>`:""):AUSW?`<button class="klein zweit" id="aAlle">Alle sichtbaren (${zuA.length})</button><button class="klein zweit" id="aKeine">Keine</button><button class="klein" id="aEnde">Auswahl beenden</button>`:`<button class="klein" id="aStart" title="Mehrere Positionen in Liste oder Plan antippen und gemeinsam bestätigen oder ablehnen">Auswählen …</button>`;
@@ -645,7 +684,7 @@ async function objekt(){
  function plan(){ const pf=$("#planfeld"), b=(VIEW.f||{}).b, f=VIEW.f||{};
   const sicht=sichtbar();
   if(!b){ // Geschossübersicht: Bereich antippen
-   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>KS()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:"zu prüfen",ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
+   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>EXT()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:KS()?"wartet auf Sie":"wartet auf Käufer",ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
      return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span data-k="${o||"✓"}" data-l="${o?`${o} ${ot}`:"✓"}">${o?`${o} ${ot}`:"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
     ;
    pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{ setF("b",e.dataset.b); if(innerWidth<=900) zumPlan(); });
@@ -653,7 +692,7 @@ async function objekt(){
   }else{ const be=bs.find(x=>x.bereich===b)||{}; const ms=sicht.filter(m=>m.bereich===b);
    const ohne=ms.filter(m=>m.x==null||m.y==null).length;
    pf.innerHTML=`<div class="plankopf"><button class="zweit klein" id="zuG">‹ Geschosse</button> <b>${esc(bn(b))}</b> <span class="mut">${ms.length} Einträge${ohne?` · ${ohne} ohne Ort`:""}</span></div>`+LEG(ms.some(m=>m.lw_nr))
-    +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${KS()?kStand(m):`${gruppe(m)} ${kGr(m)==="ok"?"kb":""}`} ${m.lw_nr?"lw":""} ${VIEW.r===m.ref?"akt":""} ${SEL.has(m.ref)?"sel":""} ${AUSW&&kGr(m)!=="zu"?"nw":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
+    +(be.plan?`<div class="gplan gr"><img data-p="${esc(be.plan)}" alt="Grundriss">${(be.raeume||[]).filter(r=>r.x!=null).map(r=>`<span class="raum" style="left:${r.x*100}%;top:${r.y*100}%">${esc(r.name||"")}</span>`).join("")}${ms.filter(m=>m.x!=null&&m.y!=null).map(m=>`<div class="pin2 ${EXT()?kStand(m):`${gruppe(m)} ${kGr(m)==="ok"?"kb":""}`} ${m.lw_nr?"lw":""} ${VIEW.r===m.ref?"akt":""} ${SEL.has(m.ref)?"sel":""} ${AUSW&&kGr(m)!=="zu"?"nw":""}" data-r="${esc(m.ref)}" style="left:${m.x*100}%;top:${m.y*100}%" title="${esc(m.text)}">${esc(m.nr)}</div>`).join("")}</div>`:'<p class="mut">Für diesen Bereich ist kein Grundriss hinterlegt.</p>')
     ;
    $("#zuG").onclick=()=>setF("b","");
    pf.querySelectorAll(".pin2").forEach(e=>e.onclick=()=>AUSW?umschalten(e.dataset.r):waehle(e.dataset.r)); }
@@ -675,7 +714,9 @@ async function melden(rows){ await api("/rest/v1/meldungen",{method:"POST",heade
 // Dialog für Bestätigen / Ablehnen / Gruppe
 // Pflichtfelder: mind. 3 Zeichen (FS 16.12.: bleibt, aber mit Begründung); Meldung verschwindet beim Tippen
 const KURZ=(e,t)=>t.length?`Zu kurz (${t.length} Zeichen) – bitte mindestens 3 Zeichen, z. B. „lt. Mail vom 16.12.“ oder einen Vorschlag antippen.`:e;
-const FRIST_TXT="Sie können dies 24 Stunden lang selbst zurücknehmen. Danach wenden Sie sich bitte an IGF.";
+// Vereinbarung 23-042 (Entwurf 21.12.2026), Ziff. 4 und 6: Annahme verbindlich, nicht selbst rücknehmbar; Ablehnung 24 h
+const FRIST_TXT="Eine Annahme ist mit dem Absenden verbindlich und kann nicht selbst zurückgenommen werden. Eine Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach über IGF.";
+const ANN_TXT=n=>`<b>Ihre Erklärung:</b> Ich nehme die ${n>1?"bei den ausgewählten Positionen":"bei dieser Position"} dokumentierte Mängelbeseitigungsleistung nach meiner Prüfung als Erfüllung des auf die jeweilige Beanstandung bezogenen Nachbesserungsanspruchs an. Meine Erklärung betrifft ausschließlich ${n>1?"diese Leistungen":"diese Leistung"}. Rechte wegen verdeckter Mängel und nicht nachhaltiger Beseitigung bleiben bestehen.`;
 const heuteISO=()=>{ const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 // Datum nach heute im Bezug oder im Text: nachfragen, nicht sperren (FS 17.12.)
 function zukunft(iso,txt){ const h=heuteISO(), a=iso&&iso>h?[iso]:[]; for(const x of String(txt||"").matchAll(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/g)){ const i=`${x[3]}-${x[2].padStart(2,"0")}-${x[1].padStart(2,"0")}`; if(i>h) a.push(i); } return a[0]?a[0].split("-").reverse().join("."):null; }
@@ -698,8 +739,8 @@ function kDialog(titel,html,ja,vor){ return new Promise(res=>{ const d=$("#kdlg"
   d.style.display="none"; res(v); }; }); }
 $("#kdlg").addEventListener("input",()=>{ $("#kdF").textContent=""; });
 // Textbausteine (FS 16.12.): antippen fügt den Text ins Feld ein, nichts ist Pflicht. „am “ bekommt das heutige Datum (FS 17.12.)
-const BT_OK_ADMIN=["Fotos vom Käufer geprüft am ; Beseitigung ordnungsgemäß","Vorführung/Test am "];
-const BT_OK=["Fotos geprüft, Beseitigung ordnungsgemäß","vor Ort geprüft am ","Vorführung/Test am "];
+const BT_OK_ADMIN=["Fotos vom Käufer geprüft am ","Vorführung/Test am "];
+const BT_OK=["anhand der Fotos geprüft","vor Ort geprüft am ","Vorführung/Test am "];
 const BT_NEIN=["Mangel nicht bzw. nicht vollständig beseitigt","Ausführung nicht fachgerecht","neuer Schaden durch die Arbeiten","Nachweis/Foto fehlt oder nicht aussagekräftig","Begehung vor Ort erforderlich"];
 const btText=t=>t.replace(/ am (?=;|$)/,` am ${new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})}`).replace(/ ?; /,", ");
 const bausteine=(ziel,a)=>`<div class="tb" data-ziel="${ziel}">Vorschläge: ${a.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t.replace(/ am ; /," am …, ").replace(/ am $/," am …"))}</button>`).join("")}</div>`;
@@ -757,7 +798,7 @@ async function kaeuferSpeichern(p,L,typ,v){
  LETZT={p:p.nr,refs:L.map(m=>m.ref),ok:typ==="kaeufer_ok"?L.length:0,nein:typ==="kaeufer_ok"?0:L.length,zeit:Date.now()}; }
 async function kaeuferEinzeln(p,m,typ,neu){
  const nein=typ==="kaeufer_nein", d=$("#kdlg"); if(nein) d.dataset.pflicht="Bitte den Grund der Ablehnung angeben."; else if(!ADM()) d.dataset.weg="1";
- const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Beseitigung bestätigen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">Mit der Bestätigung wird festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird.${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld([m])}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:nurOrt(m)?BT_OK.slice(1):BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Ablehnen":"Bestätigen");
+ const v=await kDialog((ADM()?"Für den Käufer: ":"")+(nein?"Ablehnen – zurück in die Bearbeitung":"Mängelbeseitigung annehmen"),`<p><b>${esc(m.art==="cl"?"CL":"Pos.")} ${esc(m.nr)}</b> · ${esc(m.text)}</p>${nein?"":`<p class="mut">${ANN_TXT(1)}${fotosVon(m).some(x=>x.k)?"":" <b>Zu dieser Position gibt es kein Nachher-Foto.</b>"}</p>`}${bezugFeld()}${SV_HINW()}${nein?"":wegFeld([m])}${grundFeld(nein?"Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Fuge weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:nurOrt(m)?BT_OK.slice(1):BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Ablehnen":"Verbindlich annehmen");
  if(!v) return;
  try{ await kaeuferSpeichern(p,[m],typ,v); neu(); }
  catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gespeichert: "+fehlerTxt(e)); neu(); } }
@@ -770,11 +811,11 @@ async function protokollKennz(p,m,neu){
  catch(e){ alert("Nicht gespeichert: "+fehlerTxt(e)); } }
 // Sicherheitsabfrage vor einer Freigabe mehrerer Positionen (FS 17.12.): Abbrechen ist vorgewählt
 function sicherGruppe(L){ const n=L.length, o=L.filter(m=>!fotosVon(m).some(x=>x.k)).length;
- return frage(`${ADM()?"Du bist":"Sie sind"} gerade dabei, ${n} Mängel auf einmal freizugeben. ${ADM()?"Bist du":"Sind Sie"} wirklich sicher?${o?`\n\n${o} davon ${o===1?"hat":"haben"} kein Nachher-Foto.`:""}${KS()?"\n\n"+FRIST_TXT:""}`,`Ja, ${n} Mängel freigeben`,true); }
+ return frage(`${ADM()?"Du bist":"Sie sind"} gerade dabei, die Mängelbeseitigung für ${n} Positionen auf einmal verbindlich anzunehmen. ${ADM()?"Bist du":"Sind Sie"} wirklich sicher?${o?`\n\n${o} davon ${o===1?"hat":"haben"} kein Nachher-Foto.`:""}${KS()?"\n\n"+FRIST_TXT:""}`,`Ja, ${n} Positionen annehmen`,true); }
 async function gruppenFreigabe(p,zu,bn,nein){
  const d=$("#kdlg"), n=zu.length, pos=n===1?"Position":"Positionen"; if(nein) d.dataset.pflicht="Bitte den gemeinsamen Grund der Ablehnung angeben."; else if(!ADM()) d.dataset.weg="1";
- const v=await kDialog(`${ADM()?"Für den Käufer: ":""}${n} ${pos} ${nein?"ablehnen":"bestätigen"}`,`<p class="mut">Bitte die Auswahl kontrollieren. ${nein?"Die angehakten Positionen gehen mit dem gemeinsamen Grund zurück in die Bearbeitung.":"Mit der Bestätigung wird je Position festgehalten, dass die Beseitigung geprüft und als ordnungsgemäß angesehen wird."}</p>
-  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" ${!nein&&nurOrt(m)?'data-ort="1"':""} checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}${!nein&&!fotosVon(m).some(x=>x.k)?' <span class="tag gr">kein Nachher-Foto</span>':""}</span></label>`).join("")}</div>${bezugFeld()}${SV_HINW()}${nein?"":wegFeld(zu)}${grundFeld(nein?"Gemeinsamer Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Silikonfugen weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Angehakte ablehnen":"Angehakte bestätigen");
+ const v=await kDialog(`${ADM()?"Für den Käufer: ":""}${n} ${pos} ${nein?"ablehnen":"annehmen"}`,`<p class="mut">Bitte die Auswahl kontrollieren. ${nein?"Die angehakten Positionen gehen mit dem gemeinsamen Grund zurück in die Bearbeitung.":ANN_TXT(2)}</p>
+  <div class="gliste">${zu.map(m=>`<label class="gz"><input type="checkbox" data-r="${esc(m.ref)}" ${!nein&&nurOrt(m)?'data-ort="1"':""} checked> <span><b>${esc(bn(m.bereich))} · ${m.art==="cl"?"CL":"Pos."} ${esc(m.nr)}</b> ${esc(m.text)}${m.protokoll?' <span class="tag pr">lt. Protokoll</span>':""}${!nein&&!fotosVon(m).some(x=>x.k)?' <span class="tag gr">kein Nachher-Foto</span>':""}</span></label>`).join("")}</div>${bezugFeld()}${SV_HINW()}${nein?"":wegFeld(zu)}${grundFeld(nein?"Gemeinsamer Grund der Ablehnung (Pflicht)":"Bemerkung (freiwillig)",nein?"z. B. Silikonfugen weiterhin offen":"",nein?BT_NEIN:ADM()?BT_OK_ADMIN:BT_OK)}${nein?fotoFeld():""}${FRIST_H()}`,nein?"Angehakte ablehnen":"Angehakte verbindlich annehmen");
  if(!v) return; const L=v.aus.map(r=>zu.find(x=>x.ref===r));
  if(!nein&&L.length>1&&!await sicherGruppe(L)) return;
  try{ await kaeuferSpeichern(p,L,nein?"kaeufer_nein":"kaeufer_ok",v); await ladeObjekt(p.nr); return true; }
@@ -783,7 +824,7 @@ async function gruppenFreigabe(p,zu,bn,nein){
 /* ---------- Rücknahme (Migration 24): Käufer/SV 24 h eigene Einträge, sonst nur Admin ---------- */
 let LETZT=null;
 const kvOf=m=>KV[m.projekt+"|"+m.ref], kvBis=v=>+new Date(v.erstellt)+864e5, kvMein=v=>String(v.melder||"").toLowerCase()===SES.email.toLowerCase();
-const darfZur=v=>!!v&&(ADM()||(KS()&&kvMein(v)&&Date.now()<kvBis(v)));
+const darfZur=v=>!!v&&(ADM()||(KS()&&v.typ!=="kaeufer_ok"&&kvMein(v)&&Date.now()<kvBis(v)));
 const zeitKurz=t=>{ const d=new Date(t); return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr"; };
 function fristTxt(m){ const v=kvOf(m); return !v||!KS()?"":darfZur(v)?`Rückgängig möglich bis ${zeitKurz(kvBis(v))}`:"Zurücknehmen nur noch über IGF"; }
 async function zuruecknehmen(p,V,fertig,alleV){
@@ -796,9 +837,9 @@ async function zuruecknehmen(p,V,fertig,alleV){
  fertig(); }
 // Rückmeldung nach dem Absenden, mit Frist, Rückgängig und „nächste Position“
 function ergLeiste(p,naechste){ if(!LETZT||LETZT.p!==p.nr) return ""; const {ok,nein,zeit}=LETZT, w=n=>n===1?"Position":"Positionen";
- return `<div class="ergl" id="ergL"><div><b>${[ok?`${ok} ${w(ok)} bestätigt`:"",nein?`${nein} ${w(nein)} abgelehnt – zurück an IGF`:""].filter(Boolean).join(" · ")}</b>${KS()?`<br>Rückgängig möglich bis ${zeitKurz(zeit+864e5)}`:""}</div><span class="ergk"><button class="klein zweit" id="ergZ">Rückgängig …</button>${naechste?'<button class="klein" id="ergN">nächste Position ›</button>':""}<button class="klein zweit" id="ergX" title="Hinweis schließen">✕</button></span></div>`; }
+ return `<div class="ergl" id="ergL"><div><b>${[ok?`${ok} ${w(ok)} angenommen`:"",nein?`${nein} ${w(nein)} abgelehnt – zurück an IGF`:""].filter(Boolean).join(" · ")}</b>${KS()?(nein?`<br>Ablehnung rückgängig möglich bis ${zeitKurz(zeit+864e5)}`:"<br>Die Annahme ist verbindlich."):""}</div><span class="ergk">${ADM()||nein?'<button class="klein zweit" id="ergZ">Rückgängig …</button>':""}${naechste?'<button class="klein" id="ergN">nächste Position ›</button>':""}<button class="klein zweit" id="ergX" title="Hinweis schließen">✕</button></span></div>`; }
 function ergAn(p,neu,naechste){ if(!$("#ergL")) return; $("#ergX").onclick=()=>{ LETZT=null; $("#ergL").remove(); }; if($("#ergN")) $("#ergN").onclick=naechste;
- $("#ergZ").onclick=()=>{ const V=LETZT.refs.map(r=>KV[p.nr+"|"+r]).filter(darfZur); if(!V.length) return alert("Diese Einträge sind bereits zurückgenommen oder die Frist ist abgelaufen."); zuruecknehmen(p,V,neu); }; }
+ if($("#ergZ")) $("#ergZ").onclick=()=>{ const V=LETZT.refs.map(r=>KV[p.nr+"|"+r]).filter(darfZur); if(!V.length) return alert("Diese Einträge sind bereits zurückgenommen oder die Frist ist abgelaufen."); zuruecknehmen(p,V,neu); }; }
 
 /* ---------- Bemerkung für Käufer / Interne Notiz (FS 17.12.) ---------- */
 async function bemerkungDialog(p,m,intern,neu){
@@ -825,13 +866,13 @@ async function pruefSeite(){
  $("#kH").onclick=()=>geh({s:"start"}); $("#kO").onclick=()=>geh({s:"obj",p:p.nr,f:{k:"zu"}}); if($("#kP")) $("#kP").onclick=()=>geh({s:"pruef",p:p.nr});
  if(VIEW.t==="ende") return pruefEnde(p,L,bn); if(VIEW.t==="pos"&&L.length) return pruefPos(p,L,bn);
  const fertig=m=>ENTW[m.ref]&&ENTW[m.ref].ergebnis!=="spaeter", ber=[...new Set(alle.map(m=>m.bereich))], n=alle.filter(fertig).length;
- el.innerHTML=`<div class="pr">${ergLeiste(p)}<h2>${alle.length?`${alle.length} ${alle.length===1?"beseitigter Mangel wartet":"beseitigte Mängel warten"} auf Ihre Prüfung`:"Zurzeit wartet nichts auf Ihre Prüfung"}</h2>
+ el.innerHTML=`<div class="pr">${ergLeiste(p)}${n?`<div class="pnoch"><span><b>${n} ${n===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet.</b> Wirksam erst mit „absenden“.</span><button class="klein" id="pEnde0">Ergebnis ansehen und absenden ›</button></div>`:""}<h2>${alle.length?`${alle.length} ${alle.length===1?"beseitigter Mangel wartet":"beseitigte Mängel warten"} auf Ihre Prüfung`:"Zurzeit wartet nichts auf Ihre Prüfung"}</h2>
   ${alle.length?`<p class="mut">Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln. Sie können jederzeit unterbrechen und auf jedem Gerät weitermachen. IGF sieht Ihre Angaben erst nach dem Absenden.</p>
   <div class="pkarte"><div class="pkopf"><span>Nach Wohnungen prüfen</span>${n?`<button class="klein zweit" id="pEnde">Ergebnis ansehen und absenden (${n})</button>`:""}<button class="klein" id="pStart">${n?"Prüfung fortsetzen ›":"Prüfung starten ›"}</button></div>
-  ${ber.map(b=>{ const a=alle.filter(m=>m.bereich===b), f=a.filter(fertig).length; return `<div class="pwe"><span>${esc(bn(b))}</span><div class="pbar"><i style="width:${f/a.length*100}%"></i></div><span class="mut">${f} von ${a.length} geprüft</span><button class="klein zweit" data-b="${esc(b)}">${f===a.length?"Ansehen":f?"Fortsetzen":"Prüfen"}</button></div>`; }).join("")}</div>`:""}
+  ${ber.map(b=>{ const a=alle.filter(m=>m.bereich===b), f=a.filter(fertig).length; return `<div class="pwe"><span>${esc(bn(b))}</span><div class="pbar"><i style="width:${f/a.length*100}%"></i></div><span class="mut">${f} von ${a.length} entschieden</span><button class="klein zweit" data-b="${esc(b)}">${f===a.length?"Ansehen":f?"Fortsetzen":"Prüfen"}</button></div>`; }).join("")}</div>`:""}
   <p><a class="lk" id="pListe">Alle Positionen mit Plan und Filtern ansehen ›</a></p></div>`;
  ergAn(p,()=>pruefSeite());
- if($("#pStart")) $("#pStart").onclick=()=>geh({s:"pruef",p:p.nr,t:"pos"}); if($("#pEnde")) $("#pEnde").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"});
+ if($("#pStart")) $("#pStart").onclick=()=>geh({s:"pruef",p:p.nr,t:"pos"}); if($("#pEnde")) $("#pEnde").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"}); if($("#pEnde0")) $("#pEnde0").onclick=()=>geh({s:"pruef",p:p.nr,t:"ende"});
  el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>geh({s:"pruef",p:p.nr,b:b.dataset.b,t:alle.filter(m=>m.bereich===b.dataset.b).every(fertig)?"ende":"pos"})); $("#pListe").onclick=()=>geh({s:"obj",p:p.nr,f:{k:"zu"}}); }
 function pruefWeiter(p,L,ref){ const i=L.findIndex(m=>m.ref===ref), n=[...L.slice(i+1),...L.slice(0,i)].find(m=>!ENTW[m.ref]);
  VIEW=n?{...VIEW,t:"pos",r:n.ref}:{...VIEW,t:"ende",r:null}; history.pushState(VIEW,""); window.scrollTo(0,0); return pruefSeite(); }
@@ -840,7 +881,7 @@ function pruefPos(p,L,bn){
  const nurO=nurOrt(m); let W=nurO?null:PWEG; // „vor Ort“ ohne Nachher-Foto gilt nur für diese Position
  const f=fotosVon(m), v=f.filter(x=>!x.k), n=f.filter(x=>x.k).reverse(), n0=L.filter(x=>ENTW[x.ref]).length;
  const gr=(a,lbl,k)=>`<div class="pfo ${k}">${a.length?`<figure data-i="${f.indexOf(a[0])}"><img data-p="${esc(a[0].p)}" alt="${lbl}"><figcaption>${lbl}</figcaption></figure>${a.length>1?`<div class="pmehr">${a.slice(1).map(x=>`<img data-i="${f.indexOf(x)}" data-p="${esc(x.p)}" alt="">`).join("")}</div>`:""}`:`<div class="pleer">${k?"Zu dieser Position gibt es kein Nachher-Foto.":"Kein Foto des Mangels vorhanden."}</div>`}</div>`;
- el.innerHTML=`<div class="pr"><div class="pfort"><span>Mangel ${i+1} von ${L.length}</span><div class="pbar"><i style="width:${n0/L.length*100}%"></i></div><a class="lk" id="pAus">Unterbrechen</a></div>${(g=>g?`<div class="pnoch"><span><b>${g} ${g===1?"Angabe":"Angaben"} gemerkt, noch nicht abgesendet</b></span><button class="klein zweit" id="pErg2">Ergebnis ansehen und absenden ›</button></div>`:"")(L.filter(x=>ENTW[x.ref]&&ENTW[x.ref].ergebnis!=="spaeter").length)}
+ el.innerHTML=`<div class="pr"><div class="pfort"><span>Mangel ${i+1} von ${L.length}</span><div class="pbar"><i style="width:${n0/L.length*100}%"></i></div><a class="lk" id="pAus">Unterbrechen</a></div>${(g=>g?`<div class="pnoch"><span><b>${g} ${g===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet</b></span><button class="klein zweit" id="pErg2">Ergebnis ansehen und absenden ›</button></div>`:"")(L.filter(x=>ENTW[x.ref]&&ENTW[x.ref].ergebnis!=="spaeter").length)}
   <h2>${esc(m.text)}</h2><div class="mut">${esc([bn(m.bereich),(m.art==="cl"?"Checkliste ":"Pos. ")+m.nr,m.raum,m.gewerk].filter(Boolean).join(" · "))} · von IGF abgenommen</div>
   ${m.bem_kaeufer?`<div class="box2"><b>Bemerkung IGF:</b> ${esc(m.bem_kaeufer)}</div>`:""}${m.protokoll?`<div class="box2">${esc(m.protokoll)}</div>`:""}
   <div class="pfotos">${gr(v,m.art==="cl"?"Gutachten":"vorher","")}${gr(n,"nachher","na")}</div>
@@ -851,7 +892,7 @@ function pruefPos(p,L,bn){
  fuelleBilder(el,true); el.querySelectorAll("[data-i]").forEach(x=>x.onclick=()=>betrachter([m],0,+x.dataset.i,{kopf:y=>`${bn(y.bereich)} · ${y.art==="cl"?"CL":"Pos."} ${y.nr}`}));
  const weg=()=>el.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("an",b.dataset.w===W)); weg();
  el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ W=b.dataset.w; if(!nurO) PWEG=W; $("#pF").textContent=""; weg(); });
- const sp=async o=>{ el.querySelectorAll(".pkn button").forEach(b=>b.disabled=true); try{ await entwurfSpeichern(p.nr,m.ref,o); await pruefWeiter(p,L,m.ref); }
+ const sp=async o=>{ el.querySelectorAll(".pkn button").forEach(b=>b.disabled=true); try{ await entwurfSpeichern(p.nr,m.ref,o); await pruefWeiter(p,L,m.ref); if(o.ergebnis!=="spaeter") hinweis("Gemerkt – noch nicht gesendet. Absenden am Ende."); }
   catch(x){ if(x.weg) return abmelden(x.message,false); el.querySelectorAll(".pkn button").forEach(b=>b.disabled=false); $("#pF").textContent="Nicht gespeichert: "+fehlerTxt(x); } };
  $("#pOk").onclick=()=>{ if(!W) return $("#pF").textContent=nurO?"Bitte zuerst „vor Ort“ antippen, wenn Sie die Stelle vor Ort geprüft haben.":"Bitte zuerst antippen, wie Sie prüfen: anhand der Fotos oder vor Ort."; sp({ergebnis:"ok",weg:W}); };
  $("#pSpaet").onclick=()=>sp({ergebnis:"spaeter"});
@@ -870,7 +911,7 @@ function pruefEnde(p,L,bn){
    ${g.ok.length?`<details ${g.nein.length?"":"open"}><summary>${g.ok.length} ${g.ok.length===1?"Position":"Positionen"} in Ordnung${oN?`, davon ${oN} ohne Nachher-Foto`:""}</summary>${g.ok.map(m=>z(m,"ändern")).join("")}</details>`:""}
    ${g.spaeter.length?`<h3>Später – bleibt offen</h3>${g.spaeter.map(m=>z(m,"jetzt prüfen")).join("")}`:""}
    ${g[""].length?`<div class="pz"><span>${g[""].length} noch nicht geprüft – bleibt offen</span><a class="lk" id="pRest">weiter prüfen</a></div>`:""}</div>
-  <div class="psend"><button class="gruen" id="pSend" ${n?"":"disabled"}>${n} ${n===1?"Ergebnis":"Ergebnisse"} verbindlich absenden</button><span class="mut">${FRIST_TXT}</span></div><div class="meldung" id="pF"></div></div>`;
+  <div class="psend"><button class="gruen" id="pSend" ${n?"":"disabled"}>${n} ${n===1?"Ergebnis":"Ergebnisse"} absenden</button><span class="mut">${g.ok.length?ANN_TXT(g.ok.length)+" ":""}${FRIST_TXT}</span></div><div class="meldung" id="pF"></div></div>`;
  el.querySelectorAll("[data-r]").forEach(a=>a.onclick=()=>geh({...VIEW,t:"pos",r:a.dataset.r})); if($("#pRest")) $("#pRest").onclick=()=>geh({...VIEW,t:"pos",r:null});
  $("#pSend").onclick=async()=>{ if(g.ok.length>1&&!await sicherGruppe(g.ok)) return; const b=$("#pSend"); b.disabled=true; b.textContent="Wird gesendet …"; const sid=uuid(), w=[...g.ok,...g.nein];
   const rows=w.map(m=>{ const e=ENTW[m.ref]; return {client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ:e.ergebnis==="ok"?"kaeufer_ok":"kaeufer_nein",herkunft:"leitwerk",sammel:w.length>1?sid:null,meldeweg:e.ergebnis==="ok"?e.weg:null,bemerkung:e.grund||null,fotos:e.fotos||[]}; });
@@ -886,13 +927,16 @@ async function detail(p,bs,neu){
   const V=await J(qE(p.nr)+`ref=eq.${enc(ref)}&select=*&order=erstellt.asc`);
   if(VIEW.r!==ref) return;
   const sto={}; V.filter(x=>x.typ==="storno"&&x.bezug).forEach(x=>sto[x.bezug]=x);
+  const kv0=KV[p.nr+"|"+ref], irr=kv0&&kv0.typ==="kaeufer_ok"?V.find(x=>x.typ==="irrtum"&&x.wirkung==="gueltig"&&x.bezug===kv0.id):null; // Migration 29
+  const irrBox=irr?`<div class="irrb"><b>Irrtum gemeldet</b> am ${esc(STAMP(irr.erstellt))}${irr.bemerkung?`: ${esc(irr.bemerkung)}`:""}<div class="mut">${ADM()?"Annahme prüfen: ggf. mit „Rückgängig …“ zurücknehmen oder die Irrtumsmeldung zurückweisen.":"IGF prüft die Meldung und meldet sich."}</div>${ADM()?'<div class="kn"><button class="klein zweit" id="irrW">Irrtum zurückweisen …</button></div>':""}</div>`
+   :kv0&&kv0.typ==="kaeufer_ok"&&kv0.wirkung!=="storniert"&&KS()&&kvMein(kv0)&&kGr(m)==="ok"?`<div class="kn" style="align-items:center"><button class="klein zweit" id="irrM">Irrtum melden …</button><span class="mut">Die Annahme ist verbindlich. Bei einem Versehen bitte sofort melden.</span></div>`:"";
   const d=m.daten||{}, kg=kGr(m);
   // Paket C (FS 16.12.): Stand, der aus der Abnahme-App (Surface/Online-App) übernommen wurde, steht nicht als Meldung im Verlauf
   const sb=m.status_basis||"offen", notiz=m.art==="cl"?d.bem:d.erlBem, kv=kvOf(m), ub=sb!=="offen"||d.erlDat?`<div class="verl ub"><div class="kopf2"><b>Stand aus der Abnahme-App übernommen</b> · <span class="mut">IGF</span></div>
    <div>${sb!=="offen"?`Status dort: <b>${esc(sb)}</b>`:"Status dort: offen"}${d.erlDat?` · erledigt am ${esc(d.erlDat)}`:""}</div>
    <div class="mut">${EXT()?"":sb!=="offen"?"Abgenommen bzw. erledigt vor Einführung der Meldungen; wer es dort eingetragen hat, ist in der Abnahme-App nicht festgehalten.":"Erledigt-Vermerk aus der Abnahme-App."}</div></div>`:"";
   const kbox=OK.includes(m.status)||m.kaeufer_st?`<div class="kbox ${kg}"><b>Käufer:</b> ${kg==="ok"?"bestätigt":kg==="zu"?(m.kaeufer_st==="abgelehnt"?"erneut zu bestätigen":"Bestätigung offen"):kg==="ab"?"abgelehnt – zurück in Bearbeitung":"–"}${m.kaeufer?`<div class="mut">${esc(m.kaeufer)}</div>`:""}
-    ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${fristTxt(m)}</span></div>`:""}</div>`:"";
+    ${darfK()&&OK.includes(m.status)&&kg!=="ok"?`<div class="kn"><button class="klein" id="kOk">Bestätigen …</button><button class="klein zweit" id="kNein">Ablehnen …</button></div>`:""}${kv&&(kg==="ok"||kg==="ab")?`<div class="kn" style="align-items:center">${darfZur(kv)?'<button class="klein zweit" id="kZur">Rückgängig …</button>':""}<span class="mut">${irr?"":kg==="ok"&&kv.typ==="kaeufer_ok"&&!ADM()?"":fristTxt(m)}</span></div>`:""}${irrBox}</div>`:"";
   const bl=["admin","bauleitung"].includes(ICH.rolle), bem=`${m.bem_kaeufer?`<div class="box2"><b>Bemerkung${EXT()?" IGF":" (für Käufer sichtbar)"}:</b> ${esc(m.bem_kaeufer)}</div>`:""}${!EXT()&&notiz?`<div class="box2" style="border-left:3px solid #c9a227"><b>Interne Notiz (nur IGF):</b> ${esc(notiz)}</div>`:""}${bl?`<div class="kn"><button class="klein zweit" id="bkB">${m.bem_kaeufer?"Bemerkung für Käufer ändern …":"Bemerkung für Käufer …"}</button></div>`:""}`;
   el.innerHTML=`<div class="mut">${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}</div><h2>${esc(m.text)}</h2>
    <div>${tag(m)}</div>${schritte(m)}<div class="mut" style="margin-top:6px">${esc([m.raum,m.gewerk,m.bis?"bis "+m.bis:""].filter(Boolean).join(" · "))}</div>
@@ -908,6 +952,15 @@ async function detail(p,bs,neu){
      ${fotoBlock(st?"Fotos (aus zurückgenommener Meldung, weiter gespeichert)":"Fotos",x.fotos)}</div>`; }).join(""):ub?"":'<p class="mut">Noch keine Meldungen.</p>'}`;
   fuelleBilder(el);
   el.querySelectorAll("[data-bel]").forEach(a=>a.onclick=()=>belegZeigen(a.dataset.bel)); if($("#bkB")) $("#bkB").onclick=()=>bemerkungDialog(p,m,notiz,neu);
+  if($("#irrM")) $("#irrM").onclick=async()=>{ $("#kdlg").dataset.pflicht="Bitte kurz beschreiben, worin der Irrtum liegt.";
+   const x=await kDialog("Irrtum melden",`<p><b>${esc(m.text)}</b></p><p>Sie haben diese Position angenommen. Wenn das ein Versehen war (z. B. falsch angetippt), melden Sie es bitte sofort. IGF prüft die Meldung; bis dahin bleibt die Annahme bestehen.</p>${grundFeld("Was war der Irrtum? (Pflicht)","z. B. falsche Position angetippt, Mangel ist noch vorhanden")}`,"Irrtum melden");
+   if(!x) return; if((x.txt||"").trim().length<5) return alert("Bitte kurz beschreiben, worin der Irrtum liegt (mind. 5 Zeichen).");
+   try{ await melden([{client_id:uuid(),projekt:p.nr,ref:m.ref,bereich:m.bereich,typ:"irrtum",herkunft:"leitwerk",bezug:kv0.id,bemerkung:x.txt.trim()}]); hinweis("Irrtum gemeldet – IGF prüft",1); await ladeObjekt(p.nr); neu(); }
+   catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gemeldet: "+fehlerTxt(e)); } };
+  if($("#irrW")) $("#irrW").onclick=async()=>{ $("#kdlg").dataset.pflicht="Bitte den Grund angeben.";
+   const x=await kDialog("Irrtum zurückweisen",`<p>Die Annahme bleibt bestehen. Der Käufer sieht den Grund im Verlauf.</p>${grundFeld("Grund (Pflicht)","z. B. vor Ort geprüft, Leistung in Ordnung")}`,"Zurückweisen");
+   if(!x) return; try{ await melden([{client_id:uuid(),projekt:p.nr,typ:"storno",herkunft:"leitwerk",bezug:irr.id,bemerkung:"Irrtum zurückgewiesen: "+x.txt}]); await ladeObjekt(p.nr); neu(); }
+   catch(e){ if(e.weg) return abmelden(e.message,false); alert("Nicht gespeichert: "+fehlerTxt(e)); } };
   if($("#kZur")) $("#kZur").onclick=()=>{ const g=kv.sammel?Object.values(KV).filter(x=>x.sammel===kv.sammel&&darfZur(x)):[kv]; zuruecknehmen(p,[kv],neu,g); };
   const L1=[m]; // Fotos der Position im Betrachter (vor dem Klick-Handler der Großansicht abfangen)
   if(el._bvH) el.removeEventListener("click",el._bvH,true); el._bvH=e=>{ const i=e.target.closest(".thumbs img[data-p]"); if(!i) return; const k=fotosVon(L1[0]).findIndex(x=>x.p===i.dataset.p); if(k<0) return;
@@ -1003,12 +1056,13 @@ function nutzerDialog(n,o,PJ){
 /* ---------- Eingang / Erstbewertung (Migration 21) ---------- */
 const BEW=()=>!!ICH&&(ICH.rolle==="admin"||(ICH.erstbewertung&&!EXTERN.includes(ICH.rolle)));
 const ERG={anerkannt:"anerkannt",nicht_anerkannt:"nicht anerkannt (Verkäufer)",fachmann:"weitere Prüfung durch Fachmann",rueckfrage:"Rückfrage",einwand:"Einwand",antwort:"Antwort auf Rückfrage",zurueckgezogen:"vom Melder zurückgezogen"};
-const GRUND={kein_mangel:"kein Mangel bzw. übliche Gebrauchsspur",nutzer:"Beschädigung durch Nutzer/Mieter",wartung:"Wartung bzw. Pflege",vertrag:"vertraglich so vereinbart",nicht_verkaeufer:"nicht Leistung des Verkäufers",unerheblich:"unerheblich"};
+const ERG_EXT={anerkannt:"in Bearbeitung",nicht_anerkannt:"nach derzeitiger Prüfung abgelehnt"};
+const GRUND={kein_mangel:"kein Mangel bzw. übliche Gebrauchsspur",nutzer:"Beschädigung durch Nutzer/Mieter",wartung:"Wartung bzw. Pflege",vertrag:"vertraglich so vereinbart",nicht_verkaeufer:"nicht Leistung des Verkäufers",unerheblich:"geringfügig – Begründung im Einzelfall"};
 const FACH={heizung:"Heizung",elektro:"Elektro",sanitaer:"Sanitär",lueftung:"Lüftung",fenster_tueren:"Fenster/Türen",dach:"Dach/Abdichtung",statik:"Statik/Risse",sonstiges:"Sonstiges"};
 function eStand(m,B){ const l=B[B.length-1];
  if(m.status==="abgelehnt"&&l&&l.ergebnis==="zurueckgezogen") return ["zz","vom Melder zurückgezogen"];
- if(m.status==="abgelehnt") return ["na","nicht anerkannt (Verkäufer)"];
- if(m.status==="neu"||m.status==="uebernommen") return ["an",m.status==="uebernommen"?"anerkannt – in der Mängelliste":"anerkannt – wird in die Mängelliste übernommen"];
+ if(m.status==="abgelehnt") return ["na",EXT()?"nach derzeitiger Prüfung abgelehnt":"nicht anerkannt (Verkäufer)"];
+ if(m.status==="neu"||m.status==="uebernommen") return ["an",EXT()?(m.status==="uebernommen"?"in Bearbeitung – in der Mängelliste":"in Bearbeitung"):m.status==="uebernommen"?"anerkannt – in der Mängelliste":"anerkannt – wird in die Mängelliste übernommen"];
  if(l&&l.ergebnis==="fachmann") return ["fm",`in Prüfung durch Fachmann (${FACH[l.fachgebiet]||l.fachgebiet})`];
  if(l&&l.ergebnis==="rueckfrage") return ["","Rückfrage offen"];
  if(l&&l.ergebnis==="einwand") return ["","Einwand – erneut in Prüfung"];
@@ -1129,7 +1183,7 @@ async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeite
    return `<div class="ekarte ${zzM(m)?"zz":""}"><h4>${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)}</span></div>
     <div class="etx" style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
-    ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc(ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
+    ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc((EXT()&&ERG_EXT[b.ergebnis])||ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="uebernommen"&&posVon(m)?`<div class="kn"><button class="klein zweit" data-pos="${esc(m.projekt)}|${esc(posVon(m).ref)}">${MNR(m.lw_nr)?MNR(m.lw_nr)+" → ":""}Position ${esc(bnm(m.projekt,posVon(m).bereich))} Pos. ${esc(posVon(m).nr)} ansehen ›</button></div>`:""}
     ${m.status==="pruefung"?`<div class="kn"><button class="klein zweit" data-zz="${esc(m.id)}">Meldung zurückziehen …</button></div>`:""}
     ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${zzLink(ML.filter(zzM).length)}</div></div>${UE?"</div></div>":""}</div>`;
@@ -1227,7 +1281,7 @@ function liaFragen(){ const R=ICH.rolle, ks=KS(), ext=EXT(), F=[];
  F.push({titel:"Einen neuen Mangel melden",antwort:"Übersicht → „Neuen Mangel melden · meine Meldungen“, Reiter „Neuer Mangel“: Wohnung bzw. Bereich wählen, die Stelle im Grundriss antippen, den Raum wählen, den Mangel beschreiben (auch per Mikrofon) und mindestens ein Foto anhängen.\nNotfälle wie Wasserschaden oder Heizungsausfall bitte immer telefonisch melden."});
  F.push({titel:"Wo sehe ich den Stand meiner Meldungen?",antwort:"Im Reiter „Meine Meldungen“. Jede Meldung hat eine Nummer (z. B. M-003) und zeigt ihren Stand. Rückfragen von IGF stehen oben mit dem Knopf „Rückfrage beantworten …“. Ist eine Meldung übernommen, führt ein Knopf direkt zur Position im Grundriss."});
  F.push({titel:"Kann ich eine Meldung zurückziehen?",antwort:"Ja, solange IGF sie noch nicht bewertet hat: in „Meine Meldungen“ „Meldung zurückziehen …“ antippen und kurz begründen. Die Meldung wird nicht gelöscht, sondern als zurückgezogen gekennzeichnet und ausgeblendet."});
- if(ks) F.push({titel:"Ich bin mit einer Entscheidung nicht einverstanden",antwort:"Hat IGF eine Meldung nicht anerkannt, können Sie bei der Meldung „Einwand erheben …“ antippen und begründen. Sie wird dann erneut geprüft.\nEine eigene Bestätigung oder Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach nur über IGF."});
+ if(ks) F.push({titel:"Ich bin mit einer Entscheidung nicht einverstanden",antwort:"Hat IGF eine Meldung nicht anerkannt, können Sie bei der Meldung „Einwand erheben …“ antippen und begründen. Sie wird dann erneut geprüft.\nEine Annahme ist mit dem Absenden verbindlich. Eine eigene Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach nur über IGF."});
  if(ks) F.push({titel:"Was bedeuten die Farben?",antwort:"Orange: wartet auf Ihre Prüfung. Grau: bei IGF in Arbeit. Rot: von Ihnen abgelehnt. Dunkelgrün: von Ihnen bestätigt.\nEckig mit violettem Rahmen: nach der Übergabe gemeldet (Nummer M-001 …)."});
  return F; }
 function liaSetze(modus){ liaWunsch=modus;
@@ -1368,7 +1422,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
   {t:"Hier sehen Sie alle beseitigten Mängel nach Wohnungen. Tippen Sie auf <b>„Prüfung starten ›“</b>.",ziel:()=>$("#pStart"),fertig:()=>VIEW.s==="pruef"&&VIEW.t==="pos"},
   {t:"Vergleichen Sie die Fotos vorher und nachher. Wählen Sie oben <b>„anhand der Fotos“</b> und dann <b>„✓ In Ordnung“</b>.",ziel:()=>{ const w=$('[data-w="foto"]'); return w&&!w.classList.contains("an")?w:$("#pOk"); },fertig:()=>S.kaeufer_pruefung.some(x=>x.ergebnis==="ok")},
   {t:"Jetzt üben wir eine Ablehnung: Tippen Sie auf <b>„✕ Nicht in Ordnung“</b> und schreiben Sie kurz, was fehlt – auch per Mikrofon. Dann <b>„Übernehmen“</b>.",ziel:()=>$("#kdlg").style.display==="flex"?($("#kdTxt")&&!$("#kdTxt").value.trim()?$("#kdTxt"):$("#kdJa")):$("#pNein"),fertig:()=>S.kaeufer_pruefung.some(x=>x.ergebnis==="nein")},
-  {t:"Gut gemacht! Bis jetzt ist nichts abgeschickt. Tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren Sie und senden Sie mit <b>„verbindlich absenden“</b> ab.",ziel:()=>$("#pSend")||$("#pErg")||$("#pEnde"),fertig:()=>uebNeu(["kaeufer_ok","kaeufer_nein"])});
+  {t:"Gut gemacht! Bis jetzt ist nichts abgeschickt. Tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren Sie und senden Sie mit <b>„absenden“</b> ab.",ziel:()=>$("#pSend")||$("#pErg")||$("#pEnde"),fertig:()=>uebNeu(["kaeufer_ok","kaeufer_nein"])});
  A.push(
   {t:du?"Jetzt die Objektseite: Tippe auf die Kachel <b>„Übungshaus Musterweg 1“</b>.":"Ihr Ergebnis ist angekommen – in der Übung natürlich nur zum Schein. Jetzt melden wir einen neuen Mangel: Gehen Sie zur <b>„Übersicht“</b> und tippen Sie auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",
    ziel:()=>du?$(".kachel"):($("#meldL")||$("#kH")),fertig:()=>du?VIEW.s==="obj":VIEW.s==="meld"});
@@ -1515,7 +1569,7 @@ function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eing
   {fn:()=>{ if(dlgAuf()) return $("#kdTxt")&&!$("#kdTxt").value.trim()?{t:"Schreiben Sie kurz und konkret, <b>was noch fehlt oder nicht in Ordnung ist</b> – auch per Mikrofon. Das ist die Grundlage für die Nacharbeit.",z:$("#kdTxt")}:{t:"Tippen Sie auf <b>„Übernehmen“</b>. Gesendet wird noch nichts.",z:$("#kdJa")};
    if(!$(".pweg [data-w].an")) return {t:"Wählen Sie zuerst, <b>wie Sie prüfen</b>: <b>„anhand der Fotos“</b> (Vergleich vorher – nachher) oder <b>„vor Ort“</b>, wenn Sie die Stelle selbst angesehen haben. Die Wahl gilt, bis Sie sie ändern.",z:$(".pweg [data-w]")};
    return {t:"Vergleichen Sie vorher und nachher und entscheiden Sie:<br>• <b>„✓ In Ordnung“</b> – der Mangel ist aus Ihrer Sicht beseitigt.<br>• <b>„✕ Nicht in Ordnung“</b> – es fehlt noch etwas; Sie begründen kurz.<br>• <b>„Später“</b> – Sie entscheiden diese Position später.<br>Gesendet wird noch nichts.",z:$("#pOk")}; },fertig:()=>begPost("kaeufer_pruefung")},
-  {t:"Gehen Sie so alle Positionen durch. Danach tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren alles und senden mit <b>„verbindlich absenden“</b> ab.",ziel:()=>dlgAuf()?$("#kdJa"):$("#frage").style.display==="flex"?$("#frageJa"):$("#pSend:not([disabled])")||$("#pEnde")||$("#pErg"),fertig:()=>begPost("meldungen",["kaeufer_ok","kaeufer_nein"])},
+  {t:"Gehen Sie so alle Positionen durch. Danach tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren alles und senden mit <b>„absenden“</b> ab.",ziel:()=>dlgAuf()?$("#kdJa"):$("#frage").style.display==="flex"?$("#frageJa"):$("#pSend:not([disabled])")||$("#pEnde")||$("#pErg"),fertig:()=>begPost("meldungen",["kaeufer_ok","kaeufer_nein"])},
   {t:"<b>Erledigt.</b> Ihre Rückmeldungen sind bei IGF angekommen. Den Stand jeder Position sehen Sie im Objekt.",ende:1});
  if(art==="melden") A.push(
   {t:"<b>Mangel melden mit Begleitung.</b> Ich zeige Ihnen, wo Sie tippen. Die Meldung geht wirklich an IGF.<br>Tippen Sie auf der Übersicht auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",ziel:()=>$("#meldL")||$("#kH"),fertig:()=>VIEW.s==="meld"},
