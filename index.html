@@ -366,6 +366,9 @@ const OK=["erledigt","ok","akzeptiert"];
 const MSEL="bem_kaeufer,projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung,fotos,lw_nr,lw_von,nach:daten->photosNach,nachCl:daten->photos";
 // Externe lesen Mängel und Meldungen nur über eigene Abfragen ohne interne Spalten (Migration 24)
 const EXT=()=>!!ICH&&EXTERN.includes(ICH.rolle), KS=()=>!!ICH&&["kaeufer","sv"].includes(ICH.rolle);
+// Übung und Begleitung zentral pausiert (FS 21.12.2026), bis Leitwerk fertig ist: nur Admins sehen sie (zum Testen), alle anderen nicht.
+// Wieder einschalten: HILFE_PAUSE=false
+const HILFE_PAUSE=true, hilfeAn=()=>!HILFE_PAUSE||(!!ICH&&ICH.rolle==="admin");
 const qM=nr=>EXT()?`/rest/v1/rpc/lw_maengel?p_projekt=${enc(nr)}&`:`/rest/v1/maengel?projekt=eq.${enc(nr)}&`;
 const MNR=n=>n?"M-"+String(n).padStart(3,"0"):"", ROLLE={kaeufer:"Käufer",sv:"Sachverständiger",hv:"Hausverwaltung"};
 // nach Übergabe gemeldet (Migration 28): maengel.lw_nr/lw_von aus der Leitwerk-Meldung
@@ -1232,11 +1235,12 @@ function liaSetze(modus){ liaWunsch=modus;
   try{ if(modus==="portal"&&ICH){ liaUI=LIAOberflaeche.erstellen({modus:"portal",kontext:{anrede:EXT()?"sie":"du"},fragen:liaFragen()});
     const x=document.createElement("button"); x.type="button"; x.className="lia-ui-aus"; x.textContent="L.I.A. ausblenden (oben über „L.I.A.“ wieder einblenden)";
     x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss"));
-    const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Leitwerk am Übungshaus gefahrlos ausprobieren</small>";
+    if(hilfeAn()){ const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Leitwerk am Übungshaus gefahrlos ausprobieren</small>";
     u.onclick=()=>{ liaUI.oeffnen(false,false); uebAngebot(); }; const it=liaUI.element.querySelector(".lia-ui-intro"); it.after(u);
     if(begArten().length){ const g=document.createElement("button"); g.type="button"; g.className="lia-ui-ueb lia-ui-beg"; g.innerHTML=EXT()?"<b>Begleitung im echten Objekt</b><small>Ich zeige Ihnen Schritt für Schritt, wo Sie tippen – alles gilt wirklich</small>":"<b>Begleitung im echten Objekt</b><small>Ich zeige dir Schritt für Schritt, wo du tippst – alles gilt wirklich</small>";
      g.onclick=()=>{ liaUI.oeffnen(false,false); begAngebot(); }; u.after(g); }
-    let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB) setTimeout(uebAngebot,900); }
+    if(HILFE_PAUSE) u.querySelector("small").textContent+=" · pausiert, nur für Admins sichtbar"; }
+    let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB&&!HILFE_PAUSE) setTimeout(uebAngebot,900); }
    else if(modus==="anmeldung") liaUI=LIAOberflaeche.erstellen({modus:"anmeldung"}); }catch(e){ console.warn("L.I.A.",e); }
   liaSicht(); };
  window.LIAOberflaeche?f():window.addEventListener("load",f,{once:true}); }
@@ -1391,7 +1395,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKarte(), b=!UEB, X=b?"Begleitung beenden":"Übung beenden";
  k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · ${b?"Begleitung":"Übung"}</b><small>${s.ende?"fertig":`Schritt ${G.i+1} von ${A.length-1}`}</small></div>${b?"":`<button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button>`}<button type="button" class="ukz" aria-label="${G.zu?"aufklappen":"einklappen"}">${G.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="${X}" title="${X}">✕</button></div>
-  <div class="ui">${s.t}</div>
+  <div class="ui">${s.fn?(G.lt=s.fn().t):s.t}</div>
   <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">${b?"Fertig":X}</button>${b?"":'<button type="button" class="klein zweit" id="uebN">Noch einmal</button>'}`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">${X}</a>`}</div>`;
  k.classList.toggle("zu",!!G.zu); G.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); G.sp=sp; }catch(e){}
  const ende=()=>b?begEnde():uebEnde();
@@ -1434,12 +1438,13 @@ function uebSpricht(an){ const s=$("#uebK .uks"); if(s){ s.classList.toggle("spr
   s.style.transform=`scale(${(1+p*.3).toFixed(3)})`; s.querySelector(".lia-sphaere")&&(s.querySelector(".lia-sphaere").style.filter=`brightness(${(1+p*.6).toFixed(2)})`); uebRaf=requestAnimationFrame(lauf); };
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) lauf(); }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&uebA){ uebA.pause(); uebSprich(""); } });
-function uebWeiter(ok){ const G=FG(); if(!G) return; G.i=Math.min(G.i+1,G.A.length-1); G.ok=!!ok; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
+function uebWeiter(ok){ const G=FG(); if(!G) return; G.i=Math.min(G.i+1,G.A.length-1); G.ok=!!ok; G.lt=null; uebZeige(); if($("#uebPfeil")) $("#uebPfeil").classList.remove("an"); setTimeout(uebTakt,60); } // Pfeil sofort vom alten Ziel lösen
 function uebTakt(){ const G=FG(); if(!G) return; const s=G.A[G.i];
  document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel"));
  // erledigt? Auch wenn jemand „Los geht’s“ übergeht oder die Reihenfolge tauscht: bis zu zwei Schritte voraus mitprüfen
  for(let j=G.i;j<Math.min(G.i+3,G.A.length-1);j++){ let f=false; try{ f=!!(G.A[j].fertig&&G.A[j].fertig()); }catch(e){} if(f){ G.i=j; return uebWeiter(true); } }
- let z=null; try{ z=s.ziel&&s.ziel(); }catch(e){} const k=$("#uebK"); if(!k) return;
+ let z=null; const k=$("#uebK"); if(!k) return;
+ try{ if(s.fn){ const f=s.fn(); z=f.z; if(f.t!==G.lt){ G.lt=f.t; const ui=k.querySelector(".ui"); if(ui) ui.innerHTML=f.t; } } else z=s.ziel&&s.ziel(); }catch(e){}
  const handy=innerWidth<=700, dlg=$("#kdlg").style.display==="flex";
  if(!dlg) G.auf=false; k.classList.toggle("klein",handy&&dlg&&!G.zu&&!G.auf); uebPfeilK(); // Handy: bei offenem Dialog nur die Kopfzeile, damit die Knöpfe frei bleiben
  document.body.style.setProperty("--uebH",(handy?k.offsetHeight+20:0)+"px");
@@ -1507,18 +1512,34 @@ function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eing
   {t:"<b>Prüfung mit Begleitung.</b> Ich zeige Ihnen, wo Sie tippen. Was Sie entscheiden, gilt wirklich – abgeschickt wird aber erst ganz am Ende.<br>Tippen Sie auf <b>„Jetzt prüfen ›“</b>.",ziel:()=>uebTxt("button,a","Jetzt prüfen"),fertig:()=>VIEW.s==="obj"||VIEW.s==="pruef"},
   {t:"Tippen Sie auf <b>„Einzeln durchgehen ›“</b>. (Sie können Positionen auch in der Liste anhaken und gemeinsam bestätigen.)",ziel:()=>$("#einzB"),fertig:()=>VIEW.s==="pruef"},
   {t:"Hier stehen die beseitigten Mängel nach Wohnungen. Tippen Sie auf <b>„Prüfung starten ›“</b> bzw. <b>„Prüfung fortsetzen ›“</b>.",ziel:()=>$("#pStart"),fertig:()=>VIEW.s==="pruef"&&VIEW.t==="pos"},
-  {t:"Wählen Sie oben, wie Sie prüfen: <b>„anhand der Fotos“</b> oder <b>„vor Ort“</b>. Vergleichen Sie vorher und nachher und entscheiden Sie: <b>„✓ In Ordnung“</b>, <b>„✕ Nicht in Ordnung“</b> (mit kurzer Begründung) oder <b>„Später“</b>. Gesendet wird noch nichts.",ziel:()=>dlgAuf()?($("#kdTxt")&&!$("#kdTxt").value.trim()?$("#kdTxt"):$("#kdJa")):$(".pweg [data-w].an")?$("#pOk"):$(".pweg [data-w]"),fertig:()=>begPost("kaeufer_pruefung")},
+  {fn:()=>{ if(dlgAuf()) return $("#kdTxt")&&!$("#kdTxt").value.trim()?{t:"Schreiben Sie kurz und konkret, <b>was noch fehlt oder nicht in Ordnung ist</b> – auch per Mikrofon. Das ist die Grundlage für die Nacharbeit.",z:$("#kdTxt")}:{t:"Tippen Sie auf <b>„Übernehmen“</b>. Gesendet wird noch nichts.",z:$("#kdJa")};
+   if(!$(".pweg [data-w].an")) return {t:"Wählen Sie zuerst, <b>wie Sie prüfen</b>: <b>„anhand der Fotos“</b> (Vergleich vorher – nachher) oder <b>„vor Ort“</b>, wenn Sie die Stelle selbst angesehen haben. Die Wahl gilt, bis Sie sie ändern.",z:$(".pweg [data-w]")};
+   return {t:"Vergleichen Sie vorher und nachher und entscheiden Sie:<br>• <b>„✓ In Ordnung“</b> – der Mangel ist aus Ihrer Sicht beseitigt.<br>• <b>„✕ Nicht in Ordnung“</b> – es fehlt noch etwas; Sie begründen kurz.<br>• <b>„Später“</b> – Sie entscheiden diese Position später.<br>Gesendet wird noch nichts.",z:$("#pOk")}; },fertig:()=>begPost("kaeufer_pruefung")},
   {t:"Gehen Sie so alle Positionen durch. Danach tippen Sie auf <b>„zum Ergebnis“</b>, kontrollieren alles und senden mit <b>„verbindlich absenden“</b> ab.",ziel:()=>dlgAuf()?$("#kdJa"):$("#frage").style.display==="flex"?$("#frageJa"):$("#pSend:not([disabled])")||$("#pEnde")||$("#pErg"),fertig:()=>begPost("meldungen",["kaeufer_ok","kaeufer_nein"])},
   {t:"<b>Erledigt.</b> Ihre Rückmeldungen sind bei IGF angekommen. Den Stand jeder Position sehen Sie im Objekt.",ende:1});
  if(art==="melden") A.push(
   {t:"<b>Mangel melden mit Begleitung.</b> Ich zeige Ihnen, wo Sie tippen. Die Meldung geht wirklich an IGF.<br>Tippen Sie auf der Übersicht auf <b>„Neuen Mangel melden · meine Meldungen“</b>.",ziel:()=>$("#meldL")||$("#kH"),fertig:()=>VIEW.s==="meld"},
-  {t:"Wählen Sie die <b>Wohnung</b>, tippen Sie die <b>Stelle im Grundriss</b> an, wählen Sie den <b>Raum</b>, beschreiben Sie den Mangel (auch per Mikrofon) und hängen Sie ein <b>Foto</b> an. Dann <b>„Meldung absenden“</b>.",
-   ziel:()=>!$("#mfB")||MF.tab==="m"?$('.mreit [data-tb="n"]'):!$("#mfB").value?$("#mfB"):MF.x==null&&$("#mfPl img")?$("#mfPl img"):$("#mfRa")&&$("#mfRaB")&&!$("#mfRaB").hidden&&!$("#mfRa").value?$("#mfRa"):!$("#mfT").value.trim()?$("#mfT"):!fotosAus("mfF").length?($("#mfFK")||{}).parentElement||null:$("#mfLos"),fertig:()=>begPost("meldungen",["neu"])},
+  {fn:()=>{ if(!$("#mfB")||MF.tab==="m") return {t:"Oben auf den Reiter <b>„Neuer Mangel“</b> tippen.",z:$('.mreit [data-tb="n"]')};
+   if(!$("#mfB").value) return {t:"Wählen Sie zuerst die <b>Wohnung bzw. den Bereich</b>, in dem der Mangel ist.",z:$("#mfB")};
+   if(MF.x==null&&$("#mfPl img")) return {t:"Tippen Sie im Grundriss <b>genau auf die Stelle</b> des Mangels. So findet die Handwerksfirma ihn sofort.",z:$("#mfPl img")};
+   if($("#mfRa")&&$("#mfRaB")&&!$("#mfRaB").hidden&&!$("#mfRa").value) return {t:"Wählen Sie den <b>Raum</b>.",z:$("#mfRa")};
+   if(!$("#mfT").value.trim()) return {t:"Beschreiben Sie den Mangel: <b>was, wo genau, seit wann</b>. Über das Mikrofon können Sie auch diktieren.",z:$("#mfT")};
+   if(!fotosAus("mfF").length) return {t:"Hängen Sie ein <b>Foto</b> der Stelle an – mit der Kamera oder aus der Galerie. Ein Überblick und eine Nahaufnahme helfen am meisten.",z:($("#mfFK")||{}).parentElement||null};
+   return {t:"Alles da. Prüfen Sie kurz Ihre Angaben und tippen Sie auf <b>„Meldung absenden“</b>.",z:$("#mfLos")}; },fertig:()=>begPost("meldungen",["neu"])},
   {t:"<b>Erledigt.</b> Ihre Meldung ist bei IGF. Unter <b>„Meine Meldungen“</b> sehen Sie Nummer und Stand; Rückfragen von IGF beantworten Sie dort.",ende:1});
  if(art==="eingang") A.push(
   {t:"<b>Erstbewertung mit Begleitung.</b> Ich zeige dir, wo du tippst – deine Bewertung gilt wirklich.<br>Tippe auf der Übersicht auf <b>„Eingang / Erstbewertung“</b>.",ziel:()=>$("#eingL")||$("#kH"),fertig:()=>VIEW.s==="eingang"},
-  {t:"Tippe bei einer Meldung auf <b>„Erstbewertung …“</b>. Wähle <b>anerkannt</b>, <b>nicht anerkannt</b> (mit Grund), <b>Fachmann</b> oder <b>Rückfrage</b> und speichere. (Ist die Liste leer, gibt es gerade nichts zu bewerten.)",
-   ziel:()=>dlgAuf()?($('[name="erg"]:checked')?$("#kdJa"):$('[name="erg"]')):$("[data-eb]"),fertig:()=>begPost("rpc/erstbewerten")},
+  {fn:()=>{ const T=x=>($(x)&&$(x).value||"").trim(), v=(document.querySelector('#kdlg input[name="erg"]:checked')||{}).value;
+   if(!dlgAuf()) return $("[data-eb]")?{t:"Sieh dir bei der ersten Meldung <b>Text, Fotos und die markierte Stelle</b> im Plan an. Dann tippe auf <b>„Erstbewertung …“</b>.",z:$("[data-eb]")}:{t:"Im Eingang ist gerade <b>nichts zu bewerten</b>. Du kannst die Begleitung beenden.",z:null};
+   if(!v) return {t:"Entscheide zuerst, wie es weitergeht:<br>• <b>anerkannt</b> – Mangel des Verkäufers; er kommt in die Mängelliste.<br>• <b>nicht anerkannt</b> – kein Mangel des Verkäufers; Grund und Begründung sind Pflicht.<br>• <b>Fachmann</b> – erst muss eine Fachfirma beurteilen.<br>• <b>Rückfrage</b> – dir fehlt eine Angabe vom Melder.",z:$("#kdlg .erg label")};
+   if(v==="nicht_anerkannt"&&!T("#ebGr")) return {t:"<b>Nicht anerkannt:</b> Wähle den <b>Grund</b>.",z:$("#ebGr")};
+   if(v==="nicht_anerkannt"&&!T("#ebT")) return {t:"Begründe <b>kurz und auf diesen Fall bezogen</b>. Käufer und Sachverständiger lesen das und können Einwand erheben.",z:$("#ebT")};
+   if(v==="nicht_anerkannt"&&!fotosAus("ebFo").length&&/kein Foto mitgeschickt/.test($("#kdI").textContent)) return {t:"Der Melder hat kein Foto geschickt. <b>Häng ein Foto an</b>, das deine Begründung zeigt. Dann <b>„Speichern“</b>.",z:($("#ebFoK")||{}).parentElement||$("#kdJa")};
+   if(v==="fachmann"&&!T("#ebFa")) return {t:"<b>Fachmann:</b> Wähle das <b>Fachgebiet</b>.",z:$("#ebFa")};
+   if(v==="fachmann"&&!T("#ebT")) return {t:"Schreib, <b>was geprüft werden soll</b> – und, falls bekannt, Fachfirma und Termin.",z:$("#ebT")};
+   if(v==="rueckfrage"&&!T("#ebT")) return {t:"Formuliere die <b>Rückfrage</b> so, dass der Melder sie ohne Anruf beantworten kann, z. B. welcher Raum, seit wann, ein Foto.",z:$("#ebT")};
+   if(v==="anerkannt"&&!T("#ebT")) return {t:"<b>Anerkannt:</b> Eine Bemerkung ist freiwillig, z. B. wer es beseitigt. Dann <b>„Speichern“</b>.",z:$("#kdJa")};
+   return {t:"Alles ausgefüllt. Tippe auf <b>„Speichern“</b>.",z:$("#kdJa")}; },fertig:()=>begPost("rpc/erstbewerten")},
   {t:"<b>Erledigt.</b> Die Bewertung ist gespeichert. Weitere Meldungen bewertest du genauso.",ende:1});
  return A; }
 async function begStart(art){ if(UEB) await uebEnde(true); if(BEG) begEnde(true);
