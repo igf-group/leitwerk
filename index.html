@@ -290,7 +290,7 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
 #mfS[data-tab=n] .meineM{display:none}
 /* L.I.A.: Inhalt endet über dem Hilfe-Knopf */
 #app{padding-bottom:96px}
-@media(max-width:700px){#app{padding-bottom:130px}
+@media(max-width:700px){#app{padding-bottom:40px}
  body .lia-oberflaeche .lia-ui-launcher{padding:3px 10px 3px 3px;gap:6px}
  body .lia-oberflaeche .lia-ui-launcher .lia-sphaere{--lia-size:38px!important}
  body .lia-oberflaeche .lia-ui-name{font-size:12.5px}body .lia-oberflaeche .lia-ui-name small{display:none}}
@@ -304,6 +304,15 @@ body .lia-oberflaeche .lia-ui-kopf>div{flex:1;min-width:0}
 body .lia-oberflaeche .lia-ui-launcher:hover{background:#f8f9fa}
 body .lia-oberflaeche .lia-ui-close:hover{background:rgba(255,255,255,.15)}
 body .lia-oberflaeche .lia-ui-name{color:#43444c}body .lia-oberflaeche .lia-ui-name small{color:#696c72}
+/* Handy (FS 22.12.): L.I.A. im Banner statt über dem Inhalt, Fenster darunter, nur Übung und Begleitung */
+@media(max-width:700px){body .top .lia-oberflaeche{position:static}
+ body .top .lia-oberflaeche .lia-ui-launcher{background:transparent;border:1px solid rgba(255,255,255,.45);box-shadow:none;padding:2px 9px 2px 3px;min-height:40px}
+ body .top .lia-oberflaeche .lia-ui-name{color:#fff}
+ body .top .lia-oberflaeche .lia-ui-launcher .lia-sphaere{--lia-size:32px!important}
+ body .top .lia-oberflaeche .lia-ui-panel{position:fixed;top:calc(var(--kopfH,56px) + 8px);bottom:auto;left:12px;right:12px;width:auto;max-height:calc(100dvh - var(--kopfH,56px) - 24px)}
+ #app .top{padding:8px 12px;gap:6px 8px}#app .top>img{width:58px}#app .top .wmk{font-size:16px;letter-spacing:2px;gap:5px}#app .top .wmk svg{width:20px;height:20px}#app .top #ab2{padding:0 9px;min-height:40px;font-size:13px}
+ body .top .lia-oberflaeche .lia-ui-frage,body .top .lia-ui-aus{display:none}}
+@media(max-width:385px){body .top .lia-oberflaeche .lia-ui-name{display:none}body .top .lia-oberflaeche .lia-ui-launcher{padding:2px 3px}}
 /* Übungsmodus */
 body.ueb::after{content:"";position:fixed;inset:0;border:4px solid #e08a1e;pointer-events:none;z-index:36}
 #uebBand{background:#e08a1e;color:#fff;padding:7px 18px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#uebBand[hidden]{display:none}
@@ -367,6 +376,7 @@ body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
 <link rel="stylesheet" href="lia/lia-oberflaeche.css?v=1">
 <script src="lia/lia-sphaere.js?v=1" defer></script>
 <script src="lia/lia-oberflaeche.js?v=1" defer></script>
+<script src="raum.js?v=1"></script>
 </head>
 <body>
 <div class="wrap" id="anmeldung">
@@ -1313,7 +1323,7 @@ function bewertDialog(m){
 /* ---------- Externe: Mängel melden, eigene Meldungen (Paket D, Migration 22) ---------- */
 let MF={p:""};
 // Stelle im Grundriss (FS 17.12.: ohne Verortung keine Meldung) – wie Handy-App: antippen, nächster Raum wird vorgeschlagen; Übernahme über x/y/raum_nr
-const naheRaum=(be,x,y)=>((be&&be.raeume)||[]).filter(q=>q.x!=null).map(q=>({q,d:(q.x-x)**2+(q.y-y)**2})).sort((a,b)=>a.d-b.d).map(o=>o.q)[0]||null;
+// Raum zur Stelle: raumVorschlag() in raum.js (erkennt Wände, FS 22.12.)
 const raumLb=be=>((be&&be.raeume)||[]).filter(q=>q.x!=null).map(q=>`<span class="raum" style="left:${q.x*100}%;top:${q.y*100}%">${esc(q.name||"")}</span>`).join("");
 function stelleBlock(m){ const be=(BER[m.projekt]||[]).find(b=>b.bereich===m.bereich); if(!be||!be.plan) return ""; if(m.x==null||m.y==null) return '<div class="mut" style="margin-top:8px">Ohne Stelle im Grundriss gemeldet.</div>';
  return `<div class="mut" style="margin-top:8px">Gemeldete Stelle (antippen zum Vergrößern)</div><div class="gplan stelle" onclick="stelleGross(this)"><img data-p="${esc(be.plan)}" alt="Grundriss mit gemeldeter Stelle">${raumLb(be)}<div class="pin2 neu" style="left:${m.x*100}%;top:${m.y*100}%"></div></div>`; }
@@ -1329,7 +1339,7 @@ function mfPlan(BS){ const b=$("#mfB").value, be=BS.find(q=>q.bereich===b), box=
  box.querySelectorAll("[data-z]").forEach(k=>k.onclick=()=>{ const mx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth, my=(w.scrollTop+w.clientHeight/2)/w.scrollHeight; z=Math.max(.4,Math.min(4,z*(k.dataset.z==="1"?1.4:1/1.4))); setz();
   const x=MF.x??mx, y=MF.y??my; w.scrollLeft=x*w.scrollWidth-w.clientWidth/2; w.scrollTop=y*w.scrollHeight-w.clientHeight/2; });
  im.onclick=ev=>{ const q=im.getBoundingClientRect(); MF.x=+((ev.clientX-q.left)/q.width).toFixed(4); MF.y=+((ev.clientY-q.top)/q.height).toFixed(4); const pi=$("#mfPin"); pi.hidden=false; pi.style.left=MF.x*100+"%"; pi.style.top=MF.y*100+"%";
-  const ra=naheRaum(be,MF.x,MF.y); if(ra) $("#mfRa").value=ra.n; $("#mfPos").textContent=ra?`Stelle gesetzt. Raum: ${ra.name} – bitte unten prüfen.`:"Stelle gesetzt."; $("#mfE").textContent=""; };
+  const ra=raumVorschlag(im,MF.p+"|"+b,be.raeume,MF.x,MF.y)[0]; if(ra) $("#mfRa").value=ra.n; $("#mfPos").textContent=ra?`Stelle gesetzt. Raum: ${ra.name} – bitte unten prüfen.`:"Stelle gesetzt."; $("#mfE").textContent=""; };
  fuelleBilder(box,true); }
 async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeiten oder Rückfragen: gleich „Meine Meldungen“ zeigen
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Mängel melden`; $("#kH").onclick=()=>geh({s:"start"});
@@ -1468,7 +1478,7 @@ function liaFragen(){ const R=ICH.rolle, ks=KSA(), ext=EXT(), F=[];
  return F; }
 function liaSetze(modus){ liaWunsch=modus;
  const f=()=>{ if(liaWunsch!==modus||!window.LIAOberflaeche) return; if(liaUI) liaUI.entfernen(); liaUI=null; liaZu=null;
-  try{ if(modus==="portal"&&ICH){ liaUI=LIAOberflaeche.erstellen({modus:"portal",kontext:{anrede:EXT()?"sie":"du"},fragen:liaFragen()});
+  try{ if(modus==="portal"&&ICH){ liaUI=LIAOberflaeche.erstellen({host:$("#app .top"),modus:"portal",kontext:{anrede:EXT()?"sie":"du"},fragen:liaFragen()}); $("#ab2").before(liaUI.element);
     const x=document.createElement("button"); x.type="button"; x.className="lia-ui-aus"; x.textContent="L.I.A. ausblenden (oben über „L.I.A.“ wieder einblenden)";
     x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss"));
     if(hilfeAn()){ const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Das Portal am Übungshaus gefahrlos ausprobieren</small>";
@@ -1483,9 +1493,10 @@ function liaSetze(modus){ liaWunsch=modus;
 // ausblenden, solange ein Dialog, die Bildansicht oder die Auswahlleiste offen ist (Auswahl- und Absendeleisten nie verdecken)
 const LIAK=()=>"lia_aus|"+(SES?SES.email.toLowerCase():"");
 function liaAus(aus){ try{ localStorage.setItem(LIAK(),aus?"1":""); }catch(e){} liaZu=null; liaSicht(); if(!aus&&liaUI) liaUI.oeffnen(true); }
-function liaSicht(){ const ausU=liaWunsch==="portal"&&(()=>{ try{ return localStorage.getItem(LIAK())==="1"; }catch(e){ return false; } })(); const eb=$("#liaEin"); if(eb&&eb.hidden!==!ausU) eb.hidden=!ausU;
+function liaSicht(){ const imKopf=liaWunsch==="portal"&&matchMedia("(max-width:700px)").matches; /* im Banner stört sie nicht: bleibt sichtbar */
+ const ausU=!imKopf&&liaWunsch==="portal"&&(()=>{ try{ return localStorage.getItem(LIAK())==="1"; }catch(e){ return false; } })(); const eb=$("#liaEin"); if(eb&&eb.hidden!==!ausU) eb.hidden=!ausU;
  if(!liaUI) return; const an=s=>{ const e=$(s); return !!e&&getComputedStyle(e).display!=="none"; };
- const zu=ausU||!!UEB||!!$("#uebK")||an("#kdlg")||an("#frage")||an("#gross")||an("#grossP")||an("#bv")||an("#selBar");
+ const zu=ausU||!!UEB||!!$("#uebK")||!imKopf&&(an("#kdlg")||an("#frage")||an("#gross")||an("#grossP")||an("#bv")||an("#selBar"));
  if(zu===liaZu) return; liaZu=zu; liaUI.setzeSichtbar(!zu); }
 $("#liaEin").onclick=()=>liaAus(false);
 window.addEventListener("load",()=>{ try{ const k=LIASphaere.erstellen(); k.pause(true); $("#liaEin").prepend(k.element); }catch(e){} },{once:true});
@@ -1624,9 +1635,9 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
  if(du&&ICH.rolle==="admin") A.push(
   {t:"Als Admin kannst du für den Käufer bestätigen, etwa nach einer gemeinsamen Begehung. Öffne das <b>Übungshaus</b>, tippe in der Liste auf <b>„Auswählen …“</b>, markiere eine erledigte Position und tippe <b>„Bestätigen …“</b>. Den Bezug (Art, Datum, mit wem) trägst du im Fenster ein.",
    ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):VIEW.s!=="obj"?($(".kachel")||$("#kH")):$("#sbOk:not([disabled])")||(AUSW?$("#liste .eintrag"):$("#aStart")),fertig:()=>uebNeu(["kaeufer_ok"])});
- A.push({t:du?"<b>Geschafft!</b> Du kennst jetzt die wichtigsten Handgriffe. Wenn du etwas suchst, hilft dir L.I.A. unten rechts jederzeit – und die Übung kannst du dort jederzeit neu starten."
-  :ks?"<b>Geschafft!</b> Sie können jetzt prüfen, melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten. Viel Erfolg mit dem Portal!"
-  :"<b>Geschafft!</b> Sie können jetzt Mängel melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten.",ende:1});
+ A.push({t:du?"<b>Geschafft!</b> Du kennst jetzt die wichtigsten Handgriffe. Wenn du etwas suchst, hilft dir L.I.A. jederzeit – und die Übung kannst du dort jederzeit neu starten."
+  :ks?"<b>Geschafft!</b> Sie können jetzt prüfen, melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. jederzeit – dort können Sie die Übung auch neu starten. Viel Erfolg mit dem Portal!"
+  :"<b>Geschafft!</b> Sie können jetzt Mängel melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. jederzeit – dort können Sie die Übung auch neu starten.",ende:1});
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKarte(), b=!UEB, X=b?"Begleitung beenden":"Übung beenden";
@@ -1735,7 +1746,7 @@ function uebAngebot(){ if(FG()||!ICH||$("#uebK")) return; const adm=ICH.rolle===
   <div class="ub"><button type="button" class="klein" id="uebJa">Übung starten</button><button type="button" class="klein zweit" id="uebSp">Später</button></div>`;
  try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
  const zu=()=>{ try{ localStorage.setItem(UEB_K(),"1"); }catch(e){} k.remove(); liaZu=null; liaSicht(); };
- k.querySelector(".ukz").onclick=zu; $("#uebSp").onclick=()=>{ zu(); hinweis(ext?"Die Übung finden Sie jederzeit bei L.I.A. unten rechts":"Die Übung findest du jederzeit bei L.I.A. unten rechts"); };
+ k.querySelector(".ukz").onclick=zu; $("#uebSp").onclick=()=>{ zu(); hinweis(ext?"Die Übung finden Sie jederzeit bei L.I.A.":"Die Übung findest du jederzeit bei L.I.A."); };
  $("#uebJa").onclick=()=>{ const r=adm?$("#uebR").value:R; k.remove(); uebStart(r); }; liaZu=null; liaSicht(); }
 
 /* Begleitung im echten Objekt (FS 21.12.2026): wie die Übung Karte und Pfeil, aber ohne Ton und mit echten Daten.
