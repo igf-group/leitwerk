@@ -5,7 +5,7 @@
   const loginFAQ = Object.freeze([
     Object.freeze({ titel: "Wie erhalte ich Zugang?", antwort: "Ihren persönlichen Zugang erhalten Sie per Einladung von IGF. Wenn Sie noch keinen Zugang haben, wenden Sie sich bitte an Ihren Ansprechpartner." }),
     Object.freeze({ titel: "Passwort vergessen", antwort: "Bitte wenden Sie sich an Ihren Ansprechpartner bei IGF. Geben Sie hier keine Zugangsdaten ein." }),
-    Object.freeze({ titel: "Was ist Leitwerk?", antwort: "Leitwerk dient der Übergabe, dem Nachweis und der Dokumentation freigegebener Gebäudeobjekte. Nach der Anmeldung stehen Ihnen die für Ihre Rolle vorgesehenen Funktionen zur Verfügung." })
+    Object.freeze({ titel: "Was ist IGF Connect?", antwort: "IGF Connect dient der Übergabe, dem Nachweis und der Dokumentation freigegebener Gebäudeobjekte. Nach der Anmeldung stehen Ihnen die für Ihre Rolle vorgesehenen Funktionen zur Verfügung." })
   ]);
   function node(tag, klasse, text) {
     const n = document.createElement(tag);
@@ -51,9 +51,9 @@
     kopf.append(mini.element,titel,close);
     const inhalt = node("div","lia-ui-inhalt");
     const intern = !istLogin && kontext.anrede === "du";
-    inhalt.append(node("p","lia-ui-intro",istLogin ? "Guten Tag! Ich unterstütze Sie beim Einstieg in Leitwerk." :
-      intern ? "Hallo! Ich helfe dir, dich in Leitwerk zurechtzufinden. Was möchtest du tun?" :
-      "Guten Tag! Ich helfe Ihnen bei der Bedienung von Leitwerk. Was möchten Sie tun?"));
+    inhalt.append(node("p","lia-ui-intro",istLogin ? "Guten Tag! Ich unterstütze Sie beim Einstieg in das Portal." :
+      intern ? "Hallo! Ich helfe dir, dich im Portal zurechtzufinden. Was möchtest du tun?" :
+      "Guten Tag! Ich helfe Ihnen bei der Bedienung des Portals. Was möchten Sie tun?"));
     const antwort = node("div","lia-ui-antwort");
     antwort.hidden = true;
     antwort.setAttribute("role","status");

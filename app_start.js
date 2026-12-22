@@ -9,7 +9,7 @@ const SK="igfsb_ses";   // gemeinsame Sitzung von Leitwerk-Übersicht und App (g
 const enc=encodeURIComponent;
 const P=new URLSearchParams(location.search).get("p")||"", REF=new URLSearchParams(location.search).get("r")||"";   // r: Position, in die gesprungen wird (aus Leitwerk)
 const box=document.createElement("div");
-box.id="lwLaden"; box.innerHTML='<div><b>IGF Leitwerk</b><br><span id="lwLadenTxt">Objekt wird geladen …</span></div>';
+box.id="lwLaden"; box.innerHTML='<div><b>IGF Connect</b><br><span id="lwLadenTxt">Objekt wird geladen …</span></div>';
 document.body.appendChild(box);
 const txt=t=>{ const e=document.getElementById("lwLadenTxt"); if(e) e.textContent=t; };
 const zurueck=(msg)=>{ if(msg) sessionStorage.setItem("lw_hinweis",msg); location.href="./"; };
@@ -28,7 +28,7 @@ async function bildData(pfad){ const t=await token(); const r=await fetch(SB+"/s
 (async()=>{ try{
   const nu=(await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv&email=eq.${enc(SES.email)}`)).find(x=>x.aktiv!==false);
   if(!nu) return zurueck("Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.");
-  if(nu.rolle!=="admin") return zurueck("IGF Leitwerk ist noch nicht für dich freigeschaltet.");
+  if(nu.rolle!=="admin") return zurueck("IGF Connect ist noch nicht für dich freigeschaltet.");
   const od=(await J(`/rest/v1/objekt_daten?projekt=eq.${enc(P)}&select=*`))[0];
   if(!od) return zurueck(`Für ${P} ist noch kein Startpaket in der Datenbank.`);
   // Bilder (Grundrisse, Geschosspläne, Gutachtenbilder) aus dem Speicher holen
@@ -55,7 +55,7 @@ async function bildData(pfad){ const t=await token(); const r=await fetch(SB+"/s
   let code=await (await fetch("app.js",{cache:"no-cache"})).text();
   code=code.split("§ENTW§").join(String((cfg.app&&cfg.app.entwickelt)||"IGF"));
   const s=document.createElement("script"); s.textContent=code; document.body.appendChild(s);
-  document.title=`${cfg.projekt.nr} ${cfg.projekt.kurz||""} – IGF Leitwerk`;
+  document.title=`${cfg.projekt.nr} ${cfg.projekt.kurz||""} – IGF Connect`;
   const a=document.getElementById("hAdr"); if(a) a.textContent=cfg.projekt.adresse||cfg.projekt.ort||"";
   kopf(cfg,nu);
   if(fehl) console.warn("Leitwerk: Bilder nicht geladen:",fehl);
@@ -64,10 +64,10 @@ async function bildData(pfad){ const t=await token(); const r=await fetch(SB+"/s
 
 function kopf(cfg,nu){ const h=document.querySelector("header"); if(!h) return;
   const d=document.createElement("div"); d.className="lwbar";
-  d.innerHTML=`<a href="./" title="zur Übersicht"><img src="igf_logo_weiss.svg" alt="IGF"></a><a class="wm" href="./"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#BFBFBF" stroke-width="6"/></svg>LEITWERK</a><span class="kr"><a href="./">Übersicht</a> › <span></span></span><span class="sp"></span><span class="ich"></span> <a class="ab" href="#">Abmelden</a>`;
+  d.innerHTML=`<a href="./" title="zur Übersicht"><img src="igf_logo_weiss.svg" alt="IGF"></a><a class="wm" href="./"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#BFBFBF" stroke-width="6"/></svg>CONNECT</a><span class="kr"><a href="./">Übersicht</a> › <span></span></span><span class="sp"></span><span class="ich"></span> <a class="ab" href="#">Abmelden</a>`;
   d.querySelector(".kr span").textContent=`${cfg.projekt.nr} ${cfg.projekt.kurz||""}`;
   d.querySelector(".ich").textContent=`${nu.name||SES.email} (${nu.kuerzel||""})`;
-  d.querySelector(".ab").onclick=async ev=>{ ev.preventDefault(); if(!confirm("Von Leitwerk abmelden?")) return;
+  d.querySelector(".ab").onclick=async ev=>{ ev.preventDefault(); if(!confirm("Von IGF Connect abmelden?")) return;
     try{ const s=JSON.parse(localStorage.getItem(SK)||"null"); if(s){ let sid=null; try{ sid=JSON.parse(atob(s.at.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).session_id; }catch(e){}
       await fetch(SB+`/rest/v1/sitzungen?email=eq.${enc(s.email.toLowerCase())}&session_id=eq.${enc(sid||"")}`,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+s.at,Prefer:"return=minimal"}}).catch(()=>{});
       fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.at}}).catch(()=>{}); } }catch(e){}

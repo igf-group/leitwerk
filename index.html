@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>IGF Leitwerk</title>
+<title>IGF Connect</title>
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#43444c">
 <style>
 :root{--anth:#43444C;--g1:#3F3F3F;--g2:#6F7076;--g3:#BFBFBF;--hell:#E5E8E8;--ok:#4F7A5A;--err:#9B2C2C}
@@ -368,7 +368,7 @@ body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
  <div class="links">
   <img class="logo" src="igf_logo.svg" alt="IGF Ingenieurgesellschaft mbH">
   <div class="titel">
-   <div class="wm"><svg class="ic" viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><polygon points="50,6 88,92 50,72 12,92" stroke="#43444C" stroke-width="4"/><line x1="50" y1="6" x2="50" y2="72" stroke="#43444C" stroke-width="3"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="4"/></svg><span>LEITWERK</span></div>
+   <div class="wm"><svg class="ic" viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><polygon points="50,6 88,92 50,72 12,92" stroke="#43444C" stroke-width="4"/><line x1="50" y1="6" x2="50" y2="72" stroke="#43444C" stroke-width="3"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="4"/></svg><span>CONNECT</span></div>
    <p class="unter einr">Übergabe · Nachweis · Gebäudedokumentation</p>
   </div>
   <div class="linie einr"></div>
@@ -398,7 +398,7 @@ body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
 </div>
 
 <div id="app" hidden>
- <div class="top"><img src="igf_logo_weiss.svg" alt="IGF"><div class="wmk" id="heim"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="6"/></svg>LEITWERK</div><div class="krumen" id="krumen"></div><div class="sp"></div><span class="ich" id="ich"></span><button class="zweit" id="liaEin" type="button" hidden title="Hilfe L.I.A. wieder einblenden">L.I.A.</button><button class="zweit" id="ab2" type="button">Abmelden</button></div><div id="uebBand" hidden><span><b>Übungsmodus</b> · Übungshaus – hier wird nichts gespeichert</span><button type="button" onclick="uebEnde()">Übung beenden</button></div>
+ <div class="top"><img src="igf_logo_weiss.svg" alt="IGF"><div class="wmk" id="heim"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="6"/></svg>CONNECT</div><div class="krumen" id="krumen"></div><div class="sp"></div><span class="ich" id="ich"></span><button class="zweit" id="liaEin" type="button" hidden title="Hilfe L.I.A. wieder einblenden">L.I.A.</button><button class="zweit" id="ab2" type="button">Abmelden</button></div><div id="uebBand" hidden><span><b>Übungsmodus</b> · Übungshaus – hier wird nichts gespeichert</span><button type="button" onclick="uebEnde()">Übung beenden</button></div>
  <div class="inh" id="inh"></div>
  <div class="entw">entwickelt von Dipl.-Ing. F. Stall</div>
 </div>
@@ -420,16 +420,19 @@ const STAMP=iso=>{ if(!iso) return ""; const d=new Date(iso); return d.toLocaleD
 const OK=["erledigt","ok","akzeptiert"];
 const MSEL="bem_kaeufer,projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung,fotos,lw_nr,lw_von,nach:daten->photosNach,nachCl:daten->photos";
 // Externe lesen Mängel und Meldungen nur über eigene Abfragen ohne interne Spalten (Migration 24)
-const EXT=()=>!!ICH&&EXTERN.includes(ICH.rolle), KS=()=>!!ICH&&["kaeufer","sv"].includes(ICH.rolle);
+const EXT=()=>!!ICH&&EXTERN.includes(ICH.rolle), KF=()=>!!ICH&&["kaeufer","sv"].includes(ICH.rolle);
+// Hausverwaltung mit Vollmacht nimmt je Objekt für den Käufer an (Migration 32, nutzer_objekt.annehmen); die Datenbank setzt es durch.
+// KS(nr): darf hier prüfen und annehmen · KSA(): in mindestens einem Objekt · KF(): Käufer bzw. sein Sachverständiger selbst
+let HVA=new Set(); const HV=()=>!!ICH&&ICH.rolle==="hv", KS=nr=>KF()||(HV()&&HVA.has(nr||VIEW.p)), KSA=()=>KF()||(HV()&&HVA.size>0);
 // Übung und Begleitung: seit FS 22.12.2026 wieder für alle an (Start mit echten Käufern). Pausieren: HILFE_PAUSE=true, dann sehen sie nur Admins.
 const HILFE_PAUSE=false, hilfeAn=()=>!HILFE_PAUSE||(!!ICH&&ICH.rolle==="admin");
 const qM=nr=>EXT()?`/rest/v1/rpc/lw_maengel?p_projekt=${enc(nr)}&`:`/rest/v1/maengel?projekt=eq.${enc(nr)}&`;
 const MNR=n=>n?"M-"+String(n).padStart(3,"0"):"", ROLLE={kaeufer:"Käufer",sv:"Sachverständiger",hv:"Hausverwaltung"};
 // nach Übergabe gemeldet (Migration 28): maengel.lw_nr/lw_von aus der Leitwerk-Meldung
-const lwTag=m=>m&&m.lw_nr?`<span class="tag lw" title="neuer Mangel, gemeldet über Leitwerk">nach Übergabe gemeldet · ${esc(ROLLE[m.lw_von]||"extern")} · ${MNR(m.lw_nr)}</span>`:"";
+const lwTag=m=>m&&m.lw_nr?`<span class="tag lw" title="neuer Mangel, gemeldet über das Portal">nach Übergabe gemeldet · ${esc(ROLLE[m.lw_von]||"extern")} · ${MNR(m.lw_nr)}</span>`:"";
 const qE=nr=>EXT()?`/rest/v1/rpc/lw_meldungen?p_projekt=${enc(nr)}&`:`/rest/v1/meldungen?projekt=eq.${enc(nr)}&`;
 const TYP={kaeufer_ok:"Käufer angenommen",kaeufer_nein:"Käufer abgelehnt",protokoll:"lt. Protokoll erledigt",frei:"Freimeldung",neu:"neuer Mangel",abnahme:"Abnahme",ablehnung:"Ablehnung",status:"Status (Surface)",kein_zutritt:"kein Zutritt",termin:"Termin",storno:"Rücknahme",irrtum:"Irrtum gemeldet",notiz:"Zwischenstand",vermerk:"Vermerk"};
-const HER={leitwerk:"Leitwerk",handy:"Handy",buero:"Büro",surface:"Surface"};
+const HER={leitwerk:"Portal",handy:"Handy",buero:"Büro",surface:"Surface"};
 const MSG_WEG="Abgemeldet: Mit deinem Zugang wurde sich auf einem anderen Gerät angemeldet, oder der Zugang ist gesperrt.";
 let EOFF=0, MOFF=0, MNEU=0, KV={}, NWZ=false, EF={st:"offen",p:""};
 let SES=null, ICH=null, P=[], M={}, BER={}, GES={}, AUSW=false, SEL=new Set(), SELP=null, FREI={}, AUS={}, URLS={}, VIEW={s:"start"};
@@ -460,7 +463,7 @@ async function sitzungUebernehmen(){
  if(a[0]&&a[0].session_id!==sid){
   const ok=await frage(`Dieser Zugang ist bereits auf einem anderen Gerät angemeldet (${a[0].geraet||"unbekannt"}, seit ${STAMP(a[0].seit)}). Dort abmelden und hier weiterarbeiten?`,"Ja, hier weiterarbeiten");
   if(!ok){ try{ await fetch(SB+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+SES.at}}); }catch(e){} SES=null; speichern(); throw new Error("Anmeldung abgebrochen – das andere Gerät bleibt angemeldet."); } }
- await api("/rest/v1/sitzungen?on_conflict=email",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:SES.email.toLowerCase(),session_id:sid,geraet:"Leitwerk",seit:new Date().toISOString()})}); }
+ await api("/rest/v1/sitzungen?on_conflict=email",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({email:SES.email.toLowerCase(),session_id:sid,geraet:"IGF Connect",seit:new Date().toISOString()})}); }
 async function ladeIch(){ const a=await J(`/rest/v1/nutzer?select=email,name,kuerzel,rolle,aktiv,erstbewertung,leitwerk_frei&email=eq.${enc(SES.email)}`); return a.find(x=>x.aktiv!==false)||null; }
 async function abmelden(msg,freigeben){ if(UEB) await uebEnde(true); if(BEG) begEnde(true);
  const s=SES; SES=null; ICH=null; speichern(); URLS={};
@@ -474,9 +477,10 @@ function zeigeAnmeldung(msg){ liaSetze("anmeldung"); $("#app").hidden=true; $("#
 async function pruefen(){ // nach Anmeldung und bei jedem Laden: Zugang und Sitzung noch gültig?
  ICH=await ladeIch();
  if(!ICH){ await abmelden(MSG_WEG,false); return false; }
+ HVA=new Set(); if(HV()) try{ HVA=new Set((await J("/rest/v1/nutzer_objekt?entzogen=is.null&annehmen=eq.true&select=projekt")).map(x=>x.projekt)); }catch(e){ if(e.weg) throw e; }
  const EXT=EXTERN.includes(ICH.rolle);
  if(EXT?!ICH.leitwerk_frei:(ICH.rolle!=="admin"&&!ICH.erstbewertung)){ $("#anm").hidden=true; $("#drin").hidden=false; $("#app").hidden=true; $("#anmeldung").hidden=false;
-  $("#pwf").hidden=true; $("#drinTxt").innerHTML=EXTERN.includes(ICH.rolle)?`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>Ihr Zugang ist eingerichtet. IGF Leitwerk wird derzeit noch vorbereitet. Ihr Ansprechpartner bei IGF gibt Ihnen Bescheid, sobald Ihre Objekte freigeschaltet sind.`:`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>IGF Leitwerk wird derzeit eingerichtet und ist noch nicht für dich freigeschaltet. Bitte arbeite weiter mit der Handy-App bzw. der Büro-Ansicht.`; return false; }
+  $("#pwf").hidden=true; $("#drinTxt").innerHTML=EXTERN.includes(ICH.rolle)?`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>Ihr Zugang ist eingerichtet. IGF Connect wird derzeit noch vorbereitet. Ihr Ansprechpartner bei IGF gibt Ihnen Bescheid, sobald Ihre Objekte freigeschaltet sind.`:`Angemeldet als <b>${esc(ICH.name||SES.email)}</b>.<br><br>IGF Connect wird derzeit eingerichtet und ist noch nicht für dich freigeschaltet. Bitte arbeite weiter mit der Handy-App bzw. der Büro-Ansicht.`; return false; }
  return true; }
 
 /* ---------- Anmeldung ---------- */
@@ -493,7 +497,7 @@ $("#anm").addEventListener("submit",async e=>{
  finally{ b.disabled=false; b.textContent="Anmelden"; }
 });
 $("#ab").onclick=()=>abmelden("",true);
-$("#ab2").onclick=async()=>{ if(await frage("Von Leitwerk abmelden?","Abmelden")) abmelden("",true); };
+$("#ab2").onclick=async()=>{ if(await frage("Von IGF Connect abmelden?","Abmelden")) abmelden("",true); };
 $("#heim").onclick=()=>geh({s:"start"});
 $("#gross").onclick=()=>$("#gross").style.display="none";
 // Auge: Passwort sichtbar schalten (FS 16.12.)
@@ -572,7 +576,7 @@ const MPW=(()=>{
       for(const p of this.pages){ const c=await deflate(p.ops.join("\n")); const cid=add([enc(`<< ${c.f}/Length ${c.u.length} >>\nstream\n`),c.u,enc("\nendstream")]);
         kids.push(add([enc(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(this.W)} ${f(this.H)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${cid} 0 R >>`)])); }
       objs[0]=[enc("<< /Type /Catalog /Pages 2 0 R >>")]; objs[1]=[enc(`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`)];
-      const info=add([enc(`<< /Title ${lit(titel||"")} /Creator (IGF Leitwerk) /Producer (IGF Leitwerk) >>`)]);
+      const info=add([enc(`<< /Title ${lit(titel||"")} /Creator (IGF Connect) /Producer (IGF Connect) >>`)]);
       const out=[enc("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")]; let off=out[0].length; const xr=[];
       objs.forEach((parts,i)=>{ xr.push(off); const h=enc(`${i+1} 0 obj\n`), t=enc("\nendobj\n"); out.push(h,...parts,t); off+=h.length+parts.reduce((a,b)=>a+b.length,0)+t.length; });
       out.push(enc(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+xr.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${off}\n%%EOF\n`));
@@ -599,7 +603,7 @@ function pdfRahmen(titel,p){ const mm=v=>v*72/25.4, D=new MPW.Doc(); D.W=595.28;
    z.cells.forEach((c,i)=>{ if(c&&c.imgs){ c.imgs.forEach((u,k)=>{ if(u) D.img(u,x+PAD+k*(mm(25)+mm(1)),R.y+PAD,mm(25),mm(18),"cover"); }); if(!c.imgs.length) D.text(x+PAD,R.y+PAD+7,"–",8,{color:"#888888"}); }
     else if(c){ let yl=R.y+PAD; for(const b of c){ const s=b.size||8; for(const l of b._l){ yl+=s*LH; D.text(x+PAD,yl-s*0.25,l,s,{bold:b.bold,color:b.color}); } } } x+=W[i]; });
    D.line(M,R.y+h,M+CW,R.y+h,"#cfd6dd",0.4); R.y+=h; } };
- R.fertig=async(name)=>{ const n=D.pages.length; D.pages.forEach((pg,i)=>{ D.p=pg; D.text(M,D.H-mm(9),`IGF Leitwerk · ${p.nr} ${p.name||""}`,7,{color:"#888888"}); D.text(M+CW,D.H-mm(9),`Seite ${i+1} von ${n}`,7,{color:"#888888",align:"r"}); });
+ R.fertig=async(name)=>{ const n=D.pages.length; D.pages.forEach((pg,i)=>{ D.p=pg; D.text(M,D.H-mm(9),`IGF Connect · ${p.nr} ${p.name||""}`,7,{color:"#888888"}); D.text(M+CW,D.H-mm(9),`Seite ${i+1} von ${n}`,7,{color:"#888888",align:"r"}); });
   const b=await D.blob(titel+" "+p.nr), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); return b; };
  return R; }
 const posTxt=m=>`${m.bereich_name||m.bereich} · ${m.art==="cl"?"Checkliste":"Pos."} ${m.nr}`;
@@ -609,7 +613,7 @@ async function pdfNachweis(p){ const L=await J(qE(p.nr)+"typ=in.(kaeufer_ok,kaeu
  const R=pdfRahmen("Nachweis der Entscheidungen der Käuferseite",p), {D,mm}=R; R.kopf();
  R.absatz(`${p.nr} ${p.name||""}${p.ort?", "+p.ort:""}`,13,{bold:true}); R.y+=mm(1);
  R.absatz(`Verkäufer: ${p.verkaeufer||"–"} · Bauleitung: IGF`,8.5,{color:"#444444"});
- R.absatz(`Erstellt von: ${ICH.name||ICH.email||""} · Stand: ${R.st} · Grundlage: in Leitwerk gesendete Erklärungen (ohne gemerkte, noch nicht gesendete Entscheidungen)`,8.5,{color:"#444444"}); R.y+=mm(3);
+ R.absatz(`Erstellt von: ${ICH.name||ICH.email||""} · Stand: ${R.st} · Grundlage: im Portal gesendete Erklärungen (ohne gemerkte, noch nicht gesendete Entscheidungen)`,8.5,{color:"#444444"}); R.y+=mm(3);
  const ok=L.filter(x=>x.typ==="kaeufer_ok").length, nein=L.filter(x=>x.typ==="kaeufer_nein").length, irr=L.filter(x=>x.typ==="irrtum").length;
  R.absatz(`${ok} ${ok===1?"Position":"Positionen"} angenommen · ${nein} abgelehnt${irr?` · ${irr} Irrtum gemeldet`:""}`,10,{bold:true}); R.y+=mm(2);
  if(ok){ R.absatz("Erklärung bei jeder Annahme:",8,{bold:true}); R.absatz(ohneHtml(ANN_TXT(2)).replace(/^Ihre Erklärung:\s*/,""),8,{color:"#333333"}); R.y+=mm(3); }
@@ -618,7 +622,7 @@ async function pdfNachweis(p){ const L=await J(qE(p.nr)+"typ=in.(kaeufer_ok,kaeu
  for(const g of G){ const x0=g.a[0]; R.platz(mm(20)); R.y+=mm(4); R.absatz(`Gesendet am ${STAMP(x0.erstellt)}${x0.melder_name?" von "+String(x0.melder_name).split(" (")[0]:""} · ${g.a.length} ${g.a.length===1?"Position":"Positionen"}`,9.5,{bold:true}); R.y+=mm(1.5);
   R.tabelle([{t:"Position",w:34},{t:"Mangel",w:62},{t:"Entscheidung",w:28},{t:"Prüfung",w:20},{t:"Bemerkung / Grund"}],g.a.map(x=>{ const m=mp[x.ref]||{}, e=x.typ==="kaeufer_ok"?"angenommen":x.typ==="kaeufer_nein"?"abgelehnt":"Irrtum gemeldet";
    return {bg:x.typ==="kaeufer_ok"?"#e3ebf3":x.typ==="kaeufer_nein"?"#fbeaea":"#fdf1df",cells:[[{s:m.ref?posTxt(m):x.ref,bold:true}],[{s:m.text||""}],[{s:e,bold:true}],[{s:x.meldeweg==="vor_ort"?"vor Ort":x.meldeweg==="foto"?"anhand Fotos":x.typ==="kaeufer_ok"?"–":""}],[{s:x.bemerkung||""}]]}; })); }
- R.y+=mm(5); R.absatz("Dieses Dokument gibt den Stand der in Leitwerk gesendeten Erklärungen zum angegebenen Zeitpunkt wieder. Maßgeblich sind die in Leitwerk gespeicherten Meldungen.",7.5,{color:"#666666"});
+ R.y+=mm(5); R.absatz("Dieses Dokument gibt den Stand der im Portal IGF Connect gesendeten Erklärungen zum angegebenen Zeitpunkt wieder. Maßgeblich sind die im Portal gespeicherten Meldungen.",7.5,{color:"#666666"});
  return R.fertig(`${p.nr.replace(/\s+/g,"_")}_Nachweis_Entscheidungen_${datStr()}.pdf`); }
 // B: Stand-Liste aller Positionen je Bereich, mit freigegebener Bemerkung, wahlweise mit kleinen Fotos
 async function pdfStand(p,mitFotos,fort){ const A=(M[p.nr]||[]).slice().sort((a,b)=>(a.sortierung||0)-(b.sortierung||0)), R=pdfRahmen("Stand-Liste der Mängelbeseitigung",p), {mm}=R;
@@ -634,7 +638,7 @@ async function pdfStand(p,mitFotos,fort){ const A=(M[p.nr]||[]).slice().sort((a,
   const sp=[{t:"Pos.",w:14},{t:"Mangel / Bemerkung IGF",w:mitFotos?78:110},{t:"Stand",w:34}]; if(mitFotos) sp.push({t:"vorher · nachher"});
   R.tabelle(sp,g.a.map(m=>{ const k=kStand(m), c=[[{s:(m.art==="cl"?"CL ":"")+m.nr,bold:true}],[{s:m.text||"",size:8},...(m.raum||m.gewerk?[{s:[m.raum,m.gewerk].filter(Boolean).join(" · "),size:7,color:"#666666"}]:[]),...(m.bem_kaeufer?[{s:"Bemerkung IGF: "+m.bem_kaeufer,size:7.5,bold:true,color:"#24496d"}]:[])],[{s:PDF_ST[k],size:7.5,bold:k!=="arb"}]];
    if(mitFotos) c.push({imgs:(F[m.ref]||[]).filter(Boolean)}); return {bg:PDF_FARBE[k],cells:c}; })); }
- R.y+=mm(5); R.absatz("Die Stand-Liste zeigt den Stand in Leitwerk zum angegebenen Zeitpunkt. Interne Notizen von IGF sind nicht enthalten; „Bemerkung IGF“ ist die für den Käufer freigegebene Bemerkung.",7.5,{color:"#666666"});
+ R.y+=mm(5); R.absatz("Die Stand-Liste zeigt den Stand im Portal IGF Connect zum angegebenen Zeitpunkt. Interne Notizen von IGF sind nicht enthalten; „Bemerkung IGF“ ist die für den Käufer freigegebene Bemerkung.",7.5,{color:"#666666"});
  return R.fertig(`${p.nr.replace(/\s+/g,"_")}_Stand-Liste${mitFotos?"_mit_Fotos":""}_${datStr()}.pdf`); }
 document.addEventListener("click",async e=>{ const b=e.target.closest("[data-pdf]"); if(!b) return; const p=P.find(x=>x.nr===b.dataset.p); if(!p) return; const alt=b.textContent; b.disabled=true; b.textContent="PDF wird erstellt …";
  try{ if(!M[p.nr]) await ladeObjekt(p.nr); if(b.dataset.pdf==="a") await pdfNachweis(p); else await pdfStand(p,b.dataset.pdf==="bf",t=>b.textContent=t); hinweis("PDF erstellt – siehe Downloads."); }
@@ -645,7 +649,7 @@ const gruppe=m=>OK.includes(m.status)?"er":m.status==="freigemeldet"?"fr":"of";
 const kurzFm=f=>{ const x=String(f||"").split(" · "); return x.length>1?`${x[0]} ${x[1].slice(0,6)}`:""; };
 function tag(m){ const g=gruppe(m), ab=m.kaeufer_st==="abgelehnt";
  const t1=g==="er"?`<span class="tag er">${EXT()?"":"erledigt – "}abgenommen IGF</span>`:g==="fr"?`<span class="tag fr">freigemeldet vor Ort${m.freimeldung?" · "+esc(kurzFm(m.freimeldung)):""}</span>`:`<span class="tag of">${ab?"erneut offen":"gemeldet – offen"}</span>`;
- const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: angenommen – erfasst durch IGF</span>':'<span class="tag kb">vom Käufer angenommen</span>'):'<span class="tag ko">Käufer: Annahme offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
+ const t2=g==="er"?(m.kaeufer_st==="bestaetigt"?(fuerK(m)?'<span class="tag kb">Käufer: angenommen – erfasst durch IGF</span>':durchHV(m)?'<span class="tag kb">Käufer: angenommen – durch Hausverwaltung</span>':'<span class="tag kb">vom Käufer angenommen</span>'):'<span class="tag ko">Käufer: Annahme offen</span>'):ab?(fuerK(m)?'<span class="tag rot">Käufer: abgelehnt – erfasst durch IGF</span>':durchHV(m)?'<span class="tag rot">Käufer: abgelehnt – durch Hausverwaltung</span>':'<span class="tag rot">vom Käufer abgelehnt</span>'):"";
  return t1+t2+(m.zutritt&&g!=="er"?'<span class="tag rot">kein Zutritt</span>':"")+(m.termin&&g!=="er"&&!EXT()?`<span class="tag gr">Termin ${esc(String(m.termin).split(" · ")[0])}</span>`:"")+(m.protokoll?'<span class="tag pr">lt. Protokoll</span>':"")+lwTag(m); }
 const ZU_T=()=>KS()?"wartet auf Ihre Annahme":"wartet auf Annahme durch Käufer"; // Hausverwaltung sieht die Käufersicht, prüft aber nicht selbst
 const LEG=lw=>(EXT()?`<div class="legende"><i class="zu"></i>${ZU_T()} <i class="arb"></i>bei IGF in Arbeit <i class="ab"></i>abgelehnt <i class="kb"></i>angenommen</div>`:`<div class="legende"><i class="of"></i>offen (IGF) <i class="fr"></i>freigemeldet vor Ort <i class="er"></i>abgenommen IGF – wartet auf Käufer <i class="kb"></i>vom Käufer angenommen</div>`).replace("</div>",lw?' <i class="lwL"></i>nach Übergabe gemeldet</div>':"</div>");
@@ -700,25 +704,25 @@ function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEa
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
  const warte=p=>(M[p.nr]||[]).filter(m=>kGr(m)==="zu").length;
- $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}"><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?`<div class="kwk"><button data-ep="${esc(p.nr)}">Einzeln prüfen ›</button><button class="zweit" data-gp="${esc(p.nr)}" data-gk="zu">Im Grundriss ansehen ›</button></div>`:""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> ${hilfeAn()&&!UEB?'<div class="eing-l" id="hilfL">Einweisung · Schritt für Schritt begleiten</div> ':""}`:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+ $("#inh").innerHTML=`${KSA()?P.filter(p=>KS(p.nr)).map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}"><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?`<div class="kwk"><button data-ep="${esc(p.nr)}">Einzeln prüfen ›</button><button class="zweit" data-gp="${esc(p.nr)}" data-gk="zu">Im Grundriss ansehen ›</button></div>`:""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> ${hilfeAn()&&!UEB?'<div class="eing-l" id="hilfL">Einweisung · Schritt für Schritt begleiten</div> ':""}`:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
   const WEL=p=>`<div class="weL" data-wl="${esc(p.nr)}"><div class="weT">Wohnungen und Bereiche – antippen öffnet den Grundriss <button class="klein zweit wgB" data-gp="${esc(p.nr)}">Alle im Grundriss ›</button></div><div class="weK"></div></div>`;
   const VK=p=>(p.verkaeufer||"Verkäufer").replace(/\s+(GmbH|AG|KG|UG|mbH)(\s.*)?$/i,"").toUpperCase();
  const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
    gr=(r,t,inh,fl)=>`<div class="rg" style="flex:${fl||1}"><div class="band ${r}">${t}</div><div class="rbx">${inh}</div></div>`, bx=(c,n,t)=>`<div class="rz ${c}"><b>${n}</b><span>${t}</span></div>`, PF='<i class="pf">›</i>';
-  if(EXT()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const ks=KS(), sie=ks?"SIE":"KÄUFERSEITE";
+  if(EXT()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const ks=KS(p.nr), sie=ks?"SIE":"KÄUFERSEITE";
    return `${kopf}<div class="rreihe">${gr("k",sie,bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g",`IGF / ${esc(VK(p))}`,bx("g",k.arb+k.ab,"in Arbeit"+(k.ab?`<br><small>davon ${k.ab} nach Ablehnung</small>`:""))+`<div class="rz w"><b>${k.zu}</b><span>von IGF abgenommen<br><strong>${ks?"warten auf Ihre Annahme":"warten auf Annahme durch Käufer"}</strong></span>${ks&&k.zu?`<button class="klein jp" data-jp="${esc(p.nr)}">Einzeln prüfen ›</button>`:""}</div>`,2)}${PF}${gr("k",sie,bx("k",k.kb,"angenommen"))}</div>
    <div class="balken" style="background:#e5e6e8"><i style="width:${w(k.kb)}%;background:#2F5D8A"></i><i style="width:${w(k.zu)}%;background:#C67A1E"></i></div>
    <div class="zusatz">${k.kb} von ${z.n} Positionen abgeschlossen</div>${WEL(p)}</div>`; }
   return `${kopf}<div class="rreihe">${gr("k","KÄUFERSEITE",bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g",`IGF / ${esc(VK(p))}`,bx("g",z.of,"offen")+bx("g2",z.fr,"freigemeldet<br>Handwerker")+`<div class="rz w"><b>${z.er-z.kb}</b><span>abgenommen IGF<br><strong>warten auf Käufer</strong></span></div>`,3)}${PF}${gr("k","KÄUFERSEITE",bx("k",z.kb,"angenommen"))}</div>
    <div class="balken" style="background:#e5e6e8"><i style="width:${w(z.kb)}%;background:#2F5D8A"></i><i style="width:${w(z.er-z.kb)}%;background:#C67A1E"></i><i style="width:${w(z.fr)}%;background:#8a9099"></i></div>
    <div class="zusatz">${[z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div>${WEL(p)}</div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
-  <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
+  <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}IGF Connect · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
  if($("#hilfL")) $("#hilfL").onclick=()=>begAngebot();
  $("#inh").querySelectorAll("[data-ep]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"pruef",p:k.dataset.ep}); });
  $("#inh").querySelectorAll("[data-gp]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"obj",p:k.dataset.gp,f:{k:k.dataset.gk||"alle"}}); });
  $("#inh").querySelectorAll(".weL").forEach(async x=>{ const pnr=x.dataset.wl, A=M[pnr]||[]; x.onclick=e=>e.stopPropagation(); let B=[]; try{ B=await bereiche(pnr); }catch(e){ return x.remove(); }
-  const ks=KS(), z=b=>A.filter(m=>m.bereich===b&&(ks?kGr(m)==="zu":EXT()?kStand(m)!=="kb":gruppe(m)==="of")).length, nAll=b=>A.filter(m=>m.bereich===b).length;
+  const ks=KS(pnr), z=b=>A.filter(m=>m.bereich===b&&(ks?kGr(m)==="zu":EXT()?kStand(m)!=="kb":gruppe(m)==="of")).length, nAll=b=>A.filter(m=>m.bereich===b).length;
   const L=B.filter(b=>nAll(b.bereich)); if(!L.length) return x.remove();
   x.querySelector(".weK").innerHTML=L.map(b=>{ const n=z(b.bereich); return `<button class="weC ${n?"an":""}" data-wb="${esc(b.bereich)}" title="${b.plan?"Grundriss öffnen":"kein Grundriss hinterlegt – Liste öffnen"}"><b>${esc(b.name||b.bereich)}</b><span>${n?`${n} ${ks?"warten":EXT()?"offen":"offen"}`:"✓"}</span></button>`; }).join("");
   x.querySelectorAll("[data-wb]").forEach(c=>c.onclick=e=>{ e.stopPropagation(); geh({s:"obj",p:pnr,f:{k:"alle",b:c.dataset.wb}}); }); });
@@ -728,7 +732,7 @@ function startseite(){
   const Z=await J(`/rest/v1/meldungen?id=in.(${I.map(x=>x.bezug).join(",")})&select=id,wirkung`), g=new Set(Z.filter(z=>z.wirkung==="gueltig").map(z=>z.id)), O=I.filter(x=>g.has(x.bezug)); if(!O.length||!$("#irrL")) return;
   $("#irrL").innerHTML=O.map(x=>`<div class="eing-l irr" data-ip="${esc(x.projekt)}" data-ir="${esc(x.ref)}">Irrtum gemeldet – <b>${esc(x.projekt)} · ${(m=>m?`${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}`:esc(x.ref))((M[x.projekt]||[]).find(m=>m.ref===x.ref))}</b> · ${esc(STAMP(x.erstellt))}${x.bemerkung?`: ${esc(x.bemerkung)}`:""}</div>`).join("");
   $("#irrL").querySelectorAll("[data-ip]").forEach(d=>d.onclick=()=>geh({s:"obj",p:d.dataset.ip,r:d.dataset.ir,f:{k:"alle"}})); }catch(e){} })();
- if(KS()) $("#inh").querySelectorAll("[data-g]").forEach(async x=>{ try{ const g=(await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(x.dataset.g)}&select=ergebnis`)).filter(e=>e.ergebnis!=="spaeter").length; // gemerkte Zwischenstände
+ if(KSA()) $("#inh").querySelectorAll("[data-g]").forEach(async x=>{ try{ const g=(await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(x.dataset.g)}&select=ergebnis`)).filter(e=>e.ergebnis!=="spaeter").length; // gemerkte Zwischenstände
   if(g) x.innerHTML=`<br><b class="gem">${g} ${g===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet</b>`; }catch(e){} });
  $("#neu").onclick=async()=>{ if(await pruefen()) start(); };
  const nl=$("#nuL"); if(nl) nl.onclick=()=>geh({s:"nutzer"});
@@ -743,7 +747,8 @@ function hinweis(t,gut){ // gut: 1 = Erfolg (grün), -1 = Fehler (rot), sonst ne
 async function geschosse(pnr){ if(!GES[pnr]) GES[pnr]=await J(`/rest/v1/geschosse?projekt=eq.${enc(pnr)}&select=nr,name,plan,flaechen&order=nr.asc`).catch(()=>[]); return GES[pnr]; }
 // Käuferbestätigung (Migration 18): nur bei von IGF abgenommenen Positionen
 const kGr=m=>!OK.includes(m.status)?(m.kaeufer_st==="abgelehnt"?"ab":""):m.kaeufer_st==="bestaetigt"?"ok":"zu";
-const darfK=()=>ICH&&["admin","kaeufer","sv"].includes(ICH.rolle);
+const darfK=()=>!!ICH&&(ICH.rolle==="admin"||KS());
+const durchHV=m=>/Hausverwaltung im Auftrag des Käufers/.test(m.kaeufer||"");
 const fuerK=m=>/für den Käufer erfasst durch IGF/.test(m.kaeufer||"");
 // Sicht Käufer/SV (FS 17.12.): was ist von mir zu tun? zu = zu prüfen, ab = abgelehnt, arb = bei IGF in Arbeit, kb = bestätigt
 const kStand=m=>({zu:"zu",ab:"ab",ok:"kb"})[kGr(m)]||"arb";
@@ -861,7 +866,7 @@ async function melden(rows){ await api("/rest/v1/meldungen",{method:"POST",heade
 const KURZ=(e,t)=>t.length?`Zu kurz (${t.length} Zeichen) – bitte mindestens 3 Zeichen, z. B. „lt. Mail vom 16.12.“ oder einen Vorschlag antippen.`:e;
 // Vereinbarung 23-042 (Entwurf 21.12.2026), Ziff. 4 und 6: Annahme verbindlich, nicht selbst rücknehmbar; Ablehnung 24 h
 const FRIST_TXT="Eine Annahme ist mit dem Absenden verbindlich und kann nicht selbst zurückgenommen werden. Eine Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach über IGF.";
-const ANN_TXT=n=>`<b>Ihre Erklärung:</b> Ich nehme die ${n>1?"bei den ausgewählten Positionen":"bei dieser Position"} dokumentierte Mängelbeseitigungsleistung nach meiner Prüfung als Erfüllung des auf die jeweilige Beanstandung bezogenen Nachbesserungsanspruchs an. Meine Erklärung betrifft ausschließlich ${n>1?"diese Leistungen":"diese Leistung"}. Rechte wegen verdeckter Mängel und nicht nachhaltiger Beseitigung bleiben bestehen.`;
+const ANN_TXT=n=>`<b>Ihre Erklärung:</b> Ich nehme ${HV()?"im Namen und mit Vollmacht des Käufers ":""}die ${n>1?"bei den ausgewählten Positionen":"bei dieser Position"} dokumentierte Mängelbeseitigungsleistung nach meiner Prüfung als Erfüllung des auf die jeweilige Beanstandung bezogenen Nachbesserungsanspruchs an. Meine Erklärung betrifft ausschließlich ${n>1?"diese Leistungen":"diese Leistung"}. Rechte wegen verdeckter Mängel und nicht nachhaltiger Beseitigung bleiben bestehen.`;
 const heuteISO=()=>{ const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 // Datum nach heute im Bezug oder im Text: nachfragen, nicht sperren (FS 17.12.)
 function zukunft(iso,txt){ const h=heuteISO(), a=iso&&iso>h?[iso]:[]; for(const x of String(txt||"").matchAll(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/g)){ const i=`${x[3]}-${x[2].padStart(2,"0")}-${x[1].padStart(2,"0")}`; if(i>h) a.push(i); } return a[0]?a[0].split("-").reverse().join("."):null; }
@@ -931,7 +936,7 @@ const BEZUG={mail:"Mail",telefonat:"Telefonat",begehung:"Begehung",schreiben:"Sc
 function bezugFeld(){ return !ADM()?"":`<div class="hinw2">Du erfasst als Admin <b>für den Käufer</b>. Das geht nur mit Bezug. Gespeichert wird automatisch „für den Käufer erfasst durch IGF“ mit Bezug und deinem Kürzel; der Käufer sieht das.</div>
  <label>Bezug (Pflicht)</label>${wahl("kdA",BEZUG)}<div class="bz2"><div><label>vom (Pflicht)</label><span class="bzd"><input type="date" id="kdAm"><button type="button" class="klein zweit" id="kdHeute">heute</button></span></div><div><label>mit wem (Pflicht)</label><input type="text" id="kdMit" autocomplete="off" placeholder="Name"></div></div>
  <label>Beleg (freiwillig, nur intern sichtbar): Mail als PDF oder Screenshot</label><input type="file" id="kdBe" accept="application/pdf,image/jpeg,image/png" multiple class="datei">`; }
-const SV_HINW=()=>ICH.rolle==="sv"?`<div class="hinw2">Ihre Bestätigung wird als „SV im Auftrag des Käufers“ gespeichert.</div>`:"";
+const SV_HINW=()=>HV()?`<div class="hinw2">Ihre Entscheidung wird als „Hausverwaltung im Auftrag des Käufers“ gespeichert.</div>`:ICH.rolle==="sv"?`<div class="hinw2">Ihre Bestätigung wird als „SV im Auftrag des Käufers“ gespeichert.</div>`:"";
 const FRIST_H=()=>KS()?`<p class="mut">${FRIST_TXT}</p>`:"";
 const ADM=()=>ICH.rolle==="admin";
 async function belegeHoch(pnr,files){ const out=[]; for(const f of files){ const p=`${pnr}/${uuid()}.${{"application/pdf":"pdf","image/png":"png"}[f.type]||"jpg"}`; await api("/storage/v1/object/belege/"+p,{method:"POST",headers:{"Content-Type":f.type},body:f}); out.push(p); } return out; }
@@ -1126,15 +1131,16 @@ async function detail(p,bs,neu){
 /* ---------- Nutzer und Objekte (nur Admin, Migration 20) ---------- */
 const EXTERN=["kaeufer","sv","hv"];
 const ROLLEN={kaeufer:"Käufer",sv:"Sachverständiger",hv:"Hausverwaltung (extern)",admin:"Admin",bauleitung:"Bauleitung",verwaltung:"Verwaltung",monteur:"Monteur"};
-const AKT={angelegt:"angelegt",geaendert:"geändert",objekt_frei:"Objekt freigeschaltet",objekt_entzogen:"Objekt entzogen",eingeladen:"Einladung gesendet",link_erneut:"Link erneut gesendet",einladung_fehler:"Einladung fehlgeschlagen"};
+const AKT={angelegt:"angelegt",geaendert:"geändert",objekt_frei:"Objekt freigeschaltet",objekt_entzogen:"Objekt entzogen",annahme_frei:"darf für den Käufer annehmen",annahme_entzogen:"darf nicht mehr für den Käufer annehmen",eingeladen:"Einladung gesendet",link_erneut:"Link erneut gesendet",einladung_fehler:"Einladung fehlgeschlagen"};
 let NF={r:"",aus:false};
 async function rpc(fn,body){ return api("/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); }
 const fehlerTxt=e=>{ const m=String(e.message||e).replace(/^\d{3} /,""); try{ const j=JSON.parse(m); return j.message||j.fehler||m; }catch(x){ return m; } };
 function protTxt(x){ const d=x.details||{};
  if(x.aktion==="objekt_frei"||x.aktion==="objekt_entzogen") return `${AKT[x.aktion]}: ${esc(d.projekt)}`;
+ if(x.aktion==="annahme_frei"||x.aktion==="annahme_entzogen") return `${AKT[x.aktion]}: ${esc(d.projekt)}${d.grundlage?` (Vollmacht: ${esc(d.grundlage)})`:""}`;
  if(x.aktion==="geaendert"&&d.vorher&&d.nachher){ const a=d.vorher,b=d.nachher, w=[];
   if(b.erstbewertung!=null&&!!a.erstbewertung!==!!b.erstbewertung) w.push(b.erstbewertung?"darf Erstbewertung":"keine Erstbewertung mehr");
-  if(b.leitwerk_frei!=null&&!!a.leitwerk_frei!==!!b.leitwerk_frei) w.push(b.leitwerk_frei?"Leitwerk freigeschaltet":"Leitwerk wieder gesperrt");
+  if(b.leitwerk_frei!=null&&!!a.leitwerk_frei!==!!b.leitwerk_frei) w.push(b.leitwerk_frei?"Portal freigeschaltet":"Portal wieder gesperrt");
   ["name","kuerzel","rolle","firma","bemerkung"].forEach(k=>{ if(String(a[k]||"")!==String(b[k]||"")) w.push(`${k}: ${esc(k==="rolle"?ROLLEN[a[k]]||a[k]:a[k]||"–")} → ${esc(k==="rolle"?ROLLEN[b[k]]||b[k]:b[k]||"–")}`); });
   if(a.aktiv!==b.aktiv&&b.aktiv!=null) w.push(b.aktiv?"Zugang wieder freigegeben":"Zugang gesperrt");
   return "geändert"+(w.length?": "+w.join(" · "):" (ohne Änderung)"); }
@@ -1143,36 +1149,37 @@ function protTxt(x){ const d=x.details||{};
 async function nutzerSeite(){
  $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › Nutzer und Objekte`; $("#kH").onclick=()=>geh({s:"start"});
  const el=$("#inh"); el.innerHTML='<p class="mut">Lade …</p>';
- let NU,NO,PR,PJ; try{ [NU,NO,PR,PJ]=await Promise.all([J("/rest/v1/nutzer?select=*&order=name.asc"),J("/rest/v1/nutzer_objekt?entzogen=is.null&select=email,projekt,seit,von"),J("/rest/v1/nutzer_protokoll?select=*&order=wann.desc&limit=200"),J("/rest/v1/projekte?select=nr,name,aktiv&order=sortierung.asc")]); }
+ let NU,NO,PR,PJ; try{ [NU,NO,PR,PJ]=await Promise.all([J("/rest/v1/nutzer?select=*&order=name.asc"),J("/rest/v1/nutzer_objekt?entzogen=is.null&select=email,projekt,seit,von,annehmen,annehmen_grundlage"),J("/rest/v1/nutzer_protokoll?select=*&order=wann.desc&limit=200"),J("/rest/v1/projekte?select=nr,name,aktiv&order=sortierung.asc")]); }
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  const obj=e=>NO.filter(o=>o.email.toLowerCase()===e.toLowerCase()).map(o=>o.projekt);
+ const ann=e=>NO.filter(o=>o.annehmen&&o.email.toLowerCase()===e.toLowerCase());
  const L=NU.filter(n=>(NF.aus||n.aktiv)&&(!NF.r||(NF.r==="x"?EXTERN.includes(n.rolle):NF.r==="i"?!EXTERN.includes(n.rolle):n.rolle===NF.r)));
  el.innerHTML=`<div class="nk"><h2>Nutzer und Objekte</h2><button id="nNeu" type="button">+ Nutzer anlegen</button>
   <select id="nfR"><option value="">alle Rollen</option><option value="x">nur extern</option><option value="i">nur intern</option>${Object.entries(ROLLEN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
   <label class="ck"><input type="checkbox" id="nfA" ${NF.aus?"checked":""}> gesperrte zeigen</label><span class="mut">${L.length} von ${NU.length}</span></div>
-  <div class="hinw2">Externe (Käufer, Sachverständiger, Hausverwaltung) sehen nur die hier freigeschalteten Objekte – ohne Mieterdaten, Zwischenstände, Vermerke, Kummerkasten und interne Auswertungen. Das setzt die Datenbank durch. Interne Rollen sehen alle Objekte. Leitwerk selbst öffnet sich für Externe erst mit dem Haken „Leitwerk freigeschaltet“ (je Nutzer, in der Datenbank durchgesetzt). Ohne Haken sieht ein Eingeladener nach dem Passwort nur einen Hinweis.</div>
+  <div class="hinw2">Externe (Käufer, Sachverständiger, Hausverwaltung) sehen nur die hier freigeschalteten Objekte – ohne Mieterdaten, Zwischenstände, Vermerke, Kummerkasten und interne Auswertungen. Das setzt die Datenbank durch. Interne Rollen sehen alle Objekte. Das Portal selbst öffnet sich für Externe erst mit dem Haken „Portal freigeschaltet“ (je Nutzer, in der Datenbank durchgesetzt). Ohne Haken sieht ein Eingeladener nach dem Passwort nur einen Hinweis.</div>
   <table class="nt"><thead><tr><th>Name</th><th>Kürzel</th><th>Rolle</th><th>Firma</th><th>Objekte</th><th>Zugang</th><th></th></tr></thead><tbody>
   ${L.map(n=>{ const x=EXTERN.includes(n.rolle), o=obj(n.email);
    return `<tr class="${n.aktiv?"":"aus"}"><td><b>${esc(n.name)}</b><div class="mut">${esc(n.email)}</div>${n.bemerkung?`<div class="mut">${esc(n.bemerkung)}</div>`:""}</td><td>${esc(n.kuerzel||"")}</td>
-    <td><span class="rl ${x?"x":""}">${esc(ROLLEN[n.rolle]||n.rolle)}</span>${n.erstbewertung?'<div class="mut">Erstbewertung</div>':""}${x?(n.leitwerk_frei?'<div class="mut">Leitwerk frei</div>':'<div class="mut">nur Hinweis</div>'):""}</td><td>${esc(n.firma||"")}</td>
-    <td>${x?(o.length?o.map(esc).join(", "):'<span class="tag rot">keins</span>'):'<span class="mut">alle (intern)</span>'}</td>
+    <td><span class="rl ${x?"x":""}">${esc(ROLLEN[n.rolle]||n.rolle)}</span>${n.erstbewertung?'<div class="mut">Erstbewertung</div>':""}${x?(n.leitwerk_frei?'<div class="mut">Portal frei</div>':'<div class="mut">nur Hinweis</div>'):""}</td><td>${esc(n.firma||"")}</td>
+    <td>${x?(o.length?o.map(esc).join(", "):'<span class="tag rot">keins</span>')+(n.rolle==="hv"&&ann(n.email).length?`<div class="mut">nimmt für den Käufer an: ${ann(n.email).map(a=>esc(a.projekt)).join(", ")}</div>`:""):'<span class="mut">alle (intern)</span>'}</td>
     <td>${n.aktiv?"aktiv":'<span class="tag rot">gesperrt</span>'}${n.eingeladen?`<div class="mut">eingeladen ${STAMP(n.eingeladen)}</div>`:""}</td>
     <td class="k"><button class="klein zweit" data-b="${esc(n.email)}">Bearbeiten</button> ${n.aktiv?`<button class="klein zweit" data-e="${esc(n.email)}">${n.eingeladen?"Link erneut":"Einladen"}</button>`:""}</td></tr>`; }).join("")||'<tr><td colspan="7" class="mut">Keine Nutzer.</td></tr>'}
   </tbody></table>
   <div class="nprot"><h3>Protokoll</h3>${PR.map(x=>{ const n=NU.find(y=>y.email.toLowerCase()===String(x.email).toLowerCase()); return `<div><span class="mut">${STAMP(x.wann)} · ${esc(x.wer)}</span> – <b>${esc(n?n.name:x.email)}</b>: ${protTxt(x)}</div>`; }).join("")||'<p class="mut">Noch keine Einträge.</p>'}</div>`;
  $("#nfR").value=NF.r; $("#nfR").onchange=e=>{ NF.r=e.target.value; nutzerSeite(); }; $("#nfA").onchange=e=>{ NF.aus=e.target.checked; nutzerSeite(); };
  $("#nNeu").onclick=()=>nutzerDialog(null,[],PJ);
- el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const n=NU.find(y=>y.email===b.dataset.b); nutzerDialog(n,obj(n.email),PJ); });
+ el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const n=NU.find(y=>y.email===b.dataset.b); nutzerDialog(n,obj(n.email),PJ,ann(n.email)); });
  el.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>einladen(NU.find(y=>y.email===b.dataset.e),obj(b.dataset.e))); }
 async function einladen(n,o){
  if(EXTERN.includes(n.rolle)&&!o.length) return alert("Bitte zuerst mindestens ein Objekt freischalten.");
- if(!await frage(`${n.eingeladen?"Neuen Link":"Einladung"} per E-Mail an ${n.name} <${n.email}> senden?\n\nAbsender: leitwerk@igf-ing.de. ${n.name} legt das Passwort über den Link selbst fest.${EXTERN.includes(n.rolle)?"\nFreigeschaltet: "+o.join(", "):""}`,"Senden")) return;
+ if(!await frage(`${n.eingeladen?"Neuen Link":"Einladung"} per E-Mail an ${n.name} <${n.email}> senden?\n\nAbsender: connect@igf-ing.de. ${n.name} legt das Passwort über den Link selbst fest.${EXTERN.includes(n.rolle)?"\nFreigeschaltet: "+o.join(", "):""}`,"Senden")) return;
  try{ const t=await token(); const r=await fetch(SB+"/functions/v1/nutzer-einladen",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({email:n.email})});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.fehler||j.message||("Fehler "+r.status));
   hinweis(`E-Mail an ${n.email} gesendet`,1); }
  catch(e){ alert("Nicht gesendet: "+fehlerTxt(e)); }
  nutzerSeite(); }
-function nutzerDialog(n,o,PJ){
+function nutzerDialog(n,o,PJ,AN=[]){
  const neu=!n; n=n||{email:"",name:"",kuerzel:"",rolle:"kaeufer",firma:"",bemerkung:"",aktiv:true};
  const d=$("#kdlg"); $("#kdT").textContent=neu?"Nutzer anlegen":"Nutzer bearbeiten"; $("#kdF").textContent=""; $("#kdJa").textContent="Speichern";
  $("#kdI").innerHTML=`<label>E-Mail</label><input type="email" id="nE" value="${esc(n.email)}" ${neu?"":"readonly"} autocomplete="off">
@@ -1183,24 +1190,34 @@ function nutzerDialog(n,o,PJ){
   <label>Bemerkung (intern)</label><input type="text" id="nB" value="${esc(n.bemerkung||"")}" autocomplete="off">
   <label>Objekte freischalten</label><div class="og" id="nO">${PJ.map(p=>`<label><input type="checkbox" data-o="${esc(p.nr)}" ${o.includes(p.nr)?"checked":""}> ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?" (Test)":""}</label>`).join("")}</div>
   <div class="mut" id="nOh"></div>
-  <label class="ck" style="margin-top:10px"><input type="checkbox" id="nLW" ${n.leitwerk_frei?"checked":""}> Leitwerk freigeschaltet (nur Externe: sieht Objekte, kann bestätigen bzw. Mängel melden)</label>
+  <div id="nHV" hidden><label>Darf für den Käufer annehmen und ablehnen</label><div class="hinw2">Nur mit schriftlicher Vollmacht des Käufers. Die Annahme ist verbindlich und wird als „Hausverwaltung im Auftrag des Käufers“ gespeichert.</div>
+   <div class="og">${PJ.map(p=>`<label data-hz="${esc(p.nr)}"><input type="checkbox" data-h="${esc(p.nr)}" ${AN.some(a=>a.projekt===p.nr)?"checked":""}> ${esc(p.nr)} ${esc(p.name)}</label>`).join("")}</div>
+   <label>Vollmacht des Käufers (Datum, von wem)</label><input type="text" id="nHG" autocomplete="off" placeholder="z. B. Schreiben vom …, unterschrieben von …" value="${esc((AN[0]||{}).annehmen_grundlage||"")}"></div>
+  <label class="ck" style="margin-top:10px"><input type="checkbox" id="nLW" ${n.leitwerk_frei?"checked":""}> Portal freigeschaltet (nur Externe: sieht Objekte, kann bestätigen bzw. Mängel melden)</label>
   <label class="ck" style="margin-top:6px"><input type="checkbox" id="nEB" ${n.erstbewertung?"checked":""}> darf Erstbewertung (nur bei IGF Angestellte)</label>
   <label class="ck" style="margin-top:6px"><input type="checkbox" id="nA" ${n.aktiv?"checked":""}> Zugang aktiv</label>
   ${neu?'<label class="ck" style="margin-top:6px"><input type="checkbox" id="nI"> danach gleich Einladung per E-Mail senden</label>':""}`;
  $("#nR").value=n.rolle;
  const rolleWechsel=()=>{ const x=EXTERN.includes($("#nR").value); $("#nO").classList.toggle("aus",!x); $("#nOh").textContent=x?"Nur angehakte Objekte sind sichtbar.":"Interne Rollen sehen alle Objekte – die Freischaltung wirkt nur für externe Rollen.";
-  $("#nEB").disabled=x; if(x) $("#nEB").checked=false; $("#nLW").disabled=!x; if(!x) $("#nLW").checked=false; };
+  $("#nEB").disabled=x; if(x) $("#nEB").checked=false; $("#nLW").disabled=!x; if(!x) $("#nLW").checked=false; hvZeig(); };
+ const hvZeig=()=>{ const f=[...d.querySelectorAll("#nO input:checked")].map(x=>x.dataset.o); $("#nHV").hidden=$("#nR").value!=="hv"||!f.length;
+  d.querySelectorAll("[data-hz]").forEach(l=>{ const an=f.includes(l.dataset.hz); l.hidden=!an; if(!an) l.querySelector("input").checked=false; }); };
+ $("#nO").onchange=hvZeig;
  $("#nR").onchange=rolleWechsel; rolleWechsel(); d.style.display="flex";
  $("#kdNein").onclick=()=>{ d.style.display="none"; };
  $("#kdJa").onclick=async()=>{
   const p={email:$("#nE").value.trim().toLowerCase(),name:$("#nN").value.trim(),kuerzel:$("#nK").value.trim(),rolle:$("#nR").value,firma:$("#nF").value.trim(),bemerkung:$("#nB").value.trim(),aktiv:$("#nA").checked,erstbewertung:$("#nEB").checked,leitwerk_frei:$("#nLW").checked};
   const soll=EXTERN.includes(p.rolle)?[...d.querySelectorAll("#nO input:checked")].map(x=>x.dataset.o):o;
+  const hSoll=p.rolle==="hv"?[...d.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h):[], hIst=AN.map(a=>a.projekt), hG=$("#nHG").value.trim();
+  if(hSoll.some(x=>!hIst.includes(x))&&hG.length<5) return $("#kdF").textContent="Bitte die Vollmacht des Käufers angeben (Datum, von wem).";
   if(!neu&&n.aktiv&&!p.aktiv){ d.style.display="none"; const ok=await frage(`Zugang von ${n.name} sperren?\n\nEine laufende Anmeldung wird sofort beendet. Meldungen und Protokoll bleiben erhalten.`,"Sperren"); d.style.display="flex"; if(!ok) return; }
   if(!neu&&p.rolle!==n.rolle&&EXTERN.includes(n.rolle)!==EXTERN.includes(p.rolle)){ d.style.display="none"; const ok=await frage(`Rolle von ${ROLLEN[n.rolle]} auf ${ROLLEN[p.rolle]} ändern?\n\n${EXTERN.includes(p.rolle)?"Danach sieht der Nutzer nur noch freigeschaltete Objekte.":"Achtung: Danach sieht der Nutzer ALLE Objekte und interne Daten."}`,"Ändern"); d.style.display="flex"; if(!ok) return; }
   $("#kdJa").disabled=true; $("#kdF").textContent="";
   try{ await rpc("nutzer_speichern",{p});
    for(const pr of soll.filter(x=>!o.includes(x))) await rpc("objekt_freigabe",{p_email:p.email,p_projekt:pr,p_an:true});
    if(EXTERN.includes(p.rolle)) for(const pr of o.filter(x=>!soll.includes(x))) await rpc("objekt_freigabe",{p_email:p.email,p_projekt:pr,p_an:false});
+   for(const pr of hSoll.filter(x=>!hIst.includes(x))) await rpc("annahme_freigabe",{p_email:p.email,p_projekt:pr,p_an:true,p_grundlage:hG});
+   for(const pr of hIst.filter(x=>!hSoll.includes(x)&&soll.includes(x))) await rpc("annahme_freigabe",{p_email:p.email,p_projekt:pr,p_an:false});
    d.style.display="none"; hinweis(neu?"Nutzer angelegt":"Gespeichert",1);
    if(neu&&$("#nI")&&$("#nI").checked){ const nn={...p,eingeladen:null}; return einladen(nn,soll); }
    nutzerSeite(); }
@@ -1328,7 +1345,7 @@ async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeite
   <div id="mfPl"></div><div id="mfRaB" hidden><label>Raum (Pflicht)</label><select id="mfRa"></select></div>
   <div class="lbz"><label id="mfRL">Genaue Stelle (freiwillig)</label>${micBtn("mfR")}</div><input type="text" id="mfR" placeholder="z. B. Wand links neben der Tür, oben" autocomplete="off">
   <div class="lbz"><label>Was ist der Mangel? (Pflicht)</label>${micBtn("mfT")}</div><textarea id="mfT" rows="4" placeholder="Bitte möglichst genau beschreiben: was, wo, seit wann"></textarea>
-  <label>Fotos (Pflicht, mindestens eins)</label>${fotoWahl("mfF")}<div class="mut" style="margin:-4px 0 10px">Ist der Mangel nicht zu sehen (Geräusch, Geruch, Funktion), bitte die betroffene Stelle oder das Gerät fotografieren.</div>
+  <label>Fotos (dringend empfohlen)</label>${fotoWahl("mfF")}<div class="mut" style="margin:-4px 0 10px">Mit Foto können wir den Mangel schneller bearbeiten. Ohne Foto ist mit Rückfragen zu rechnen. Ist der Mangel nicht zu sehen (Geräusch, Geruch, Funktion), bitte die betroffene Stelle oder das Gerät fotografieren.</div>
   <div class="meldung" id="mfE"></div>
   <div class="knoepfe"><button id="mfLos">Meldung absenden</button></div>
   <p class="mut" style="margin-top:10px">Ihre Meldung geht an IGF und wird zunächst geprüft (Erstbewertung). Den Stand sehen Sie oben im Reiter „Meine Meldungen“. Eine abgeschickte Meldung kann nicht geändert werden; Ergänzungen bitte als neue Meldung oder als Antwort auf eine Rückfrage.</p></div>
@@ -1340,7 +1357,7 @@ async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeite
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc((EXT()&&ERG_EXT[b.ergebnis])||ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
     ${m.status==="uebernommen"&&posVon(m)?`<div class="kn"><button class="klein zweit" data-pos="${esc(m.projekt)}|${esc(posVon(m).ref)}">${MNR(m.lw_nr)?MNR(m.lw_nr)+" → ":""}Position ${esc(bnm(m.projekt,posVon(m).bereich))} Pos. ${esc(posVon(m).nr)} ansehen ›</button></div>`:""}
     ${m.status==="pruefung"?`<div class="kn"><button class="klein zweit" data-zz="${esc(m.id)}">Meldung zurückziehen …</button></div>`:""}
-    ${KS()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${zzLink(ML.filter(zzM).length)}</div></div>${UE?"</div></div>":""}</div>`;
+    ${KF()&&m.status==="abgelehnt"&&l.ergebnis==="nicht_anerkannt"?`<div class="kn"><button class="klein zweit" data-ew="${esc(m.id)}">Einwand erheben …</button></div>`:""}</div>`; }).join("")||'<p class="mut">Noch keine eigenen Meldungen.</p>'}${zzLink(ML.filter(zzM).length)}</div></div>${UE?"</div></div>":""}</div>`;
  fuelleBilder(el); zzAn(el);
  const tb=t=>{ MF.tab=t; $("#mfS").dataset.tab=t; el.querySelectorAll(".mreit button").forEach(b=>b.classList.toggle("akt",b.dataset.tb===t)); };
  el.querySelectorAll(".mreit button").forEach(b=>b.onclick=()=>{ tb(b.dataset.tb); window.scrollTo(0,0); }); tb(MF.tab);
@@ -1368,7 +1385,7 @@ async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeite
   if(be&&(be.raeume||[]).length&&!ra) return $("#mfE").textContent="Bitte den Raum wählen.";
   if((!be||!be.plan)&&ste.length<3) return $("#mfE").textContent=be?"Bitte die genaue Stelle beschreiben, für diesen Bereich gibt es keinen Grundriss.":"Bitte beschreiben, wo der Mangel ist.";
   if(t.length<3) return $("#mfE").textContent=KURZ("Bitte den Mangel beschreiben.",t);
-  if(!fotosAus("mfF").length) return $("#mfE").textContent="Bitte mindestens ein Foto anhängen (betroffene Stelle oder Gerät).";
+  if(!fotosAus("mfF").length&&!await frage("Ohne Foto absenden?\n\nEin Foto hilft uns, den Mangel schneller zu bearbeiten. Ohne Foto ist mit Rückfragen zu rechnen.","Ohne Foto absenden")) return;
   bt.disabled=true; bt.textContent="Wird gesendet …";
   try{ const fo=fotosAus("mfF").length?await fotosHoch(MF.p,fotosAus("mfF"),"lw"):[];
    await melden([{client_id:uuid(),projekt:MF.p,bereich:b,raum:ra?ra.name:ste||null,raum_nr:ra?ra.n:null,x:MF.x??null,y:MF.y??null,typ:"neu",herkunft:"leitwerk",text:ra&&ste?`${t} (Stelle: ${ste})`:t,fotos:fo,...(b==="?"?{bemerkung:"anderer Bereich"}:{})}]);
@@ -1394,7 +1411,7 @@ async function antwortDialog(m,art,b){
 /* ---------- Einladungs-/Passwort-Link ---------- */
 const LINK=new URLSearchParams(location.hash.slice(1)+"&"+location.search.slice(1));
 function zeigePasswort(art){ $("#app").hidden=true; $("#anmeldung").hidden=false; $("#anm").hidden=true; $("#drin").hidden=true; $("#pwf").hidden=false;
- $("#pwTxt").textContent=art==="recovery"?"Bitte legen Sie ein neues Passwort fest.":"Willkommen bei IGF Leitwerk. Bitte legen Sie Ihr persönliches Passwort fest."; }
+ $("#pwTxt").textContent=art==="recovery"?"Bitte legen Sie ein neues Passwort fest.":"Willkommen bei IGF Connect. Bitte legen Sie Ihr persönliches Passwort fest."; }
 $("#pwf").addEventListener("submit",async e=>{
  e.preventDefault(); const a=$("#pw1").value, b=$("#pw2").value; $("#pwF").textContent="";
  if(a.length<10) return $("#pwF").textContent="Das Passwort muss mindestens 10 Zeichen haben.";
@@ -1421,20 +1438,20 @@ document.addEventListener("visibilitychange",async()=>{ if(UEB) return; if(docum
 
 /* ---------- L.I.A. – Hilfe & Einstieg (Lieferung 1.0, lia/): nur feste Bedienhinweise, kein Freitext, keine KI-Anfrage, kein Netz ---------- */
 var liaUI, liaWunsch, liaZu; // var: zeigeAnmeldung() läuft beim Start, bevor diese Zeile erreicht ist
-function liaFragen(){ const R=ICH.rolle, ks=KS(), ext=EXT(), F=[];
+function liaFragen(){ const R=ICH.rolle, ks=KSA(), ext=EXT(), F=[];
  if(!ext){
   F.push({titel:"Wie finde ich eine Position?",antwort:"Auf der Übersicht unter dem Objekt die Wohnung bzw. den Bereich antippen: Der Grundriss mit den Pins öffnet sich direkt. Oder das Objekt antippen. Links stehen die Geschosse; ein Tipp auf eine Wohnung öffnet den Grundriss mit den Pins. Rechts steht die Liste. Mit den Filtern (Bereich, Status, Käufer, Gewerk) und der Suche grenzt du sie ein. Ein Tipp auf Pin oder Eintrag öffnet die Position mit Fotos und Verlauf."});
   F.push({titel:"Was bedeuten Farben und Formen?",antwort:"Rot: gemeldet, offen. Blau: vor Ort freigemeldet. Hellgrün: von IGF abgenommen. Dunkelgrün: vom Käufer bestätigt.\nEckig mit violettem Rahmen: nach der Übergabe von Käufer, Sachverständigem oder Hausverwaltung gemeldet (Nummer M-001 …). Der Filter „nur nach Übergabe gemeldet“ zeigt nur diese."});
   if(BEW()) F.push({titel:"Neue Meldungen bewerten (Erstbewertung)",antwort:"Übersicht → „Eingang / Erstbewertung“. Je Meldung entscheidest du: anerkannt (geht in die Abnahme-App), nicht anerkannt (Grund und Begründung, ggf. Foto), Fachmann oder Rückfrage an den Melder. Zurückgezogene Meldungen stehen unter „alle“."});
   if(R==="admin") F.push({titel:"Für den Käufer bestätigen oder ablehnen",antwort:"In der Liste des Objekts „Auswählen …“ antippen, Positionen markieren und unten „Bestätigen …“ oder „Ablehnen …“ wählen. Du erfasst immer mit Bezug (Art, Datum, mit wem); im Verlauf steht „für den Käufer erfasst durch IGF“. Eine Ablehnung braucht einen Grund."});
-  if(R==="admin") F.push({titel:"Externe einladen und freischalten",antwort:"Übersicht → „Nutzer und Objekte“: Nutzer anlegen, Rolle wählen, Objekte freigeben und den Haken „Leitwerk freigeschaltet“ setzen. Die Einladung geht per Mail an den Nutzer; den Link bekommt nur er selbst."});
-  F.push({titel:"Wo bearbeite ich Mängel?",antwort:"Leitwerk zeigt den Stand und die Meldungen von außen. Freimelden, Abnehmen und das Bearbeiten der Positionen laufen weiter über die Abnahme-App und die Handy-App (Links auf der Übersicht)."});
+  if(R==="admin") F.push({titel:"Externe einladen und freischalten",antwort:"Übersicht → „Nutzer und Objekte“: Nutzer anlegen, Rolle wählen, Objekte freigeben und den Haken „Portal freigeschaltet“ setzen. Die Einladung geht per Mail an den Nutzer; den Link bekommt nur er selbst."});
+  F.push({titel:"Wo bearbeite ich Mängel?",antwort:"Das Portal zeigt den Stand und die Meldungen von außen. Freimelden, Abnehmen und das Bearbeiten der Positionen laufen weiter über die Abnahme-App und die Handy-App (Links auf der Übersicht)."});
   F.push({titel:"Diktieren statt tippen",antwort:"Neben den Textfeldern steht ein Mikrofon. Antippen, sprechen, zum Beenden erneut antippen. Den Text danach kurz prüfen."});
   return F; }
  if(ks) F.push({titel:"Erledigte Mängel prüfen und bestätigen",antwort:"Auf der Übersicht „Einzeln prüfen ›“, dann „Prüfung starten ›“ bzw. „Prüfung fortsetzen ›“ antippen. Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln: in Ordnung, nicht in Ordnung (mit Begründung) oder später. Gesendet wird erst am Ende mit „Ergebnis ansehen und absenden ›“. Bis dahin können Sie unterbrechen und auf jedem Gerät weitermachen."});
  F.push({titel:"Wie komme ich in eine bestimmte Wohnung?",antwort:"Auf der Übersicht unter dem Objekt die Wohnung bzw. den Bereich antippen. Der Grundriss mit den markierten Stellen öffnet sich direkt."});
  if(ks) F.push({titel:"Kann ich etwas dazu schreiben?",antwort:"Ja. In der Prüfung steht unter den Fotos das Feld „Ihre Bemerkung“. Sie ist freiwillig, bei „Nicht in Ordnung“ Pflicht. Bemerkungen zu „Später“ bleiben bei Ihnen und werden nicht an IGF gesendet."});
- F.push({titel:"Einen neuen Mangel melden",antwort:"Übersicht → „Neuen Mangel melden · meine Meldungen“, Reiter „Neuer Mangel“: Wohnung bzw. Bereich wählen, die Stelle im Grundriss antippen, den Raum wählen, den Mangel beschreiben (auch per Mikrofon) und mindestens ein Foto anhängen.\nNotfälle wie Wasserschaden oder Heizungsausfall bitte immer telefonisch melden."});
+ F.push({titel:"Einen neuen Mangel melden",antwort:"Übersicht → „Neuen Mangel melden · meine Meldungen“, Reiter „Neuer Mangel“: Wohnung bzw. Bereich wählen, die Stelle im Grundriss antippen, den Raum wählen, den Mangel beschreiben (auch per Mikrofon) und möglichst ein Foto anhängen. Ohne Foto geht es auch, dann ist aber mit Rückfragen zu rechnen.\nNotfälle wie Wasserschaden oder Heizungsausfall bitte immer telefonisch melden."});
  F.push({titel:"Wo sehe ich den Stand meiner Meldungen?",antwort:"Im Reiter „Meine Meldungen“. Jede Meldung hat eine Nummer (z. B. M-003) und zeigt ihren Stand. Rückfragen von IGF stehen oben mit dem Knopf „Rückfrage beantworten …“. Ist eine Meldung übernommen, führt ein Knopf direkt zur Position im Grundriss."});
  F.push({titel:"Kann ich eine Meldung zurückziehen?",antwort:"Ja, solange IGF sie noch nicht bewertet hat: in „Meine Meldungen“ „Meldung zurückziehen …“ antippen und kurz begründen. Die Meldung wird nicht gelöscht, sondern als zurückgezogen gekennzeichnet und ausgeblendet."});
  if(ks) F.push({titel:"Ich bin mit einer Entscheidung nicht einverstanden",antwort:"Hat IGF eine Meldung nicht anerkannt, können Sie bei der Meldung „Einwand erheben …“ antippen und begründen. Sie wird dann erneut geprüft.\nEine Annahme ist mit dem Absenden verbindlich. Eine eigene Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach nur über IGF."});
@@ -1445,7 +1462,7 @@ function liaSetze(modus){ liaWunsch=modus;
   try{ if(modus==="portal"&&ICH){ liaUI=LIAOberflaeche.erstellen({modus:"portal",kontext:{anrede:EXT()?"sie":"du"},fragen:liaFragen()});
     const x=document.createElement("button"); x.type="button"; x.className="lia-ui-aus"; x.textContent="L.I.A. ausblenden (oben über „L.I.A.“ wieder einblenden)";
     x.onclick=()=>liaAus(true); liaUI.element.querySelector(".lia-ui-panel").insertBefore(x,liaUI.element.querySelector(".lia-ui-fuss"));
-    if(hilfeAn()){ const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Leitwerk am Übungshaus gefahrlos ausprobieren</small>";
+    if(hilfeAn()){ const u=document.createElement("button"); u.type="button"; u.className="lia-ui-ueb"; u.innerHTML="<b>Übung starten</b><small>Das Portal am Übungshaus gefahrlos ausprobieren</small>";
     u.onclick=()=>{ liaUI.oeffnen(false,false); uebAngebot(); }; const it=liaUI.element.querySelector(".lia-ui-intro"); it.after(u);
     if(begArten().length){ const g=document.createElement("button"); g.type="button"; g.className="lia-ui-ueb lia-ui-beg"; g.innerHTML=EXT()?"<b>Begleitung im echten Objekt</b><small>Ich zeige Ihnen Schritt für Schritt, wo Sie tippen – alles gilt wirklich</small>":"<b>Begleitung im echten Objekt</b><small>Ich zeige dir Schritt für Schritt, wo du tippst – alles gilt wirklich</small>";
      g.onclick=()=>{ liaUI.oeffnen(false,false); begAngebot(); }; u.after(g); }
@@ -1570,8 +1587,8 @@ const uebTxt=(s,...a)=>[...document.querySelectorAll(s)].find(e=>e.offsetParent&
 const uebNeu=t=>UEB.S.meldungen.some(x=>!x.seed&&x.melder===UEB.em&&t.includes(x.typ));
 const uebEB=e=>UEB.S.erstbewertung.some(x=>!x.seed&&x.ergebnis===e);
 function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", ext=r!=="intern", du=!ext;
- const A=[{t:du?"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probierst du Leitwerk in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert, nichts geht an Kollegen oder Käufer. Ich zeige dir die wichtigsten Handgriffe in ein paar kurzen Schritten."
-   :"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probieren Sie Leitwerk in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert und nichts an IGF gesendet. Ich zeige Ihnen die wichtigsten Handgriffe in ein paar kurzen Schritten.",weiter:"Los geht’s"}];
+ const A=[{t:du?"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probierst du das Portal in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert, nichts geht an Kollegen oder Käufer. Ich zeige dir die wichtigsten Handgriffe in ein paar kurzen Schritten."
+   :"<b>Willkommen im Übungshaus Musterweg 1!</b><br>Hier probieren Sie das Portal in Ruhe aus. Alles bleibt in diesem Browser – nichts wird gespeichert und nichts an IGF gesendet. Ich zeige Ihnen die wichtigsten Handgriffe in ein paar kurzen Schritten.",weiter:"Los geht’s"}];
  if(ks) A.push(
   {t:"Auf der Übersicht sehen Sie, was auf Ihre Prüfung wartet. Tippen Sie auf <b>„Einzeln prüfen ›“</b>.",ziel:()=>uebTxt("button,a","Einzeln prüfen"),fertig:()=>VIEW.s==="obj"||VIEW.s==="pruef"},
   {t:"Hier sehen Sie alle Positionen mit Grundriss. Sie können sie in der Liste anhaken und gemeinsam bestätigen – oder bequem einzeln durchgehen. Tippen Sie auf <b>„Einzeln durchgehen ›“</b>.",ziel:()=>$("#einzB"),fertig:()=>VIEW.s==="pruef"},
@@ -1599,7 +1616,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
   {t:"Als Admin kannst du für den Käufer bestätigen, etwa nach einer gemeinsamen Begehung. Öffne das <b>Übungshaus</b>, tippe in der Liste auf <b>„Auswählen …“</b>, markiere eine erledigte Position und tippe <b>„Bestätigen …“</b>. Den Bezug (Art, Datum, mit wem) trägst du im Fenster ein.",
    ziel:()=>$("#kdlg").style.display==="flex"?$("#kdJa"):VIEW.s!=="obj"?($(".kachel")||$("#kH")):$("#sbOk:not([disabled])")||(AUSW?$("#liste .eintrag"):$("#aStart")),fertig:()=>uebNeu(["kaeufer_ok"])});
  A.push({t:du?"<b>Geschafft!</b> Du kennst jetzt die wichtigsten Handgriffe. Wenn du etwas suchst, hilft dir L.I.A. unten rechts jederzeit – und die Übung kannst du dort jederzeit neu starten."
-  :ks?"<b>Geschafft!</b> Sie können jetzt prüfen, melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten. Viel Erfolg mit Leitwerk!"
+  :ks?"<b>Geschafft!</b> Sie können jetzt prüfen, melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten. Viel Erfolg mit dem Portal!"
   :"<b>Geschafft!</b> Sie können jetzt Mängel melden, Rückfragen beantworten und Meldungen zurückziehen. Bei Fragen hilft L.I.A. unten rechts jederzeit – dort können Sie die Übung auch neu starten.",ende:1});
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
@@ -1699,12 +1716,12 @@ async function uebEnde(still){ if(!UEB) return; clearInterval(UEB.t); uebSprich(
  UEB=null; ICH=ich; if($("#uebPfeil")) $("#uebPfeil").remove(); document.querySelectorAll(".ueb-ziel").forEach(e=>e.classList.remove("ueb-ziel")); if($("#uebK")) $("#uebK").remove(); document.body.classList.remove("ueb"); $("#uebBand").hidden=true;
  if($("#kdlg").style.display==="flex") $("#kdNein").click(); if(still) return;
  uebLeeren(); $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); }
- VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne(); liaZu=null; liaSicht(); hinweis("Übung beendet – Sie sind wieder im echten Leitwerk",1); }
+ VIEW={s:"start"}; history.replaceState(VIEW,""); zeichne(); liaZu=null; liaSicht(); hinweis("Übung beendet – Sie sind wieder im echten Portal",1); }
 function uebAngebot(){ if(FG()||!ICH||$("#uebK")) return; const adm=ICH.rolle==="admin", ext=EXT(), k=uebKarte(); k.classList.remove("oben","zu");
- const R=ext?(KS()?"kaeufer":"hv"):"intern";
+ const R=ext?(KSA()?"kaeufer":"hv"):"intern";
  k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A.</b><small>Hilfe & Einstieg</small></div><button type="button" class="ukz" aria-label="schließen">×</button></div>
-  <div class="ui">${ext?"<b>Schön, dass Sie da sind!</b><br>Möchten Sie Leitwerk einmal ganz in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Sie können dabei nichts falsch machen – es wird nichts gespeichert und nichts an IGF gesendet."
-   :"<b>Schön, dass du da bist!</b><br>Magst du Leitwerk einmal in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Du kannst nichts kaputt machen – es wird nichts gespeichert, und niemand bekommt etwas davon mit."}
+  <div class="ui">${ext?"<b>Schön, dass Sie da sind!</b><br>Möchten Sie das Portal einmal ganz in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Sie können dabei nichts falsch machen – es wird nichts gespeichert und nichts an IGF gesendet."
+   :"<b>Schön, dass du da bist!</b><br>Magst du das Portal einmal in Ruhe an einem <b>Übungshaus</b> ausprobieren? Das dauert etwa fünf Minuten. Du kannst nichts kaputt machen – es wird nichts gespeichert, und niemand bekommt etwas davon mit."}
    ${adm?`<label style="margin-top:10px">Üben als</label><select id="uebR"><option value="intern">IGF intern (Admin)</option><option value="kaeufer">Käufer</option><option value="hv">Hausverwaltung</option></select>`:""}</div>
   <div class="ub"><button type="button" class="klein" id="uebJa">Übung starten</button><button type="button" class="klein zweit" id="uebSp">Später</button></div>`;
  try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
@@ -1715,7 +1732,7 @@ function uebAngebot(){ if(FG()||!ICH||$("#uebK")) return; const adm=ICH.rolle===
 /* Begleitung im echten Objekt (FS 21.12.2026): wie die Übung Karte und Pfeil, aber ohne Ton und mit echten Daten.
    Sie zeigt nur, wohin getippt wird; gespeichert wird ausschließlich durch die Handlung des Nutzers selbst. */
 const BEG_ARTEN={pruefen:"Erledigte Mängel prüfen und bestätigen",melden:"Einen neuen Mangel melden",eingang:"Neue Meldungen erstbewerten"};
-function begArten(){ return [KS()&&Object.values(M).some(L=>L.some(m=>kGr(m)==="zu"))&&"pruefen",EXT()&&"melden",BEW()&&"eingang"].filter(Boolean); }
+function begArten(){ return [KSA()&&Object.entries(M).some(([nr,L])=>KS(nr)&&L.some(m=>kGr(m)==="zu"))&&"pruefen",EXT()&&"melden",BEW()&&"eingang"].filter(Boolean); }
 const begPost=(p,typ)=>!!BEG&&BEG.log.some(x=>x.p.includes(p)&&(!typ||typ.some(t=>x.b.includes('"typ":"'+t+'"'))));
 const dlgAuf=()=>$("#kdlg").style.display==="flex";
 function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eingang nur intern (du)
@@ -1735,7 +1752,7 @@ function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eing
    if(MF.x==null&&$("#mfPl img")) return {t:"Tippen Sie im Grundriss <b>genau auf die Stelle</b> des Mangels. So findet die Handwerksfirma ihn sofort.",z:$("#mfPl img")};
    if($("#mfRa")&&$("#mfRaB")&&!$("#mfRaB").hidden&&!$("#mfRa").value) return {t:"Wählen Sie den <b>Raum</b>.",z:$("#mfRa")};
    if(!$("#mfT").value.trim()) return {t:"Beschreiben Sie den Mangel: <b>was, wo genau, seit wann</b>. Über das Mikrofon können Sie auch diktieren.",z:$("#mfT")};
-   if(!fotosAus("mfF").length) return {t:"Hängen Sie ein <b>Foto</b> der Stelle an – mit der Kamera oder aus der Galerie. Ein Überblick und eine Nahaufnahme helfen am meisten.",z:($("#mfFK")||{}).parentElement||null};
+   if(!fotosAus("mfF").length) return {t:"Hängen Sie ein <b>Foto</b> der Stelle an – mit der Kamera oder aus der Galerie. Ein Überblick und eine Nahaufnahme helfen am meisten. Ohne Foto geht es auch, dann ist mit Rückfragen zu rechnen: gleich <b>„Meldung absenden“</b>.",z:($("#mfFK")||{}).parentElement||null};
    return {t:"Alles da. Prüfen Sie kurz Ihre Angaben und tippen Sie auf <b>„Meldung absenden“</b>.",z:$("#mfLos")}; },fertig:()=>begPost("meldungen",["neu"])},
   {t:"<b>Erledigt.</b> Ihre Meldung ist bei IGF. Unter <b>„Meine Meldungen“</b> sehen Sie Nummer und Stand; Rückfragen von IGF beantworten Sie dort.",ende:1});
  if(art==="eingang") A.push(
