@@ -716,9 +716,10 @@ const ohneFoto=m=>m.status==="freigemeldet"&&FREI[m.projekt+"|"+m.ref]&&!(FREI[m
 /* ---------- Ansichten ---------- */
 function geh(v){ VIEW=v; history.pushState(v,""); zeichne(); }
 window.onpopstate=e=>{ VIEW=e.state||{s:"start"}; zeichne(); };
-async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; liaSetze("portal"); $("#ich").textContent=`${ICH.name||SES.email} (${ICH.kuerzel||""})`;
+async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; $("#ich").textContent=`${ICH.name||SES.email} (${ICH.kuerzel||""})`;
  $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); $("#inh").innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(e.message)}</p>`; return; }
  if(!P.length&&!(await pruefen())) return;
+ liaSetze("portal"); // erst jetzt: Fragen und Begleitung richten sich nach den geladenen Objekten
  history.replaceState(VIEW,""); zeichne(); }
 // Testobjekte: nur sichtbar, wenn eingeblendet, dann überall deutlich markiert (FS 22.12.2026)
 const TST=nr=>P.some(p=>p.nr===nr&&p.aktiv===false), ZEIG=nr=>P.some(p=>p.nr===nr), TTAG='<b class="tag tst">TEST</b>', TSTX="TESTOBJEKT · nur zur Vorführung", TSTT=nr=>{ const p=P.find(x=>x.nr===nr)||{}; return p.nur_ansicht?`NUR ZUM ANSEHEN · Stand ${new Date(p.aktualisiert).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})} · keine Eingaben möglich`:TSTX; };
@@ -857,7 +858,7 @@ async function objekt(){
  function plan(){ const pf=$("#planfeld"), b=(VIEW.f||{}).b, f=VIEW.f||{};
   const sicht=sichtbar();
   if(!b){ // Geschossübersicht: Bereich antippen
-   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>EXT()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:KS()?"wartet auf Sie":"wartet auf Käufer",ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
+   pf.innerHTML=`<div class="plankopf"><b>Geschossübersicht</b><span class="mut"> · Wohnung oder Fläche antippen</span></div>`+LEG()+(gs.length?gs.map(g=>`<div class="gesch"><h3>${esc(g.name||"")}</h3><div class="gplan"><img data-p="${esc(g.plan||"")}" alt="">${((p.abdeckung||{})[g.name]||[]).map(r=>`<div class="abd" style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%"></div>`).join("")}${(g.flaechen||[]).map(a=>{ const ms=alle.filter(m=>m.bereich===a.k), c=farbe(ms), o=ms.filter(m=>EXT()?kStand(m)===c&&c!=="kb":gruppe(m)!=="er").length, ot={zu:(o===1?"wartet auf ":"warten auf ")+(KS()?"Sie":"Käufer"),ab:"abgelehnt",arb:"in Arbeit"}[c]||"offen";
      return `<div class="fl ${c} ${a.typ==="ag"?"ag":""}" data-b="${esc(a.k)}" style="left:${a.x*100}%;top:${a.y*100}%;width:${a.w*100}%;height:${a.h*100}%" title="${esc(bn(a.k))}"><b>${esc(a.typ==="we"?"WE "+a.k:bn(a.k).replace(/^.*?·\s*/,""))}</b>${ms.length?`<span data-k="${o||"✓"}" data-l="${o?`${o} ${ot}`:"✓"}">${o?`${o} ${ot}`:"✓"}</span>`:""}</div>`; }).join("")}</div></div>`).join(""):'<p class="mut">Für dieses Objekt ist keine Geschossübersicht hinterlegt. Bitte rechts einen Bereich wählen.</p>')
     ;
    pf.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{ setF("b",e.dataset.b); if(innerWidth<=900) zumPlan(); });
@@ -1479,7 +1480,7 @@ function liaFragen(){ const R=ICH.rolle, ks=KSA(), ext=EXT(), F=[];
  F.push({titel:"Wo sehe ich den Stand meiner Meldungen?",antwort:"Im Reiter „Meine Meldungen“. Jede Meldung hat eine Nummer (z. B. M-003) und zeigt ihren Stand. Rückfragen von IGF stehen oben mit dem Knopf „Rückfrage beantworten …“. Ist eine Meldung übernommen, führt ein Knopf direkt zur Position im Grundriss."});
  F.push({titel:"Kann ich eine Meldung zurückziehen?",antwort:"Ja, solange IGF sie noch nicht bewertet hat: in „Meine Meldungen“ „Meldung zurückziehen …“ antippen und kurz begründen. Die Meldung wird nicht gelöscht, sondern als zurückgezogen gekennzeichnet und ausgeblendet."});
  if(ks) F.push({titel:"Ich bin mit einer Entscheidung nicht einverstanden",antwort:"Hat IGF eine Meldung nicht anerkannt, können Sie bei der Meldung „Einwand erheben …“ antippen und begründen. Sie wird dann erneut geprüft.\nEine Annahme ist mit dem Absenden verbindlich. Eine eigene Ablehnung können Sie 24 Stunden lang selbst zurücknehmen, danach nur über IGF."});
- if(ks) F.push({titel:"Was bedeuten die Farben?",antwort:"Orange: wartet auf Ihre Prüfung. Grau: bei IGF in Arbeit. Rot: von Ihnen abgelehnt. Dunkelgrün: von Ihnen bestätigt.\nEckig mit violettem Rahmen: nach der Übergabe gemeldet (Nummer M-001 …)."});
+ if(ks) F.push({titel:"Was bedeuten die Farben?",antwort:"Orange: wartet auf Ihre Prüfung. Grau: bei IGF in Arbeit. Rot: von Ihnen abgelehnt. Blau: von Ihnen angenommen.\nEckig mit violettem Rahmen: nach der Übergabe gemeldet (Nummer M-001 …)."});
  return F; }
 function liaSetze(modus){ liaWunsch=modus;
  const f=()=>{ if(liaWunsch!==modus||!window.LIAOberflaeche) return; if(liaUI) liaUI.entfernen(); liaUI=null; liaZu=null;
