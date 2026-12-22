@@ -1621,7 +1621,7 @@ function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKa
 /* Vorlesen (FS 18.12.): fest aufgenommene Sprachdateien (ElevenLabs) in lia/ton/, je Text eine Datei (Name = Prüfsumme des Sprechtexts).
    Keine Browserstimme. Das L.I.A.-Symbol bewegt sich im Takt der echten Lautstärke; abschaltbar je Nutzer und Gerät. Fehlt eine Datei, bleibt es still. */
 const UEB_TON=()=>"lw_ueb_ton|"+(SES?SES.email.toLowerCase():"");
-const UEB_STIMME=false; // FS 22.12.2026: Einweisung ohne Stimme (Aufnahmen und Lizenz offen); true = Vorlesen wieder anbieten
+const UEB_STIMME=true; // FS 22.12.2026: Vorlesen in der Übung an; false = ohne Stimme
 function uebTonAn(){ if(!UEB_STIMME) return false; try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
 function uebSprechText(h){ const d=document.createElement("div"); d.innerHTML=String(h).replace(/<br\s*\/?>/gi," ");
  return d.textContent.replace(/L\.I\.A\./g,"Lia").replace(/M-0*(\d+)/g,"M $1").replace(/\bWE 0*(\d+)/g,"Wohnung $1")
