@@ -421,9 +421,8 @@ const OK=["erledigt","ok","akzeptiert"];
 const MSEL="bem_kaeufer,projekt,ref,art,bereich,bereich_name,nr,raum,gewerk,text,status,zutritt,termin,bis,sortierung,x,y,kaeufer,kaeufer_st,protokoll,freimeldung,fotos,lw_nr,lw_von,nach:daten->photosNach,nachCl:daten->photos";
 // Externe lesen Mängel und Meldungen nur über eigene Abfragen ohne interne Spalten (Migration 24)
 const EXT=()=>!!ICH&&EXTERN.includes(ICH.rolle), KS=()=>!!ICH&&["kaeufer","sv"].includes(ICH.rolle);
-// Übung und Begleitung zentral pausiert (FS 21.12.2026), bis Leitwerk fertig ist: nur Admins sehen sie (zum Testen), alle anderen nicht.
-// Wieder einschalten: HILFE_PAUSE=false
-const HILFE_PAUSE=true, hilfeAn=()=>!HILFE_PAUSE||(!!ICH&&ICH.rolle==="admin");
+// Übung und Begleitung: seit FS 22.12.2026 wieder für alle an (Start mit echten Käufern). Pausieren: HILFE_PAUSE=true, dann sehen sie nur Admins.
+const HILFE_PAUSE=false, hilfeAn=()=>!HILFE_PAUSE||(!!ICH&&ICH.rolle==="admin");
 const qM=nr=>EXT()?`/rest/v1/rpc/lw_maengel?p_projekt=${enc(nr)}&`:`/rest/v1/maengel?projekt=eq.${enc(nr)}&`;
 const MNR=n=>n?"M-"+String(n).padStart(3,"0"):"", ROLLE={kaeufer:"Käufer",sv:"Sachverständiger",hv:"Hausverwaltung"};
 // nach Übergabe gemeldet (Migration 28): maengel.lw_nr/lw_von aus der Leitwerk-Meldung
@@ -701,7 +700,7 @@ function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEa
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
  const warte=p=>(M[p.nr]||[]).filter(m=>kGr(m)==="zu").length;
- $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}"><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?`<div class="kwk"><button data-ep="${esc(p.nr)}">Einzeln prüfen ›</button><button class="zweit" data-gp="${esc(p.nr)}" data-gk="zu">Im Grundriss ansehen ›</button></div>`:""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> `:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
+ $("#inh").innerHTML=`${KS()?P.map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}"><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?`<div class="kwk"><button data-ep="${esc(p.nr)}">Einzeln prüfen ›</button><button class="zweit" data-gp="${esc(p.nr)}" data-gk="zu">Im Grundriss ansehen ›</button></div>`:""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> ${hilfeAn()&&!UEB?'<div class="eing-l" id="hilfL">Einweisung · Schritt für Schritt begleiten</div> ':""}`:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
   const WEL=p=>`<div class="weL" data-wl="${esc(p.nr)}"><div class="weT">Wohnungen und Bereiche – antippen öffnet den Grundriss <button class="klein zweit wgB" data-gp="${esc(p.nr)}">Alle im Grundriss ›</button></div><div class="weK"></div></div>`;
   const VK=p=>(p.verkaeufer||"Verkäufer").replace(/\s+(GmbH|AG|KG|UG|mbH)(\s.*)?$/i,"").toUpperCase();
  const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
@@ -715,6 +714,7 @@ function startseite(){
    <div class="zusatz">${[z.zt?`${z.zt} × kein Zutritt`:"",z.of2&&!EXT()?`${z.of2} × Freimeldung ohne Foto`:""].filter(Boolean).join(" · ")||"&nbsp;"}</div>${WEL(p)}</div>`; }).join("")||'<p class="mut">Keine Objekte gefunden.</p>'}</div>
   <div class="links2">${EXTERN.includes(ICH.rolle)?"":`Bearbeiten weiterhin über: <a href="https://igf-group.github.io/igf-objekt/" target="_blank" rel="noopener">Handy-App</a><a href="https://igf-group.github.io/igf-objekt/buero.html" target="_blank" rel="noopener">Büro-Ansicht</a><span>Online-App auf Z:</span><br><br>`}Leitwerk · Stand der Daten ${STAMP(new Date())} <a id="neu" style="cursor:pointer">neu laden</a>${ICH.rolle==="admin"?` · <a id="nuL" style="cursor:pointer">Nutzer und Objekte</a> · <a id="tst" style="cursor:pointer">${localStorage.getItem("lw_test")==="1"?"Testobjekte ausblenden":"Testobjekte zeigen (Vorführung)"}</a>`:""}</div>`;
  $("#inh").querySelectorAll("[data-p]").forEach(k=>k.onclick=()=>geh({s:"obj",p:k.dataset.p}));
+ if($("#hilfL")) $("#hilfL").onclick=()=>begAngebot();
  $("#inh").querySelectorAll("[data-ep]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"pruef",p:k.dataset.ep}); });
  $("#inh").querySelectorAll("[data-gp]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"obj",p:k.dataset.gp,f:{k:k.dataset.gk||"alle"}}); });
  $("#inh").querySelectorAll(".weL").forEach(async x=>{ const pnr=x.dataset.wl, A=M[pnr]||[]; x.onclick=e=>e.stopPropagation(); let B=[]; try{ B=await bereiche(pnr); }catch(e){ return x.remove(); }
@@ -1432,6 +1432,8 @@ function liaFragen(){ const R=ICH.rolle, ks=KS(), ext=EXT(), F=[];
   F.push({titel:"Diktieren statt tippen",antwort:"Neben den Textfeldern steht ein Mikrofon. Antippen, sprechen, zum Beenden erneut antippen. Den Text danach kurz prüfen."});
   return F; }
  if(ks) F.push({titel:"Erledigte Mängel prüfen und bestätigen",antwort:"Auf der Übersicht „Einzeln prüfen ›“, dann „Prüfung starten ›“ bzw. „Prüfung fortsetzen ›“ antippen. Sie sehen zu jedem Mangel die Fotos vorher und nachher und entscheiden einzeln: in Ordnung, nicht in Ordnung (mit Begründung) oder später. Gesendet wird erst am Ende mit „Ergebnis ansehen und absenden ›“. Bis dahin können Sie unterbrechen und auf jedem Gerät weitermachen."});
+ F.push({titel:"Wie komme ich in eine bestimmte Wohnung?",antwort:"Auf der Übersicht unter dem Objekt die Wohnung bzw. den Bereich antippen. Der Grundriss mit den markierten Stellen öffnet sich direkt."});
+ if(ks) F.push({titel:"Kann ich etwas dazu schreiben?",antwort:"Ja. In der Prüfung steht unter den Fotos das Feld „Ihre Bemerkung“. Sie ist freiwillig, bei „Nicht in Ordnung“ Pflicht. Bemerkungen zu „Später“ bleiben bei Ihnen und werden nicht an IGF gesendet."});
  F.push({titel:"Einen neuen Mangel melden",antwort:"Übersicht → „Neuen Mangel melden · meine Meldungen“, Reiter „Neuer Mangel“: Wohnung bzw. Bereich wählen, die Stelle im Grundriss antippen, den Raum wählen, den Mangel beschreiben (auch per Mikrofon) und mindestens ein Foto anhängen.\nNotfälle wie Wasserschaden oder Heizungsausfall bitte immer telefonisch melden."});
  F.push({titel:"Wo sehe ich den Stand meiner Meldungen?",antwort:"Im Reiter „Meine Meldungen“. Jede Meldung hat eine Nummer (z. B. M-003) und zeigt ihren Stand. Rückfragen von IGF stehen oben mit dem Knopf „Rückfrage beantworten …“. Ist eine Meldung übernommen, führt ein Knopf direkt zur Position im Grundriss."});
  F.push({titel:"Kann ich eine Meldung zurückziehen?",antwort:"Ja, solange IGF sie noch nicht bewertet hat: in „Meine Meldungen“ „Meldung zurückziehen …“ antippen und kurz begründen. Die Meldung wird nicht gelöscht, sondern als zurückgezogen gekennzeichnet und ausgeblendet."});
@@ -1448,7 +1450,7 @@ function liaSetze(modus){ liaWunsch=modus;
     if(begArten().length){ const g=document.createElement("button"); g.type="button"; g.className="lia-ui-ueb lia-ui-beg"; g.innerHTML=EXT()?"<b>Begleitung im echten Objekt</b><small>Ich zeige Ihnen Schritt für Schritt, wo Sie tippen – alles gilt wirklich</small>":"<b>Begleitung im echten Objekt</b><small>Ich zeige dir Schritt für Schritt, wo du tippst – alles gilt wirklich</small>";
      g.onclick=()=>{ liaUI.oeffnen(false,false); begAngebot(); }; u.after(g); }
     if(HILFE_PAUSE) u.querySelector("small").textContent+=" · pausiert, nur für Admins sichtbar"; }
-    let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB&&!HILFE_PAUSE) setTimeout(uebAngebot,900); }
+    let neu=true; try{ neu=!localStorage.getItem(UEB_K()); }catch(e){} if(neu&&!UEB&&!HILFE_PAUSE) setTimeout(()=>EXT()?begAngebot():uebAngebot(),900); }
    else if(modus==="anmeldung") liaUI=LIAOberflaeche.erstellen({modus:"anmeldung"}); }catch(e){ console.warn("L.I.A.",e); }
   liaSicht(); };
  window.LIAOberflaeche?f():window.addEventListener("load",f,{once:true}); }
@@ -1602,7 +1604,7 @@ function uebSchritte(){ const r=UEB.rolle, S=UEB.S, ks=r==="kaeufer"||r==="sv", 
  return A; }
 function uebKarte(){ let k=$("#uebK"); if(!k){ k=document.createElement("section"); k.id="uebK"; k.setAttribute("aria-live","polite"); document.body.append(k); } return k; }
 function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKarte(), b=!UEB, X=b?"Begleitung beenden":"Übung beenden";
- k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · ${b?"Begleitung":"Übung"}</b><small>${s.ende?"fertig":`Schritt ${G.i+1} von ${A.length-1}`}</small></div>${b?"":`<button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button>`}<button type="button" class="ukz" aria-label="${G.zu?"aufklappen":"einklappen"}">${G.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="${X}" title="${X}">✕</button></div>
+ k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · ${b?"Begleitung":"Übung"}</b><small>${s.ende?"fertig":`Schritt ${G.i+1} von ${A.length-1}`}</small></div>${b||!UEB_STIMME?"":`<button type="button" class="ukt" aria-label="${uebTonAn()?"Vorlesen ausschalten":"Vorlesen einschalten"}" title="${uebTonAn()?"Vorlesen aus":"Vorlesen an"}">${uebTonAn()?"🔊":"🔇"}</button>`}<button type="button" class="ukz" aria-label="${G.zu?"aufklappen":"einklappen"}">${G.zu?"▴":"▾"}</button><button type="button" class="ukz ukx" aria-label="${X}" title="${X}">✕</button></div>
   <div class="ui">${s.fn?(G.lt=s.fn().t):s.t}</div>
   <div class="ub">${s.weiter?`<button type="button" class="klein" id="uebW">${s.weiter}</button>`:""}${s.ende?`<button type="button" class="klein" id="uebX">${b?"Fertig":X}</button>${b?"":'<button type="button" class="klein zweit" id="uebN">Noch einmal</button>'}`:`<a class="lk" id="uebS">Schritt überspringen</a><a class="lk" id="uebX">${X}</a>`}</div>`;
  k.classList.toggle("zu",!!G.zu); G.sp=null; try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); G.sp=sp; }catch(e){}
@@ -1613,19 +1615,20 @@ function uebZeige(){ const G=FG(); if(!G) return; const A=G.A, s=A[G.i], k=uebKa
   G.zu=!G.zu; uebZeige(); };
  k.querySelector(".ukx").onclick=ende;
  if(!b){ uebSpricht(!!UEB.spricht);
-  k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
+  if(k.querySelector(".ukt")) k.querySelector(".ukt").onclick=()=>{ const an=!uebTonAn(); try{ localStorage.setItem(UEB_TON(),an?"1":"0"); }catch(e){} UEB.gesagt=-1; if(an) uebTonBereit(); else uebSprich(""); uebZeige(); };
   if(UEB.gesagt!==UEB.i){ UEB.gesagt=UEB.i; uebSprich(s.t); } }
  if($("#uebW")) $("#uebW").onclick=()=>uebWeiter(); if($("#uebS")) $("#uebS").onclick=()=>uebWeiter(); $("#uebX").onclick=ende; if($("#uebN")) $("#uebN").onclick=()=>uebStart(UEB.rolle); }
 /* Vorlesen (FS 18.12.): fest aufgenommene Sprachdateien (ElevenLabs) in lia/ton/, je Text eine Datei (Name = Prüfsumme des Sprechtexts).
    Keine Browserstimme. Das L.I.A.-Symbol bewegt sich im Takt der echten Lautstärke; abschaltbar je Nutzer und Gerät. Fehlt eine Datei, bleibt es still. */
 const UEB_TON=()=>"lw_ueb_ton|"+(SES?SES.email.toLowerCase():"");
-function uebTonAn(){ try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
+const UEB_STIMME=false; // FS 22.12.2026: Einweisung ohne Stimme (Aufnahmen und Lizenz offen); true = Vorlesen wieder anbieten
+function uebTonAn(){ if(!UEB_STIMME) return false; try{ return localStorage.getItem(UEB_TON())!=="0"; }catch(e){ return true; } }
 function uebSprechText(h){ const d=document.createElement("div"); d.innerHTML=String(h).replace(/<br\s*\/?>/gi," ");
  return d.textContent.replace(/L\.I\.A\./g,"Lia").replace(/M-0*(\d+)/g,"M $1").replace(/\bWE 0*(\d+)/g,"Wohnung $1")
   .replace(/\s\/\s/g," – ").replace(/[„“”"›‹…▾▴✓✕]/g," ").replace(/\s*\(([^)]*)\)/g,", $1,").replace(/\s·\s/g,", ").replace(/,\s*\./g,".").replace(/\.,/g,".").replace(/,\s*$/,".").replace(/\s+([,.!?:])/g,"$1").replace(/\s+/g," ").trim(); }
 function uebTonDatei(t){ let h=0x811c9dc5; for(const c of new TextEncoder().encode(t)){ h^=c; h=Math.imul(h,0x01000193)>>>0; } return "lia/ton/"+h.toString(16).padStart(8,"0")+".mp3"; }
 var uebA, uebCtx, uebAna, uebRaf;
-function uebTonBereit(){ // im Klick aufrufen: iPhone/Browser geben Ton nur nach einer Berührung frei
+function uebTonBereit(){ if(!UEB_STIMME) return; // im Klick aufrufen: iPhone/Browser geben Ton nur nach einer Berührung frei
  try{ if(!uebA){ uebA=new Audio(); uebA.preload="auto"; }
   uebA.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; uebA.play().catch(()=>{});
   if(!uebCtx&&(window.AudioContext||window.webkitAudioContext)){ uebCtx=new (window.AudioContext||window.webkitAudioContext)(); const q=uebCtx.createMediaElementSource(uebA); uebAna=uebCtx.createAnalyser(); uebAna.fftSize=512; q.connect(uebAna); uebAna.connect(uebCtx.destination); }
@@ -1712,7 +1715,7 @@ function uebAngebot(){ if(FG()||!ICH||$("#uebK")) return; const adm=ICH.rolle===
 /* Begleitung im echten Objekt (FS 21.12.2026): wie die Übung Karte und Pfeil, aber ohne Ton und mit echten Daten.
    Sie zeigt nur, wohin getippt wird; gespeichert wird ausschließlich durch die Handlung des Nutzers selbst. */
 const BEG_ARTEN={pruefen:"Erledigte Mängel prüfen und bestätigen",melden:"Einen neuen Mangel melden",eingang:"Neue Meldungen erstbewerten"};
-function begArten(){ return [KS()&&"pruefen",EXT()&&"melden",BEW()&&"eingang"].filter(Boolean); }
+function begArten(){ return [KS()&&Object.values(M).some(L=>L.some(m=>kGr(m)==="zu"))&&"pruefen",EXT()&&"melden",BEW()&&"eingang"].filter(Boolean); }
 const begPost=(p,typ)=>!!BEG&&BEG.log.some(x=>x.p.includes(p)&&(!typ||typ.some(t=>x.b.includes('"typ":"'+t+'"'))));
 const dlgAuf=()=>$("#kdlg").style.display==="flex";
 function begSchritte(art){ const A=[]; // prüfen/melden nur Externe (Sie), Eingang nur intern (du)
@@ -1760,10 +1763,11 @@ function begEnde(still){ if(!BEG) return; clearInterval(BEG.t); BEG=null;
 function begAngebot(){ if(FG()||!ICH) return; if($("#uebK")) $("#uebK").remove(); const ext=EXT(), k=uebKarte(), L=begArten(); k.classList.remove("oben","zu","klein");
  k.innerHTML=`<div class="uk"><span class="uks"></span><div><b>L.I.A. · Begleitung</b><small>im echten Objekt</small></div><button type="button" class="ukz" aria-label="schließen">×</button></div>
   <div class="ui">${ext?"Wobei soll ich Sie begleiten? Ich zeige Ihnen mit einem Pfeil, wo Sie tippen. <b>Was Sie tun, gilt wirklich.</b>":"Wobei soll ich dich begleiten? Ich zeige dir mit einem Pfeil, wo du tippst. <b>Was du tust, gilt wirklich.</b>"}</div>
-  <div class="ub" style="flex-direction:column;align-items:stretch">${L.map(a=>`<button type="button" class="klein" data-beg="${a}">${BEG_ARTEN[a]}</button>`).join("")}</div>`;
+  <div class="ub" style="flex-direction:column;align-items:stretch">${L.map(a=>`<button type="button" class="klein" data-beg="${a}">${BEG_ARTEN[a]}</button>`).join("")}<button type="button" class="klein zweit" id="begUeb">Erst am Übungshaus ausprobieren</button></div>`;
  try{ const sp=LIASphaere.erstellen(); sp.element.style.setProperty("--lia-size","30px"); k.querySelector(".uks").append(sp.element); }catch(e){}
- k.querySelector(".ukz").onclick=()=>{ k.remove(); liaZu=null; liaSicht(); };
- k.querySelectorAll("[data-beg]").forEach(b=>b.onclick=()=>{ k.remove(); begStart(b.dataset.beg); }); liaZu=null; liaSicht(); }
+ const gesehen=()=>{ try{ localStorage.setItem(UEB_K(),"1"); }catch(e){} };
+ k.querySelector(".ukz").onclick=()=>{ gesehen(); k.remove(); liaZu=null; liaSicht(); }; $("#begUeb").onclick=()=>{ k.remove(); uebAngebot(); };
+ k.querySelectorAll("[data-beg]").forEach(b=>b.onclick=()=>{ gesehen(); k.remove(); begStart(b.dataset.beg); }); liaZu=null; liaSicht(); }
 </script>
 </body>
 </html>
