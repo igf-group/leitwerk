@@ -241,6 +241,11 @@ table.nt td{border-bottom:1px solid var(--hell);padding:8px;vertical-align:top}t
 .pdfL{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:#555}.pdfL button{width:auto}
 .irrb{background:#fdf1df;border-left:5px solid #C67A1E;padding:8px 12px;margin:10px 0 0;border-radius:0}
 .eing-l.irr{border-left-color:#C67A1E}
+/* Testobjekte (FS 22.12.): eigene Farbe Magenta, kommt sonst nirgends vor */
+.tag.tst,.eing-l b.tag.tst{background:#B5127B;color:#fff;font-weight:bold;letter-spacing:.04em}
+.kachel.tst{border:3px solid #B5127B;background:#FDF1F8;padding-top:0;overflow:hidden}.kachel.tst:hover{border-color:#8A0D5D}
+.tstB{background:repeating-linear-gradient(135deg,#B5127B 0 14px,#9C0F6A 14px 28px);color:#fff;font-weight:bold;letter-spacing:.06em;font-size:14px;text-align:center;padding:7px 12px}
+.kachel .tstB{margin:0 -16px 14px}#tstL{display:none}body.tst #tstL{display:block}
 .kwart .gem{display:inline;font-size:16px;font-weight:700;color:#8a4b0c}
 .kwart.leer{background:#eaf4ed;border-left-color:#2f6b46;cursor:default}.kwart.klein2{padding:13px 18px;cursor:default}.kwart.klein2 b{font-size:20px}
 .reiter{display:flex;flex-wrap:wrap;border-bottom:2px solid #43444C;margin-bottom:10px}.reiter button{width:auto;background:transparent;color:var(--g2);border-radius:6px 6px 0 0;padding:10px 13px;font-size:15px;letter-spacing:0}.reiter button:hover{background:var(--hell)}.reiter button i{font-style:normal;border-radius:12px;padding:1px 9px;margin-left:6px;background:#e3e6e6;color:#43444C;font-size:14px}.reiter .akt{background:#43444C;color:#fff}.reiter .akt:hover{background:#43444C}.reiter .akt i.w{background:#f0a13a}
@@ -399,6 +404,7 @@ body .lia-oberflaeche .lia-ui-ueb:hover{background:#fbe8cf}
 
 <div id="app" hidden>
  <div class="top"><img src="igf_logo_weiss.svg" alt="IGF"><div class="wmk" id="heim"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,6 88,92 50,72 12,92" stroke="#fff" stroke-width="6"/><polyline points="21,80 50,50 79,80" stroke="#9A9BA1" stroke-width="6"/></svg>CONNECT</div><div class="krumen" id="krumen"></div><div class="sp"></div><span class="ich" id="ich"></span><button class="zweit" id="liaEin" type="button" hidden title="Hilfe L.I.A. wieder einblenden">L.I.A.</button><button class="zweit" id="ab2" type="button">Abmelden</button></div><div id="uebBand" hidden><span><b>Übungsmodus</b> · Übungshaus – hier wird nichts gespeichert</span><button type="button" onclick="uebEnde()">Übung beenden</button></div>
+ <div class="tstB" id="tstL">TESTOBJEKT · nur zur Vorführung</div>
  <div class="inh" id="inh"></div>
  <div class="entw">entwickelt von Dipl.-Ing. F. Stall</div>
 </div>
@@ -521,7 +527,7 @@ async function ladeAlles(){
  try{ AUS={}; (await J("/rest/v1/foto_aus?select=pfad,grund,erstellt")).forEach(x=>AUS[x.pfad]=x); }catch(e){}
  MOFF=MNEU=0; if(EXT()) try{ const ges=localStorage.getItem("lw_ges_"+SES.email.toLowerCase())||""; const [a,b]=await Promise.all([Promise.all(P.map(p=>J(qE(p.nr)+`typ=eq.neu&herkunft=eq.leitwerk&melder=eq.${enc(SES.email.toLowerCase())}&select=id,status`))),J("/rest/v1/erstbewertung?select=meldung,ergebnis,erstellt&order=erstellt.asc")]);
   const l={}; b.forEach(x=>l[x.meldung]=x); a.flat().forEach(x=>{ const y=l[x.id]; if(!y) return; if(x.status==="pruefung"&&y.ergebnis==="rueckfrage") MOFF++; else if(["anerkannt","nicht_anerkannt"].includes(y.ergebnis)&&y.erstellt>ges) MNEU++; }); }catch(e){}
- EOFF=0; if(BEW()) try{ EOFF=(await J("/rest/v1/meldungen?typ=eq.neu&status=eq.pruefung&select=id")).length; }catch(e){} }
+ EOFF=0; if(BEW()) try{ EOFF=(await J("/rest/v1/meldungen?typ=eq.neu&status=eq.pruefung&select=id,projekt")).filter(m=>ZEIG(m.projekt)).length; }catch(e){} }
 async function ladeObjekt(nr){
  const [a,b]=await Promise.all([J(qM(nr)+`select=${MSEL}&order=sortierung.asc&limit=5000`),J(qE(nr)+"typ=in.(frei,kaeufer_ok,kaeufer_nein)&wirkung=eq.gueltig&select=id,projekt,ref,typ,fotos,meldeweg,erstellt,melder,sammel&order=erstellt.asc")]);
  M[nr]=a; [FREI,KV].forEach(o=>Object.keys(o).forEach(k=>{ if(k.startsWith(nr+"|")) delete o[k]; })); b.forEach(x=>(x.typ==="frei"?FREI:KV)[nr+"|"+x.ref]=x); }
@@ -699,7 +705,9 @@ async function start(){ $("#anmeldung").hidden=true; $("#app").hidden=false; lia
  $("#inh").innerHTML='<p class="mut">Lade Daten …</p>'; try{ await ladeAlles(); }catch(e){ if(e.weg) return abmelden(e.message,false); $("#inh").innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(e.message)}</p>`; return; }
  if(!P.length&&!(await pruefen())) return;
  history.replaceState(VIEW,""); zeichne(); }
-function zeichne(){ window.scrollTo(0,0); if(UEB&&VIEW.s=="nutzer"){ hinweis("In der Übung nicht verfügbar"); VIEW={s:"start"}; } if(VIEW.s==="pruef"&&KS()) return pruefSeite(); if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); if(VIEW.s==="eingang"&&BEW()) return eingang(); if(VIEW.s==="meld"&&EXTERN.includes(ICH.rolle)) return meldSeite(); startseite(); }
+// Testobjekte: nur sichtbar, wenn eingeblendet, dann überall deutlich markiert (FS 22.12.2026)
+const TST=nr=>P.some(p=>p.nr===nr&&p.aktiv===false), ZEIG=nr=>P.some(p=>p.nr===nr), TTAG='<b class="tag tst">TEST</b>', TSTX="TESTOBJEKT · nur zur Vorführung";
+function zeichne(){ window.scrollTo(0,0); document.body.classList.toggle("tst",["obj","pruef"].includes(VIEW.s)&&TST(VIEW.p)); if(UEB&&VIEW.s=="nutzer"){ hinweis("In der Übung nicht verfügbar"); VIEW={s:"start"}; } if(VIEW.s==="pruef"&&KS()) return pruefSeite(); if(VIEW.s==="obj") return objekt(); if(VIEW.s==="nutzer"&&ICH.rolle==="admin") return nutzerSeite(); if(VIEW.s==="eingang"&&BEW()) return eingang(); if(VIEW.s==="meld"&&EXTERN.includes(ICH.rolle)) return meldSeite(); startseite(); }
 function zaehle(a){ const z={n:a.length,of:0,fr:0,er:0,zt:0,of2:0,kb:0}; a.forEach(m=>{ z[gruppe(m)]++; if(m.kaeufer_st==="bestaetigt"&&OK.includes(m.status)) z.kb++; if(m.zutritt&&gruppe(m)!=="er") z.zt++; if(ohneFoto(m)) z.of2++; }); return z; }
 function startseite(){
  $("#krumen").innerHTML="Übersicht";
@@ -707,7 +715,7 @@ function startseite(){
  $("#inh").innerHTML=`${KSA()?P.filter(p=>KS(p.nr)).map(p=>{ const n=warte(p); return `<div class="kwart ${n?"":"leer"}"><div><b>${n?`${n} ${n===1?"Position wartet":"Positionen warten"} auf Ihre Annahme`:"Zurzeit nichts anzunehmen"}</b>${esc(p.nr)} ${esc(p.name)}<span class="kgem" data-g="${esc(p.nr)}"></span></div>${n?`<div class="kwk"><button data-ep="${esc(p.nr)}">Einzeln prüfen ›</button><button class="zweit" data-gp="${esc(p.nr)}" data-gk="zu">Im Grundriss ansehen ›</button></div>`:""}</div>`; }).join(""):""}${EXT()?`<div class="eing-l" id="meldL">Neuen Mangel melden · meine Meldungen${MOFF?` – <b>${MOFF} mit Rückfrage</b>`:""}${MNEU?` – <b>${MNEU} neu bewertet</b>`:""}</div> ${hilfeAn()&&!UEB?'<div class="eing-l" id="hilfL">Einweisung · Schritt für Schritt begleiten</div> ':""}`:""}${ADM()?'<div id="irrL"></div>':""}${BEW()?`<div class="eing-l" id="eingL">Eingang / Erstbewertung${EOFF?` – <b>${EOFF} offen</b>`:" – nichts offen"}</div>`:""}<div class="kacheln ${EXT()?"kk":""}">${P.map(p=>{ const z=zaehle(M[p.nr]||[]), w=x=>z.n?(x/z.n*100).toFixed(1):0;
   const WEL=p=>`<div class="weL" data-wl="${esc(p.nr)}"><div class="weT">Wohnungen und Bereiche – antippen öffnet den Grundriss <button class="klein zweit wgB" data-gp="${esc(p.nr)}">Alle im Grundriss ›</button></div><div class="weK"></div></div>`;
   const VK=p=>(p.verkaeufer||"Verkäufer").replace(/\s+(GmbH|AG|KG|UG|mbH)(\s.*)?$/i,"").toUpperCase();
- const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel" data-p="${esc(p.nr)}"><h3>${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
+ const NEU=`<span class="neuM" data-n="${esc(p.nr)}"></span>`, kopf=`<div class="kachel ${TST(p.nr)?"tst":""}" data-p="${esc(p.nr)}">${TST(p.nr)?`<div class="tstB">${TSTX}</div>`:""}<h3>${esc(p.nr)} ${esc(p.name)}</h3><div class="ort">${esc([p.ort,z.n+" Positionen"].filter(Boolean).join(" · "))}</div>`,
    gr=(r,t,inh,fl)=>`<div class="rg" style="flex:${fl||1}"><div class="band ${r}">${t}</div><div class="rbx">${inh}</div></div>`, bx=(c,n,t)=>`<div class="rz ${c}"><b>${n}</b><span>${t}</span></div>`, PF='<i class="pf">›</i>';
   if(EXT()){ const k={zu:0,arb:0,ab:0,kb:0}; (M[p.nr]||[]).forEach(m=>k[kStand(m)]++); const ks=KS(p.nr), sie=ks?"SIE":"KÄUFERSEITE";
    return `${kopf}<div class="rreihe">${gr("k",sie,bx("k",z.n,"gemeldet"+NEU))}${PF}${gr("g",`IGF / ${esc(VK(p))}`,bx("g",k.arb+k.ab,"in Arbeit"+(k.ab?`<br><small>davon ${k.ab} nach Ablehnung</small>`:""))+`<div class="rz w"><b>${k.zu}</b><span>von IGF abgenommen<br><strong>${ks?"warten auf Ihre Annahme":"warten auf Annahme durch Käufer"}</strong></span>${ks&&k.zu?`<button class="klein jp" data-jp="${esc(p.nr)}">Einzeln prüfen ›</button>`:""}</div>`,2)}${PF}${gr("k",sie,bx("k",k.kb,"angenommen"))}</div>
@@ -729,8 +737,8 @@ function startseite(){
  $("#inh").querySelectorAll("[data-jp]").forEach(k=>k.onclick=e=>{ e.stopPropagation(); geh({s:"pruef",p:k.dataset.jp}); });
  $("#inh").querySelectorAll(".neuM").forEach(async x=>{ try{ const n=(await J(qE(x.dataset.n)+"typ=eq.neu&status=eq.pruefung&select=id")).length; if(n) x.innerHTML=`<br>davon ${n} neu, in Prüfung`; }catch(e){} });
  if(ADM()&&$("#irrL")) (async()=>{ try{ const I=await J("/rest/v1/meldungen?typ=eq.irrtum&wirkung=eq.gueltig&select=id,projekt,ref,bezug,bemerkung,erstellt&order=erstellt.asc"); if(!I.length) return; // Migration 29
-  const Z=await J(`/rest/v1/meldungen?id=in.(${I.map(x=>x.bezug).join(",")})&select=id,wirkung`), g=new Set(Z.filter(z=>z.wirkung==="gueltig").map(z=>z.id)), O=I.filter(x=>g.has(x.bezug)); if(!O.length||!$("#irrL")) return;
-  $("#irrL").innerHTML=O.map(x=>`<div class="eing-l irr" data-ip="${esc(x.projekt)}" data-ir="${esc(x.ref)}">Irrtum gemeldet – <b>${esc(x.projekt)} · ${(m=>m?`${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}`:esc(x.ref))((M[x.projekt]||[]).find(m=>m.ref===x.ref))}</b> · ${esc(STAMP(x.erstellt))}${x.bemerkung?`: ${esc(x.bemerkung)}`:""}</div>`).join("");
+  const Z=await J(`/rest/v1/meldungen?id=in.(${I.map(x=>x.bezug).join(",")})&select=id,wirkung`), g=new Set(Z.filter(z=>z.wirkung==="gueltig").map(z=>z.id)), O=I.filter(x=>g.has(x.bezug)&&ZEIG(x.projekt)); if(!O.length||!$("#irrL")) return;
+  $("#irrL").innerHTML=O.map(x=>`<div class="eing-l irr" data-ip="${esc(x.projekt)}" data-ir="${esc(x.ref)}">${TST(x.projekt)?TTAG+" ":""}Irrtum gemeldet – <b>${esc(x.projekt)} · ${(m=>m?`${esc(m.bereich_name||m.bereich)} · ${m.art==="cl"?"Checkliste":"Pos."} ${esc(m.nr)}`:esc(x.ref))((M[x.projekt]||[]).find(m=>m.ref===x.ref))}</b> · ${esc(STAMP(x.erstellt))}${x.bemerkung?`: ${esc(x.bemerkung)}`:""}</div>`).join("");
   $("#irrL").querySelectorAll("[data-ip]").forEach(d=>d.onclick=()=>geh({s:"obj",p:d.dataset.ip,r:d.dataset.ir,f:{k:"alle"}})); }catch(e){} })();
  if(KSA()) $("#inh").querySelectorAll("[data-g]").forEach(async x=>{ try{ const g=(await J(`/rest/v1/kaeufer_pruefung?projekt=eq.${enc(x.dataset.g)}&select=ergebnis`)).filter(e=>e.ergebnis!=="spaeter").length; // gemerkte Zwischenstände
   if(g) x.innerHTML=`<br><b class="gem">${g} ${g===1?"Entscheidung":"Entscheidungen"} gemerkt – noch nicht an IGF gesendet</b>`; }catch(e){} });
@@ -755,7 +763,7 @@ const kStand=m=>({zu:"zu",ab:"ab",ok:"kb"})[kGr(m)]||"arb";
 function farbe(a){ if(!a.length) return "leer"; if(EXT()) return ["zu","ab","arb","kb"].find(x=>a.some(m=>kStand(m)===x)); if(a.some(m=>gruppe(m)==="of")) return "of"; if(a.some(m=>gruppe(m)==="fr")) return "fr"; return a.every(m=>kGr(m)==="ok")?"kb":"er"; }
 async function objekt(){
  const p=P.find(x=>x.nr===VIEW.p); if(!p) return geh({s:"start"});
- $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${p.aktiv===false?' <span class="tag gr">Testobjekt</span>':""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" ${UEB?"hidden":""} href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
+ $("#krumen").innerHTML=`<a id="kH">Übersicht</a> › ${esc(p.nr)} ${esc(p.name)}${TST(p.nr)?` ${TTAG}`:""} ${["admin","bauleitung"].includes(ICH.rolle)?`<a class="btn-app" ${UEB?"hidden":""} href="app.html?p=${encodeURIComponent(p.nr)}">Abnahme-App öffnen ›</a>`:""}`; $("#kH").onclick=()=>geh({s:"start"});
  const [bs,gs]=await Promise.all([bereiche(p.nr).catch(()=>[]),geschosse(p.nr)]); const laeuft=EXT()?[]:await J(`/rest/v1/rpc/pruefung_laeuft?p_projekt=${enc(p.nr)}`).catch(()=>[]);
  const alle=M[p.nr]||[]; const bn=b=>{ const x=bs.find(y=>y.bereich===b); const m=alle.find(y=>y.bereich===b); return (x&&x.name)||(m&&m.bereich_name)||b; };
  const ordB=b=>{ const i=bs.findIndex(y=>y.bereich===b); return i<0?999:i; };
@@ -1255,6 +1263,7 @@ async function eingang(){
  catch(e){ if(e.weg) return abmelden(e.message,false); el.innerHTML=`<p class="meldung">Fehler beim Laden: ${esc(fehlerTxt(e))}</p>`; return; }
  await Promise.all([...new Set(ML.map(m=>m.projekt))].map(n=>bereiche(n).catch(()=>[])));
  const BB={}; EB.forEach(b=>(BB[b.meldung]=BB[b.meldung]||[]).push(b));
+ ML=ML.filter(m=>ZEIG(m.projekt)); if(EF.p&&!ZEIG(EF.p)) EF.p="";   // ausgeblendete Testobjekte nicht mitzählen
  const z={offen:0,na:0,an:0,zz:0}; ML.forEach(m=>z[eGruppe(m,BB[m.id])]++); EOFF=z.offen;
  const L=ML.filter(m=>(EF.st==="alle"||eGruppe(m,BB[m.id])===EF.st)&&(!EF.p||m.projekt===EF.p)).sort((a,b)=>(eGruppe(a,BB[a.id])==="zz")-(eGruppe(b,BB[b.id])==="zz"));
  const pn=nr=>{ const p=P.find(x=>x.nr===nr); return p?`${p.nr} ${p.name}`:nr; };
@@ -1263,7 +1272,7 @@ async function eingang(){
   <select id="efP"><option value="">alle Objekte</option>${P.map(p=>`<option value="${esc(p.nr)}">${esc(p.nr)} ${esc(p.name)}</option>`).join("")}</select></div>
   <div class="hinw2">Neue Mängel von Hausverwaltung, Käufer und Sachverständigem kommen hier an und gehen erst nach „anerkannt“ in die Mängelliste. Die Erstbewertung trifft nur, wer bei IGF angestellt und dafür freigegeben ist. Jede Bewertung bleibt mit Name und Zeit im Verlauf.</div>
   <div class="${EF.st==="alle"&&localStorage.getItem("lw_zz")!=="1"?"zzaus":""}">${L.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B);
-   return `<div class="ekarte ${eGruppe(m,B)==="zz"?"zz":""}"><h4>${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bereichName(m.projekt,BER[m.projekt]||[],m.bereich)||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
+   return `<div class="ekarte ${eGruppe(m,B)==="zz"?"zz":""}"><h4>${TST(m.projekt)?TTAG+" ":""}${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bereichName(m.projekt,BER[m.projekt]||[],m.bereich)||"")}${m.raum?" · "+esc(m.raum):""}${m.gewerk?" · "+esc(m.gewerk):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)} von ${esc(m.melder_name||"")}</span></div>
     <div class="etx" style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${m.bemerkung?`<div class="mut">${esc(m.bemerkung)}</div>`:""}
     ${stelleBlock(m)}${fotoBlock("Fotos der Meldung",m.fotos)}
@@ -1351,7 +1360,7 @@ async function meldSeite(){ micStop(); const nachr=MNEU>0||MOFF>0; // Neuigkeite
   <p class="mut" style="margin-top:10px">Ihre Meldung geht an IGF und wird zunächst geprüft (Erstbewertung). Den Stand sehen Sie oben im Reiter „Meine Meldungen“. Eine abgeschickte Meldung kann nicht geändert werden; Ergänzungen bitte als neue Meldung oder als Antwort auf eine Rückfrage.</p></div>
   <div class="meineM"><h3 style="font-weight:normal;font-size:19px;margin:0 0 8px">Meine Meldungen (${ML.length})</h3>
   <div id="mlL" class="${localStorage.getItem("lw_zz")==="1"?"":"zzaus"}">${ML.map(m=>{ const B=BB[m.id]||[], st=eStand(m,B), l=B[B.length-1]||{};
-   return `<div class="ekarte ${zzM(m)?"zz":""}"><h4>${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}</h4>
+   return `<div class="ekarte ${zzM(m)?"zz":""}"><h4>${TST(m.projekt)?TTAG+" ":""}${m.lw_nr?`<span class="mnr">${MNR(m.lw_nr)}</span> `:""}${esc(pn(m.projekt))} · ${esc(bnm(m.projekt,m.bereich))}${m.raum?" · "+esc(m.raum):""}</h4>
     <div><span class="est ${st[0]}">${esc(st[1])}</span> <span class="mut">gemeldet ${STAMP(m.erstellt)}</span></div>
     <div class="etx" style="margin-top:6px;font-size:15px">${esc(m.text||"")}</div>${stelleBlock(m)}${fotoBlock("Ihre Fotos",m.fotos)}
     ${B.length?`<div class="everl">${B.map(b=>`<div><span class="mut">${STAMP(b.erstellt)} · ${esc(b.wer_name||"")}</span> – <b>${esc((EXT()&&ERG_EXT[b.ergebnis])||ERG[b.ergebnis]||b.ergebnis)}</b>${b.grund?": "+esc(GRUND[b.grund]||b.grund):""}${b.fachgebiet?": "+esc(FACH[b.fachgebiet]||b.fachgebiet):""}${b.text?` · ${esc(b.text)}`:""}${fotoBlock("",b.fotos)}</div>`).join("")}</div>`:""}
